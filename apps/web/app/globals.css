@@ -1,83 +1,102 @@
 @import "tailwindcss";
 
-/* Modo claro (Opción B) — valores por defecto */
+/* Sistema "Sello" (dic-2026). Los nombres de tokens se conservan para no romper pantallas:
+   ind = acción (tinta), link = texto de acción, band = cabecera, vio = solo IA, senal = acento de marca. */
 @theme {
-  --color-ind: #4f46e5; /* acción: botones */
-  --color-ind-d: #1e1b4b; /* titulares */
-  --color-ind-m: #6366f1;
-  --color-ind-l: #eef2ff; /* fondo suave de acción */
-  --color-ind-b: #c7d2fe;
-  --color-link: #4f46e5; /* texto de acción */
-  --color-band: #4f46e5; /* banda de cabecera */
-  --color-band-card: #6366f1;
-  --color-band-muted: #c7d2fe;
-  --color-vio: #7c3aed; /* solo IA */
-  --color-vio-l: #f5f3ff;
-  --color-vio-b: #ddd6fe;
-  --color-surf: #f4f4ff; /* fondo de pantalla */
+  --color-ind: #0e1726; /* botón principal: tinta */
+  --color-ind-d: #0e1726; /* titulares */
+  --color-ind-m: #2a3550;
+  --color-ind-l: #ece8de; /* fondo suave de acción / seleccionado */
+  --color-ind-b: #cfc9bc;
+  --color-link: #0e1726;
+  --color-band: #f5f3ee; /* cabecera = papel */
+  --color-band-card: #ffffff;
+  --color-band-muted: #5b6472;
+  --color-band-ink: #0e1726;
+  --color-tinta: #0e1726; /* superficies oscuras fijas (barra lateral, secciones) */
+  --color-tinta-muted: #9aa3b2;
+  --color-senal: #ff5a1f; /* acento: menos del 5% de la pantalla */
+  --color-senal-ink: #b8410f; /* señal para texto pequeño (contraste AA) */
+  --color-vio: #5b4bc4; /* solo IA */
+  --color-vio-l: #eeecfa;
+  --color-vio-b: #d6d0f3;
+  --color-surf: #f5f3ee; /* papel */
   --color-card: #ffffff;
-  --color-line: #e0e0ff;
-  --color-ink: #111827;
-  --color-ink-2: #374151;
-  --color-muted: #6b7280;
-  --color-faint: #9ca3af;
-  --color-ok: #22c55e;
-  --color-ok-l: #f0fdf4;
-  --color-ok-b: #86efac;
-  --color-ok-ink: #15803d;
-  --color-warn: #eab308;
-  --color-warn-l: #fffbeb;
-  --color-warn-b: #fde68a;
-  --color-warn-ink: #a16207;
-  --color-err: #ef4444;
-  --color-err-l: #fef2f2;
-  --color-err-b: #fecaca;
-  --color-err-ink: #dc2626;
-  --font-serif: var(--font-caladea), Cambria, Georgia, serif;
-  --font-sans: var(--font-carlito), Calibri, "Segoe UI", system-ui, sans-serif;
+  --color-line: #dcd8cf;
+  --color-ink: #0e1726;
+  --color-ink-2: #2a3342;
+  --color-muted: #5b6472;
+  --color-faint: #8a919c;
+  --color-ok: #1f7a4d;
+  --color-ok-l: #edf6f0;
+  --color-ok-b: #b9dcc7;
+  --color-ok-ink: #1f7a4d;
+  --color-warn: #b26a00;
+  --color-warn-l: #fbf3e4;
+  --color-warn-b: #ecd3a3;
+  --color-warn-ink: #8f5500;
+  --color-err: #b4322a;
+  --color-err-l: #fbecea;
+  --color-err-b: #efc3bf;
+  --color-err-ink: #b4322a;
+  --font-serif: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif; /* titulares (misma familia) */
+  --font-sans: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
-/* Modo oscuro (Opción C) */
+/* Modo oscuro: fondo tinta, texto papel */
 @layer base {
   [data-theme="dark"] {
-    --color-ind: #6366f1;
-    --color-ind-d: #ffffff;
-    --color-ind-l: #312c85;
-    --color-ind-b: #4b45a8;
-    --color-link: #a5b4fc;
-    --color-band: #2b2770;
-    --color-band-card: #3a3590;
-    --color-band-muted: #c7d2fe;
-    --color-vio: #c4b5fd;
-    --color-vio-l: #3b2a86;
-    --color-vio-b: #5b4bb5;
-    --color-surf: #1e1b4b;
-    --color-card: #2b2770;
-    --color-line: #3a3590;
-    --color-ink: #ffffff;
-    --color-ink-2: #e0e7ff;
-    --color-muted: #c7d2fe;
-    --color-faint: #8b8bc8;
-    --color-ok: #4ade80;
-    --color-ok-l: #163d2a;
-    --color-ok-b: #1f6b43;
-    --color-ok-ink: #86efac;
-    --color-warn-l: #3b3320;
-    --color-warn-b: #6b5a1e;
-    --color-warn-ink: #fde68a;
-    --color-err-l: #4a1d2e;
-    --color-err-b: #7f1d1d;
-    --color-err-ink: #fca5a5;
+    --color-ind: #f5f3ee;
+    --color-ind-d: #f5f3ee;
+    --color-ind-m: #c9c4b8;
+    --color-ind-l: #1d2738;
+    --color-ind-b: #34405a;
+    --color-link: #f5f3ee;
+    --color-band: #0e1726;
+    --color-band-card: #172133;
+    --color-band-muted: #9aa3b2;
+    --color-band-ink: #f5f3ee;
+    --color-senal-ink: #ff8a5c;
+    --color-tinta: #0a111d;
+    --color-vio: #b3a8f0;
+    --color-vio-l: #26224a;
+    --color-vio-b: #3d3670;
+    --color-surf: #0e1726;
+    --color-card: #172133;
+    --color-line: #2a3547;
+    --color-ink: #f5f3ee;
+    --color-ink-2: #d7d3c9;
+    --color-muted: #9aa3b2;
+    --color-faint: #6b7483;
+    --color-ok-l: #12291e;
+    --color-ok-b: #1f5a3c;
+    --color-ok-ink: #7fd1a5;
+    --color-warn-l: #2e2410;
+    --color-warn-b: #5e4618;
+    --color-warn-ink: #f0c27a;
+    --color-err-l: #331716;
+    --color-err-b: #6a2a26;
+    --color-err-ink: #f2a39c;
     color-scheme: dark;
   }
+  /* En oscuro el botón principal es papel: su texto debe ser tinta */
+  [data-theme="dark"] .bg-ind.text-white { color: #0e1726; }
 }
 
 html,
 body {
-  background: #e9e9f5;
+  background: var(--color-surf);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "tnum";
 }
+
+/* Números verificables: precios, folios, códigos */
+.cifra { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+/* Borde perforado de la boleta */
+.perforado { border-top: 1px dashed var(--color-line); }
 
 @media (prefers-reduced-motion: reduce) {
   *,

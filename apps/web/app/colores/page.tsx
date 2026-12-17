@@ -79,7 +79,7 @@ function Inicio({ t, cta }: { t: T; cta: boolean }) {
             <Box style={{ background: h ? "#FFFFFF" : t.act, color: h ? t.act : t.actInk }} className="grid h-8 w-8 place-items-center rounded-lg">
               <Icon name="shield" size={18} />
             </Box>
-            <span className="font-serif text-[20px] font-bold" style={{ color: h ? h.ink : t.title }}>tallerix</span>
+            <span className="tracking-[-0.02em] text-[20px] font-semibold" style={{ color: h ? h.ink : t.title }}>tallerix</span>
           </div>
           <Box style={{ background: h ? h.card : t.act, color: "#FFFFFF" }} className="grid h-9 w-9 place-items-center rounded-full text-[13px] font-bold">MG</Box>
         </div>
@@ -100,7 +100,7 @@ function Inicio({ t, cta }: { t: T; cta: boolean }) {
       </Box>
 
       <div className="flex-1 overflow-hidden px-5 pt-4">
-        <h2 className="mb-3 font-serif text-[24px] font-bold leading-tight" style={{ color: t.title }}>¿Qué necesita tu auto?</h2>
+        <h2 className="mb-3 tracking-[-0.02em] text-[24px] font-semibold leading-tight" style={{ color: t.title }}>¿Qué necesita tu auto?</h2>
         <div className="grid grid-cols-2 gap-3">
           {[
             { i: "pencil", a: "Descríbelo", b: "Escribe qué le pasa" },
@@ -159,7 +159,7 @@ export default async function Colores() {
 
   return (
     <main className="mx-auto max-w-[1600px] px-6 py-10">
-      <h1 className="font-serif text-[36px] font-bold text-ind-d">Paleta · 4 formas de usarla</h1>
+      <h1 className="tracking-[-0.02em] text-[36px] font-semibold text-ind-d">Paleta · 4 formas de usarla</h1>
       <p className="mt-1 max-w-[720px] text-[16px] text-gray-600">
         Misma pantalla (Inicio del cliente), mismos colores Electric Indigo. Cambia cuánto pesa el índigo y dónde aparece. Violeta sigue siendo solo IA en las cuatro.
       </p>

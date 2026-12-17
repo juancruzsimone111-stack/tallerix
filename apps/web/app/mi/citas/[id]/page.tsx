@@ -39,7 +39,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
     <Pantalla titulo={c.servicio} sub={c.vehiculo} nav={navParticular} activo="/mi/citas" atras="/mi/citas">
       <Aviso error={e} ok={ok ? OK[ok] : undefined} />
       <Tarjeta>
-        <div className="flex items-center justify-between"><Estado status={c.status} /><b className="font-serif text-[22px] text-ind-d">{pesos(c.price)}</b></div>
+        <div className="flex items-center justify-between"><Estado status={c.status} /><b className="cifra text-[22px] text-ind-d">{pesos(c.price)}</b></div>
         <p className="mt-3 text-[15px]"><b>{fechaHora(c.scheduled_at)}</b></p>
         <p className="text-[14px] text-ink-2">{c.taller}</p>
         <p className="text-[13px] text-muted">{c.direccion}</p>
@@ -82,7 +82,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
         <>
           <Titulo>Código de llegada</Titulo>
           <Tarjeta className="text-center">
-            <p className="font-mono text-[34px] font-bold tracking-[0.2em] text-ind-d">{c.qr_code}</p>
+            <p className="cifra text-[34px] font-bold tracking-[0.2em] text-ind-d">{c.qr_code}</p>
             <p className="mt-1 text-[14px] text-muted">Muéstralo en el taller al llegar.</p>
           </Tarjeta>
           {esAdmin && (

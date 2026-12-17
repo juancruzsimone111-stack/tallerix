@@ -17,7 +17,7 @@ function Code({ children }: { children: string }) {
 function Sec({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-6 border-b border-line py-10">
-      <h2 className="font-serif text-[28px] font-bold text-ind-d">{title}</h2>
+      <h2 className="tracking-[-0.02em] text-[28px] font-semibold text-ind-d">{title}</h2>
       <div className="mt-4 space-y-4 text-[16px] leading-relaxed text-ink">{children}</div>
     </section>
   );
@@ -154,7 +154,7 @@ Authorization: Bearer tlx_live_a1b2c3...   # producción`}</Code>
               <tbody>
                 {estados.map(([e, d]) => (
                   <tr key={e} className="border-t border-line">
-                    <td className="py-2 pr-4 font-mono text-[14px] font-bold">{e}</td>
+                    <td className="py-2 pr-4 cifra text-[14px] font-bold">{e}</td>
                     <td className="py-2 text-muted">{d}</td>
                   </tr>
                 ))}
@@ -171,7 +171,7 @@ Authorization: Bearer tlx_live_a1b2c3...   # producción`}</Code>
               <tbody>
                 {Object.entries(openapi.webhooks).map(([ev, w]) => (
                   <tr key={ev} className="border-t border-line">
-                    <td className="py-2 pr-4 font-mono text-[14px] font-bold">{ev}</td>
+                    <td className="py-2 pr-4 cifra text-[14px] font-bold">{ev}</td>
                     <td className="py-2 text-muted">{w.post.description}</td>
                   </tr>
                 ))}
@@ -192,7 +192,7 @@ Authorization: Bearer tlx_live_a1b2c3...   # producción`}</Code>
                 {errores.map(([h, c, d]) => (
                   <tr key={c} className="border-t border-line">
                     <td className="py-2 pr-4 font-bold">{h}</td>
-                    <td className="py-2 pr-4 font-mono text-[13px]">{c}</td>
+                    <td className="py-2 pr-4 cifra text-[13px]">{c}</td>
                     <td className="py-2 text-muted">{d}</td>
                   </tr>
                 ))}
@@ -205,7 +205,7 @@ Authorization: Bearer tlx_live_a1b2c3...   # producción`}</Code>
               Object.entries(metodos).map(([m, op]) => (
                 <div key={m + ruta} className="rounded-2xl border border-line p-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className={`rounded-md px-2 py-0.5 font-mono text-[13px] font-bold uppercase ${metodoColor[m]}`}>{m}</span>
+                    <span className={`rounded-md px-2 py-0.5 cifra text-[13px] font-bold uppercase ${metodoColor[m]}`}>{m}</span>
                     <code className="text-[15px] font-bold">{ruta}</code>
                     <span className="text-[13px] text-faint">{op.tags[0]}</span>
                   </div>

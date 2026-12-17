@@ -21,7 +21,7 @@ export default async function Revision() {
       <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
           <Logo />
-          <h1 className="mt-4 font-serif text-[36px] font-bold leading-tight text-ind-d">Revisión visual · modo claro y oscuro</h1>
+          <h1 className="mt-4 tracking-[-0.02em] text-[36px] font-semibold leading-tight text-ind-d">Revisión visual · modo claro y oscuro</h1>
           <p className="mt-1 max-w-[640px] text-[16px] text-gray-600">
             Cada pantalla en modo claro (Opción B, banda índigo) y modo oscuro (Opción C, índigo profundo). La app sigue el modo del celular y se puede cambiar en Perfil. Datos de ejemplo.
           </p>

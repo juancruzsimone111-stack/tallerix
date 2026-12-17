@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./ui";
+import { Logotipo } from "./marca";
 
 export type ItemMenu = { href: string; label: string; icon: string };
 
@@ -41,7 +42,7 @@ export function BackOffice({ area, menu, activo, titulo, sub, acciones, children
     <nav className="space-y-0.5">
       {menu.map((m) => (
         <Link key={m.href} href={m.href} aria-current={m.href === activo ? "page" : undefined}
-          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-bold ${m.href === activo ? "bg-white/15 text-white" : "text-band-muted hover:bg-white/10 hover:text-white"}`}>
+          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium ${m.href === activo ? "bg-white/10 text-white shadow-[inset_3px_0_0_var(--color-senal)]" : "text-tinta-muted hover:bg-white/10 hover:text-white"}`}>
           <Icon name={m.icon} size={19} />
           {m.label}
         </Link>
@@ -50,27 +51,27 @@ export function BackOffice({ area, menu, activo, titulo, sub, acciones, children
   );
   return (
     <div className="min-h-dvh bg-surf text-ink lg:flex">
-      <aside className="hidden w-64 shrink-0 flex-col bg-band px-4 py-5 text-white lg:flex">
-        <Link href="/inicio" className="px-3 font-serif text-[22px] font-bold">tallerix</Link>
-        <p className="mb-6 px-3 text-[13px] text-band-muted">{area}</p>
+      <aside className="hidden w-64 shrink-0 flex-col bg-tinta px-4 py-5 text-white lg:flex">
+        <Link href="/inicio" className="px-3 text-white" aria-label="Tallerix"><Logotipo alto={26} /></Link>
+        <p className="mb-6 px-3 text-[13px] text-tinta-muted">{area}</p>
         {lista}
         <div className="mt-auto space-y-1 border-t border-white/15 pt-4">
           {extra}
-          <Link href="/perfil" className="flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-bold text-band-muted hover:text-white"><Icon name="user" size={18} />Mi perfil</Link>
-          <form action="/salir" method="post"><button className="w-full rounded-xl px-3 py-2 text-left text-[14px] font-bold text-band-muted hover:text-white">Cerrar sesión</button></form>
+          <Link href="/perfil" className="flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-bold text-tinta-muted hover:text-white"><Icon name="user" size={18} />Mi perfil</Link>
+          <form action="/salir" method="post"><button className="w-full rounded-xl px-3 py-2 text-left text-[14px] font-bold text-tinta-muted hover:text-white">Cerrar sesión</button></form>
         </div>
       </aside>
-      <details className="group bg-band text-white lg:hidden">
+      <details className="group bg-tinta text-white lg:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4">
-          <span><b className="font-serif text-[20px]">tallerix</b> <span className="text-[13px] text-band-muted">· {area}</span></span>
+          <span><Logotipo alto={20} className="inline-block align-middle" /> <span className="text-[13px] text-tinta-muted">· {area}</span></span>
           <span className="text-[14px] font-bold">Menú</span>
         </summary>
-        <div className="px-3 pb-4">{lista}<div className="mt-2 border-t border-white/15 pt-2">{extra}<Link href="/perfil" className="block px-3 py-2 text-[14px] font-bold text-band-muted">Mi perfil</Link></div></div>
+        <div className="px-3 pb-4">{lista}<div className="mt-2 border-t border-white/15 pt-2">{extra}<Link href="/perfil" className="block px-3 py-2 text-[14px] font-bold text-tinta-muted">Mi perfil</Link></div></div>
       </details>
       <main className="min-w-0 flex-1 px-5 py-6 lg:px-10 lg:py-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-serif text-[28px] font-bold leading-tight text-ind-d">{titulo}</h1>
+            <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.02em] text-ind-d">{titulo}</h1>
             {sub && <p className="text-[15px] text-muted">{sub}</p>}
           </div>
           {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
@@ -84,9 +85,9 @@ export function BackOffice({ area, menu, activo, titulo, sub, acciones, children
 export function Kpi({ label, valor, nota, tono }: { label: string; valor: ReactNode; nota?: ReactNode; tono?: "ok" | "warn" | "err" }) {
   const c = tono === "ok" ? "text-ok-ink" : tono === "warn" ? "text-warn-ink" : tono === "err" ? "text-err-ink" : "text-ind-d";
   return (
-    <div className="rounded-2xl border border-line bg-card p-4">
-      <p className="text-[12px] font-bold uppercase tracking-wide text-muted">{label}</p>
-      <p className={`mt-1 font-serif text-[26px] font-bold leading-tight ${c}`}>{valor}</p>
+    <div className="rounded-xl border border-line bg-card p-4">
+      <p className="cifra text-[11.5px] uppercase tracking-[0.08em] text-muted">{label}</p>
+      <p className={`cifra mt-2 text-[26px] font-medium leading-tight ${c}`}>{valor}</p>
       {nota && <p className="mt-0.5 text-[13px] text-muted">{nota}</p>}
     </div>
   );
@@ -94,7 +95,7 @@ export function Kpi({ label, valor, nota, tono }: { label: string; valor: ReactN
 
 export function Panel({ titulo, children, acciones }: { titulo?: string; children: ReactNode; acciones?: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-card p-5">
+    <section className="rounded-xl border border-line bg-card p-5">
       {(titulo || acciones) && (
         <div className="mb-4 flex items-center justify-between gap-2">
           {titulo && <h2 className="text-[16px] font-bold">{titulo}</h2>}
@@ -124,7 +125,7 @@ export function Barras({ datos, formato }: { datos: { nombre: string; valor: num
 
 export function Tabla({ columnas, children, vacio }: { columnas: string[]; children: ReactNode; vacio?: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-card">
+    <div className="overflow-x-auto rounded-xl border border-line bg-card">
       <table className="w-full min-w-[640px] text-left text-[14px]">
         <thead className="border-b border-line bg-surf text-[12px] uppercase tracking-wide text-muted">
           <tr>{columnas.map((c) => <th key={c} className="px-4 py-3 font-bold">{c}</th>)}</tr>

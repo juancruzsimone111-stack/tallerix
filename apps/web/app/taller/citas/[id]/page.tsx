@@ -26,7 +26,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
     <Pantalla titulo={c.servicio} sub={c.vehiculo} nav={navTaller} activo="/taller" atras="/taller">
       <Aviso error={e} ok={ok ? OK[ok] : undefined} />
       <Tarjeta>
-        <div className="flex items-center justify-between"><Estado status={c.status} /><b className="font-serif text-[22px] text-ind-d">{pesos(c.price)}</b></div>
+        <div className="flex items-center justify-between"><Estado status={c.status} /><b className="cifra text-[22px] text-ind-d">{pesos(c.price)}</b></div>
         <p className="mt-3 text-[15px]"><b>{fechaHora(c.scheduled_at)}</b></p>
         <p className="text-[13px] text-muted">Precio cerrado. La comisión de Tallerix se descuenta al liberar el pago.</p>
       </Tarjeta>

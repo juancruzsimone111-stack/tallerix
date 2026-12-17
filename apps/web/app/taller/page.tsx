@@ -17,7 +17,7 @@ export default async function TallerAgenda({ searchParams }: { searchParams: Pro
   const fila = (c: (typeof activas)[number], soloHora: boolean) => (
     <Link key={c.id} href={`/taller/citas/${c.id}`} className="block">
       <Tarjeta className="flex items-center gap-3">
-        <span className="w-14 shrink-0 text-center font-serif text-[18px] font-bold text-ind-d">{soloHora ? hora(c.scheduled_at) : ""}</span>
+        <span className="w-14 shrink-0 text-center tracking-[-0.02em] text-[18px] font-semibold text-ind-d">{soloHora ? hora(c.scheduled_at) : ""}</span>
         <span className="min-w-0 flex-1">
           <b className="block truncate text-[15px]">{c.servicio}</b>
           <span className="block truncate text-[13px] text-muted">{soloHora ? "" : `${fechaHora(c.scheduled_at)} · `}{c.vehiculo}</span>
@@ -31,7 +31,7 @@ export default async function TallerAgenda({ searchParams }: { searchParams: Pro
     <Pantalla titulo="Agenda" sub={taller.nombre} nav={navTaller} activo="/taller">
       <Aviso error={e} />
       <form action={checkin} className="flex gap-2">
-        <input name="codigo" required placeholder="Código de llegada" autoCapitalize="characters" className={`${input} flex-1 font-mono uppercase tracking-widest`} />
+        <input name="codigo" required placeholder="Código de llegada" autoCapitalize="characters" className={`${input} flex-1 cifra uppercase tracking-widest`} />
         <Boton type="submit" className="!w-auto px-5">Recibir</Boton>
       </form>
       <p className="mt-1.5 text-[13px] text-muted">Escribe el código que te muestra el conductor al llegar.</p>

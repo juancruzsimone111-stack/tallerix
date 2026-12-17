@@ -52,7 +52,7 @@ export default async function TableroTaller({ searchParams }: { searchParams: Pr
             <ul className="divide-y divide-line">
               {deHoy.map((c) => (
                 <li key={c.id}><Link href={`/taller/citas/${c.id}`} className="flex items-center gap-3 py-2.5">
-                  <b className="w-14 font-serif text-[17px] text-ind-d">{hora(c.scheduled_at)}</b>
+                  <b className="w-14 tracking-[-0.02em] text-[17px] text-ind-d">{hora(c.scheduled_at)}</b>
                   <span className="min-w-0 flex-1 truncate text-[14px]">{c.servicio} · {c.vehiculo}</span><Estado status={c.status} />
                 </Link></li>
               ))}

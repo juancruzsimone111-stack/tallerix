@@ -20,8 +20,8 @@ export default async function Cobros() {
   return (
     <Pantalla titulo="Cobros" sub={taller.nombre} nav={navTaller} activo="/taller/cobros">
       <div className="grid grid-cols-2 gap-2">
-        <Tarjeta><p className="text-[12px] font-bold uppercase text-muted">Liberado</p><p className="font-serif text-[22px] font-bold text-ind-d">{pesos(total)}</p></Tarjeta>
-        <Tarjeta><p className="text-[12px] font-bold uppercase text-muted">Retenido en citas</p><p className="font-serif text-[22px] font-bold text-ind-d">{pesos(enCamino)}</p></Tarjeta>
+        <Tarjeta><p className="text-[12px] font-medium uppercase text-muted">Liberado</p><p className="cifra text-[22px] font-medium text-ind-d">{pesos(total)}</p></Tarjeta>
+        <Tarjeta><p className="text-[12px] font-medium uppercase text-muted">Retenido en citas</p><p className="cifra text-[22px] font-medium text-ind-d">{pesos(enCamino)}</p></Tarjeta>
       </div>
 
       {(deudas ?? []).length > 0 && (

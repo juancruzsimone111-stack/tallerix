@@ -5,12 +5,12 @@ export const metadata: Metadata = { title: "Aviso de privacidad · Tallerix" };
 
 // Borrador de aviso de privacidad integral (LFPDPPP). Pendiente de revisión legal antes del lanzamiento comercial.
 export default function Privacidad() {
-  const h = "mt-8 font-serif text-[22px] font-bold text-ind-d";
+  const h = "mt-8 tracking-[-0.02em] text-[22px] font-semibold text-ind-d";
   return (
     <div className="min-h-dvh bg-surf text-ink">
       <SitioHeader />
       <main className="mx-auto max-w-3xl px-5 py-14 text-[16px] leading-relaxed text-ink-2">
-        <h1 className="font-serif text-[36px] font-bold text-ind-d">Aviso de privacidad</h1>
+        <h1 className="tracking-[-0.02em] text-[36px] font-semibold text-ind-d">Aviso de privacidad</h1>
         <p className="mt-2 text-[14px] text-muted">Última actualización: diciembre de 2026</p>
 
         <h2 className={h}>Responsable</h2>

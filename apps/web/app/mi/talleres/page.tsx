@@ -42,7 +42,7 @@ export default async function Talleres({ searchParams }: { searchParams: Promise
                     <b className="block text-[16px]">{f.workshops.name}</b>
                     <span className="block text-[13px] text-muted">{f.workshops.address}</span>
                   </div>
-                  <b className="font-serif text-[22px] text-ind-d">{pesos(f.price)}</b>
+                  <b className="cifra text-[22px] text-ind-d">{pesos(f.price)}</b>
                 </div>
                 <div className="mt-2 flex items-center gap-3 text-[13px] text-ink-2">
                   <span className="text-warn-ink">★ {f.workshops.score ? Number(f.workshops.score).toFixed(1) : "Nuevo"}</span>

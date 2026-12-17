@@ -66,7 +66,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
           <Tarjeta className="mb-4">
             <b className="block text-[16px]">{elegido.service_catalog?.name}</b>
             <span className="block text-[14px] text-ink-2">{elegido.workshops?.name} · {elegido.workshops?.address}</span>
-            <span className="mt-2 block font-serif text-[24px] font-bold text-ind-d">{pesos(elegido.price)}</span>
+            <span className="mt-2 block cifra text-[24px] font-medium text-ind-d">{pesos(elegido.price)}</span>
             <span className="text-[13px] text-muted">Dura unos {elegido.duration_min} min · garantía de 15 días</span>
           </Tarjeta>
           {horarios.length === 0 ? (

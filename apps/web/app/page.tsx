@@ -47,27 +47,27 @@ export default async function Home() {
       <SitioHeader />
 
       {/* Portada */}
-      <section className="bg-band text-white">
+      <section className="bg-tinta text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 sm:py-24 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <p className="mb-4 inline-block rounded-full bg-white/15 px-3 py-1 text-[13px] font-bold">Ciudad de México</p>
-            <h1 className="font-serif text-[40px] font-bold leading-[1.08] sm:text-[56px]">El mantenimiento de tu auto. Sin sorpresas.</h1>
-            <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-band-muted">
+            <h1 className="tracking-[-0.02em] text-[40px] font-semibold leading-[1.08] sm:text-[56px]">El mantenimiento de tu auto. Sin sorpresas.</h1>
+            <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-tinta-muted">
               Agenda en talleres verificados con <b className="text-white">precio cerrado</b>. Tu pago queda protegido hasta que apruebas el trabajo, y cada servicio tiene <b className="text-white">garantía de 15 días</b>.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/registro/empresa" className="rounded-xl bg-white px-6 py-3.5 text-[16px] font-bold text-ind">Soy empresa con flota</Link>
               <Link href="/registro/taller" className="rounded-xl border-2 border-white/60 px-6 py-3 text-[16px] font-bold text-white">Tengo un taller</Link>
             </div>
-            <p className="mt-4 text-[14px] text-band-muted">¿Ya tienes cuenta? <Link href="/inicio" className="font-bold text-white underline">Entra aquí</Link></p>
+            <p className="mt-4 text-[14px] text-tinta-muted">¿Ya tienes cuenta? <Link href="/inicio" className="font-bold text-white underline">Entra aquí</Link></p>
           </div>
           <div className="rounded-3xl bg-band-card p-6 shadow-2xl">
-            <p className="text-[13px] font-bold uppercase tracking-wide text-band-muted">Tu cita</p>
-            <p className="mt-2 font-serif text-[24px] font-bold">Cambio de balatas delanteras</p>
-            <p className="text-band-muted">Taller verificado · Narvarte · ★ 4.8</p>
+            <p className="text-[13px] font-bold uppercase tracking-wide text-tinta-muted">Tu cita</p>
+            <p className="mt-2 tracking-[-0.02em] text-[24px] font-semibold">Cambio de balatas delanteras</p>
+            <p className="text-tinta-muted">Taller verificado · Narvarte · ★ 4.8</p>
             <div className="mt-5 grid grid-cols-2 gap-3 text-[14px]">
-              <div className="rounded-2xl bg-white/10 p-3"><p className="text-band-muted">Precio cerrado</p><p className="font-serif text-[22px] font-bold">$850</p></div>
-              <div className="rounded-2xl bg-white/10 p-3"><p className="text-band-muted">Garantía</p><p className="font-serif text-[22px] font-bold">15 días</p></div>
+              <div className="rounded-2xl bg-white/10 p-3"><p className="text-tinta-muted">Precio cerrado</p><p className="tracking-[-0.02em] text-[22px] font-semibold">$850</p></div>
+              <div className="rounded-2xl bg-white/10 p-3"><p className="text-tinta-muted">Garantía</p><p className="tracking-[-0.02em] text-[22px] font-semibold">15 días</p></div>
             </div>
             <ul className="mt-5 space-y-2 text-[14px]">
               {["Pago protegido hasta que apruebes", "Fotos del trabajo terminado", "Aviso cuando tu auto esté listo"].map((t) => (
@@ -136,7 +136,7 @@ export default async function Home() {
           <Beneficio icono="star" titulo="Tu reputación cuenta">Las buenas calificaciones te suben de nivel: tu comisión baja de 8% a 7% y hasta 6%.</Beneficio>
         </div>
         <div className="mt-8 rounded-2xl border-2 border-ind bg-ind-l p-6">
-          <p className="font-serif text-[22px] font-bold text-ind-d">Los primeros 90 días, 0% de comisión.</p>
+          <p className="tracking-[-0.02em] text-[22px] font-semibold text-ind-d">Los primeros 90 días, 0% de comisión.</p>
           <p className="mt-1 text-ink-2">Después, solo pagas comisión por servicio aprobado. Sin mensualidades ni costos de alta.</p>
           <Link href="/registro/taller" className="mt-4 inline-block rounded-xl bg-ind px-6 py-3.5 text-[16px] font-bold text-white">Registrar mi taller</Link>
         </div>
@@ -157,10 +157,10 @@ export default async function Home() {
       </Seccion>
 
       {/* Cierre */}
-      <section className="bg-band text-white">
+      <section className="bg-tinta text-white">
         <div className="mx-auto max-w-6xl px-5 py-16 text-center">
-          <h2 className="font-serif text-[34px] font-bold">¿Tienes dudas o quieres una demostración?</h2>
-          <p className="mx-auto mt-3 max-w-xl text-band-muted">Cuéntanos de tu flota o tu taller y te respondemos en menos de un día hábil.</p>
+          <h2 className="tracking-[-0.02em] text-[34px] font-semibold">¿Tienes dudas o quieres una demostración?</h2>
+          <p className="mx-auto mt-3 max-w-xl text-tinta-muted">Cuéntanos de tu flota o tu taller y te respondemos en menos de un día hábil.</p>
           <Link href="/contacto" className="mt-7 inline-block rounded-xl bg-white px-7 py-3.5 text-[16px] font-bold text-ind">Escríbenos</Link>
         </div>
       </section>

@@ -39,7 +39,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
               <p className="font-bold text-ind-d">Solicitud creada. Haz la transferencia SPEI con estos datos:</p>
               <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                 <dt className="text-muted">Monto</dt><dd className="font-bold">{pesos(nueva.amount)}</dd>
-                <dt className="text-muted">Referencia</dt><dd className="font-mono text-[18px] font-bold tracking-wider">{nueva.reference}</dd>
+                <dt className="text-muted">Referencia</dt><dd className="cifra text-[18px] font-bold tracking-wider">{nueva.reference}</dd>
                 <dt className="text-muted">Beneficiario</dt><dd>Tallerix (cuenta concentradora)</dd>
                 <dt className="text-muted">CLABE</dt><dd>Se publica al abrir la cuenta bancaria de Tallerix</dd>
               </dl>
@@ -62,7 +62,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
             {(recargas ?? []).map((r) => (
               <tr key={r.id}>
                 <td className={td}>{fechaHora(r.created_at)}</td>
-                <td className={`${td} font-mono`}>{r.reference}</td>
+                <td className={`${td} cifra`}>{r.reference}</td>
                 <td className={td}>{pesos(r.amount)}</td>
                 <td className={td}>{ESTADO_RECARGA[r.status]}{r.note ? <span className="block text-[12px] text-muted">{r.note}</span> : null}</td>
                 <td className={td}>

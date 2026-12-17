@@ -1,6 +1,6 @@
 tallerix
 
-Documento de Producto — Versión 1.0
+Documento de Producto — Versión 1.1 (web app)
 
 Julio 2026
 
@@ -15,6 +15,22 @@ CIFRAS DEL PROYECTO
 56 países potenciales vía RDA Mobility/Arval/Element 3 audiencias: cliente final, taller, empresa B2B
 
 56% margen bruto por transacción 840x LTV/CAC ratio clientes B2B
+
+## Decisiones vigentes (actualizado 17-dic-2026)
+
+› Formato: web app instalable (PWA) para clientes, conductores y empresas; portal web para talleres. Sin apps nativas por ahora. Todas las menciones a "app móvil iOS/Android" se leen como la web app.
+
+› Precios: cada taller carga sus propios precios. La plataforma le muestra al taller una referencia de mercado (barato / en rango / caro). El "precio igual en todos los talleres" de la guía visual v1 queda como referencia, no como regla.
+
+› Búsqueda: aparecen todos los talleres activos; el orden lo define el ranking por score (el tier Estándar 0–69 también aparece, al final).
+
+› Código de acceso por correo (OTP): 5 dígitos. Apartado del horario mientras se paga: 15 minutos.
+
+› Idioma: español de México, de tú (se elimina el voseo de v1).
+
+› Stack real: Next.js en Vercel, Supabase (Postgres, Auth, Storage, cron), Stripe Connect, Claude vía Vercel AI Gateway, Resend (correo), WhatsApp Business para avisos críticos.
+
+› Identidad: sistema "Sello" (ver sección de diseño). Reemplaza a Electric Indigo.
 
 CONTENIDO DEL DOCUMENTO
 
@@ -128,7 +144,7 @@ El 67% de los servicios de mantenimiento tienen costos no comunicados antes de r
 
 ## Los 4 pilares de la solución
 
-"El precio que ves en la app es el precio que pagás. Sin adicionales. El taller cobra solo cuando vos confirmás que el trabajo fue bien hecho."
+"El precio que ves en la app es el precio que pagas. Sin adicionales. El taller cobra solo cuando tú confirmas que el trabajo fue bien hecho."
 
 ### Pilar 1 — Precio cerrado siempre
 
@@ -154,13 +170,13 @@ Los 4 pilares se refuerzan entre sí: el precio fijo funciona porque el escrow l
 
 ## Las 3 audiencias y sus barreras de salida
 
-### Cliente final — App móvil iOS + Android
+### Cliente final — Web app instalable
 
 Cualquier persona con un vehículo que necesite mantenimiento. No necesita saber de mecánica: describe el problema en texto libre o foto, y la IA identifica el servicio y propone el precio.
 
 Barrera de salida: el historial completo de sus autos (servicios, fotos de evidencia, garantías activas, proyecciones) vive exclusivamente en Tallerix. Si el cliente se va, pierde acceso a esa historia que es completamente suya y que ningún otro sistema tiene.
 
-### Taller mecánico — App móvil + Back office web
+### Taller mecánico — Portal web (computadora, tablet y celular)
 
 El proveedor del servicio. Propuesta de valor: más clientes sin esfuerzo de marketing, pago garantizado antes de empezar, sin gestión manual de citas, métricas del negocio que antes no existían.
 
@@ -174,91 +190,56 @@ Barrera de salida: el historial completo de la flota (costo total de propiedad p
 
 02 · IDENTIDAD VISUAL
 
-# Sistema de diseño — Electric Indigo
+# Sistema de diseño — "Sello" (v2, diciembre 2026)
 
-La paleta "Electric Indigo" fue seleccionada después de evaluar 6 propuestas distintas de identidad visual. La decisión fue tomada considerando tres criterios: asociación semántica con infraestructura financiera confiable (Stripe, Mercado Pago usan el mismo rango cromático), neutralidad cultural para expansión global (funciona en LATAM y en mercados europeos sin connotaciones negativas), y diferenciación total del mercado (ningún competidor en mantenimiento vehicular usa esta paleta en LATAM).
+Reemplaza a "Electric Indigo". Motivo: el índigo #4F46E5 es el color por defecto de Tailwind y de miles de productos de software e IA, y Cambria/Calibri son las tipografías por defecto de Office; juntos hacían que Tallerix se viera como plantilla. La fuente de verdad visual es el archivo de Figma "Tallerix · Marca", página "Dirección 2 · Sello".
 
-El nombre describe el tono de azul-violeta saturado (\#4F46E5) que domina la identidad. No es un azul corporativo genérico ni un violeta de IA — es un punto exacto en el espectro que comunica tecnología, confianza y precisión financiera al mismo tiempo. Cuando un cliente paga $1,450 MXN por adelantado sin conocer al taller, el color del botón de pago tiene que transmitir la misma seriedad que la app de su banco.
+## Idea
 
-## Paleta de colores completa
+Tallerix vende certeza, no un taller más. La marca es un sello: el punto de la "i" del logotipo es una tuerca hexagonal en naranja señal, la pieza que cierra y asegura (precio cerrado, pago retenido, trabajo que el cliente aprueba).
 
-### Colores principales — uso y reglas
+## Logo
 
-| Hex | Nombre | Uso específico |
-| :-: | :-: | :-: |
-| \#4F46E5 | Indigo primario | Botones primarios, íconos de acción, CTA, elementos de decisión |
-| \#1E1B4B | Indigo oscuro | Títulos H1, portadas, textos de mayor jerarquía visual |
-| \#6366F1 | Indigo medio | Estados hover, variantes secundarias de acento |
-| \#EEF2FF | Indigo claro | Fondos de tarjetas accent, estados seleccionados, highlights |
-| \#C7D2FE | Indigo borde | Bordes en elementos accent, líneas divisoras en contexto indigo |
-| \#7C3AED | Violeta IA | EXCLUSIVO para elementos y resultados de agentes de IA |
-| \#F5F3FF | Fondo IA | Fondo de tarjetas y elementos relacionados con IA |
+› Logotipo "tallerix" en Schibsted Grotesk Bold, interletra −4%, "i" sin punto y tuerca hexagonal en su lugar. Se usa como pieza única; no se redibuja.
 
-### Fondos y superficies
+› Ícono de app y favicon: tuerca naranja con centro hueco sobre fondo tinta.
 
-| Hex | Uso |
-| :-: | :-: |
-| \#FFFFFF | Fondo blanco base: pantallas de contenido, formularios, tarjetas sobre superficie |
-| \#F4F4FF | Superficie de la app: fondo del contenedor principal de la app móvil |
-| \#0A0A0A | Negro portada: slides de portada y cierre en presentaciones, nunca en la app |
-| \#F9FAFB | Gris suave: fondos alternados en listas y tablas |
-| \#E0E0FF | Borde neutro: bordes de tarjetas en contexto claro, sin énfasis |
+› Versiones: sobre papel, sobre tinta (letras blancas) y una tinta (sellos, facturas).
 
-### Colores semánticos — solo para estados
+## Paleta
 
-| Estado | Color | Hex fondo | Cuándo usarlo |
-| :-: | :-: | :-: | :-: |
-| Éxito | \#22C55E | \#F0FDF4 | Servicio completado, pago liberado, garantía activa, validación OK |
-| Alerta | \#EAB308 | \#FFFBEB | Ventana de reclamo cerrándose, stock bajo mínimo, vencimiento próximo |
-| Error | \#EF4444 | \#FEF2F2 | Disputas activas, errores de validación, estados críticos urgentes |
+| Hex | Nombre | Uso |
+|---|---|---|
+| #F5F3EE | Papel | Fondo de pantallas y documentos |
+| #0E1726 | Tinta | Texto, botón principal, logo |
+| #FFFFFF | Blanco | Tarjetas y boletas |
+| #5B6472 | Acero | Texto de apoyo |
+| #DCD8CF | Línea | Bordes y divisores |
+| #FF5A1F | Señal | Punto del logo, paso activo, lo que hay que mirar ahora. Menos del 5% de la pantalla |
+| #5B4BC4 / #EEECFA | Asistente | EXCLUSIVO para resultados de IA, en etiqueta pequeña |
+| #1F7A4D / #B26A00 / #B4322A | Estados | Confirmado, pendiente, problema. Siempre acompañados de texto |
 
 ## Tipografía
 
-### Cambria — titulares
+› Schibsted Grotesk: toda la interfaz y los titulares (Regular, Medium, SemiBold, Bold).
 
-Usada en H1, H2 de mayor jerarquía, el logotipo, y las portadas. Es una serif que comunica solidez y confianza, especialmente apropiada para una plataforma que maneja dinero. Tamaños: 52pt logotipo portada, 22pt H1, 16pt H2, 13pt H3 ocasional. Nunca se usa en body text ni en UI labels.
+› IBM Plex Mono: solo precios, folios, códigos de llegada y fechas de cita — los datos que el cliente debe poder verificar.
 
-### Calibri — body y UI
+## Elemento firma — la boleta
 
-Usada en todo el texto funcional: labels, descripciones, botones, navegación, formularios, subtítulos. Es limpia y extremadamente legible en pantallas pequeñas. Tamaños: 13pt subtítulos UI, 11pt body normal, 10pt texto secundario, 9pt captions y etiquetas pequeñas, 8pt eyebrows y tags.
+Cada precio, cita y pago se presenta como boleta de taller: encabezado con folio, renglones, total en mono, borde perforado y franja de estado ("Pago retenido hasta que apruebes").
 
-## Reglas de diseño
+## Reglas de diseño (se mantienen de v1)
 
-### Filosofía central — una sola decisión por pantalla
+› Una sola decisión por pantalla y un solo botón principal (tinta sólida, forma de píldora).
 
-El usuario nunca tiene que procesar más de una pregunta o acción a la vez. Si hay información adicional, se accede con "ver más" o "ver detalle" — no se vuelca todo en la pantalla principal. Esta filosofía viene de WhatsApp, Instagram y Mercado Libre: apps de consumo masivo que la gente aprende sin tutoriales. La diferencia con apps para profesionales o developers es que el usuario de Tallerix puede ser alguien de 60 años que usa WhatsApp y poco más.
+› Violeta solo para IA. Íconos siempre con texto. Sin degradados, sin sombras de color, sin decoración sin función.
 
-### Reglas que se aplican siempre
+› Español de México, de tú. Sin signos de exclamación ni lenguaje de oferta. El precio de una cita siempre es final.
 
-✓ El indigo aparece SOLO donde hay acción o decisión. No se usa como decoración.
+## Back office
 
-✓ El violeta (\#7C3AED) es EXCLUSIVO para la IA. El usuario aprende que violeta = IA.
-
-✓ El verde (\#22C55E) solo para estados positivos confirmados y completados.
-
-✓ El rojo (\#EF4444) solo para errores, disputas y estados que requieren acción urgente.
-
-✓ El ámbar (\#EAB308) para alertas no urgentes pero que requieren atención pronto.
-
-✓ Un solo botón primario (indigo sólido) por pantalla. Si hay más acciones, uno es secundario (borde indigo).
-
-✓ Fondo blanco puro para pantallas de contenido. Superficie \#F4F4FF para el contenedor de la app.
-
-### Lo que se evita explícitamente
-
-✗ Texto de más de 3 líneas en pantallas móviles sin botón de "ver más".
-
-✗ Mezclar el violeta de IA con el indigo de acción en el mismo componente.
-
-✗ Fondos de colores distintos del blanco o la superficie en pantallas principales.
-
-✗ Íconos de navegación sin label de texto — el usuario siempre sabe dónde está.
-
-✗ Elementos decorativos sin función — cada elemento visual tiene un propósito.
-
-✗ Gradientes, sombras fuertes, o efectos visuales complejos — el sistema es limpio y plano.
-
-03 · FLUJOS DEL PRODUCTO
+Mismo sistema, mayor densidad: barra lateral tinta, contenido sobre papel, tablas con números en mono alineados a la derecha, filtros arriba, una acción principal por vista.
 
 # Flujos completos por audiencia
 
@@ -268,7 +249,7 @@ Esta sección detalla el flujo completo de cada tipo de usuario. Los flujos est�
 
 ### Paso 1 — Registro y alta de vehículo
 
-El usuario descarga la app y crea su cuenta: email/Google/Apple, código OTP de 4 dígitos, y alta de al menos un vehículo. El vehículo se da de alta escaneando el VIN con la cámara (la IA detecta automáticamente marca, modelo y año) o ingresando los datos manualmente. Se pueden agregar hasta 10 vehículos por cuenta.
+El usuario descarga la app y crea su cuenta: email/Google/Apple, código código de 5 dígitos, y alta de al menos un vehículo. El vehículo se da de alta escaneando el VIN con la cámara (la IA detecta automáticamente marca, modelo y año) o ingresando los datos manualmente. Se pueden agregar hasta 10 vehículos por cuenta.
 
 ### Paso 2 — Solicitar un servicio
 
@@ -276,7 +257,7 @@ Tres vías de solicitud: texto libre (el Clasificador NLP identifica el servicio
 
 ### Paso 3 — Elegir taller y horario
 
-Lista de talleres ordenada por score verificado. El precio es idéntico en todos — los talleres compiten por calidad, no por precio. El usuario selecciona taller y horario. El slot se bloquea por 10 minutos mientras completa el pago. La disponibilidad es en tiempo real, sincronizada con la agenda configurada por cada taller.
+Lista de talleres ordenada por score verificado. Cada taller pone su precio; el orden lo define el score del taller. El usuario selecciona taller y horario. El slot se aparta por 15 minutos mientras completa el pago. La disponibilidad es en tiempo real, sincronizada con la agenda configurada por cada taller.
 
 ### Paso 4 — Pagar con dinero protegido
 
@@ -342,6 +323,8 @@ El back office consolida todo: historial de la flota, gasto por vehículo y per�
 
 # Descripción de todas las pantallas del cliente (16 pantallas)
 
+> Nota v1.1: las descripciones visuales de estas pantallas vienen de v1. Al leerlas, "indigo" equivale a tinta (acción) o señal (paso activo), "indigoL/violetL" a papel/blanco o etiqueta de asistente, y Cambria/Calibri a Schibsted Grotesk (precios y códigos en IBM Plex Mono).
+
 La app del cliente tiene 16 pantallas de flujo principal más módulos adicionales. Filosofía: una sola decisión por pantalla. Fondo de la app: \#F4F4FF (superficie suave). Tarjetas: fondo blanco puro \#FFFFFF. El indigo aparece exclusivamente en botones, íconos activos, y elementos de decisión. El violeta solo en resultados de IA.
 
 ## Bloque 1 — Onboarding (pantallas 01–04)
@@ -352,21 +335,21 @@ Fondo \#F4F4FF. Logotipo centrado: ícono escudo en cuadrado redondeado indigo +
 
 ### Pantalla 02 — Email / registro social
 
-Indicador de progreso de 3 pasos (primer punto activo en indigo). Título "Tu email" en Cambria, subtítulo "Para crear tu cuenta". Campo de email con borde indigo en estado focus. Separador "o continuá con" y tres botones sociales: Google, Apple, Facebook. Botón "Continuar" al pie.
+Indicador de progreso de 3 pasos (primer punto activo en indigo). Título "Tu email" en Cambria, subtítulo "Para crear tu cuenta". Campo de email con borde indigo en estado focus. Separador "o continúa con" y tres botones sociales: Google, Apple, Facebook. Botón "Continuar" al pie.
 
 ### Pantalla 03 — Código OTP
 
-Indicador de progreso en paso 2. Título "Código de verificación". El email del usuario aparece en indigo (confirmación visual de a dónde fue el código). Cuatro campos de dígito individuales: el primero activo en fondo indigoL con borde doble indigo, los demás en estado normal con borde gris. Countdown "¿No llegó? Reenviar (0:42)" en indigo. Botón "Verificar".
+Indicador de progreso en paso 2. Título "Código de verificación". El email del usuario aparece en indigo (confirmación visual de a dónde fue el código). Cinco campos de dígito individuales: el primero activo en fondo indigoL con borde doble indigo, los demás en estado normal con borde gris. Countdown "¿No llegó? Reenviar (0:42)" en indigo. Botón "Verificar".
 
 ### Pantalla 04 — Alta de vehículo
 
-Indicador de progreso en paso 3. Título "Tu auto". Zona de escaneo VIN: fondo indigoL, borde indigoXL punteado, texto "Apuntá la cámara al VIN del auto", tag violeta "Escanear VIN · IA" en el header de la zona. Separador "o cargá manualmente" y tres campos: Marca (selector), Modelo (selector) y Año (selector). Botón "Guardar y empezar".
+Indicador de progreso en paso 3. Título "Tu auto". Zona de escaneo VIN: fondo indigoL, borde indigoXL punteado, texto "Apunta la cámara al VIN del auto", tag violeta "Escanear VIN · IA" en el header de la zona. Separador "o carga manualmente" y tres campos: Marca (selector), Modelo (selector) y Año (selector). Botón "Guardar y empezar".
 
 ## Bloque 2 — Solicitud de servicio con IA (pantallas 05–08)
 
 ### Pantalla 05 — Home
 
-Header con logotipo Tallerix izquierda y avatar del usuario (iniciales en círculo indigo) derecha. Tarjeta "Tu auto activo" mostrando nombre del vehículo y link "Cambiar". Título "¿Qué necesita tu auto?" y tres opciones: grilla 2x1 con "Describirlo" (ícono lápiz, subtítulo "Escribí el problema") y "Mostrar foto" (ícono cámara, "La IA lo identifica"), más un botón ancho al pie "Ver catálogo completo →" en fondo indigoL. Barra de navegación inferior: Inicio (activo), Citas, Historial, Perfil.
+Header con logotipo Tallerix izquierda y avatar del usuario (iniciales en círculo indigo) derecha. Tarjeta "Tu auto activo" mostrando nombre del vehículo y link "Cambiar". Título "¿Qué necesita tu auto?" y tres opciones: grilla 2x1 con "Describirlo" (ícono lápiz, subtítulo "Escribe el problema") y "Mostrar foto" (ícono cámara, "La IA lo identifica"), más un botón ancho al pie "Ver catálogo completo →" en fondo indigoL. Barra de navegación inferior: Inicio (activo), Citas, Historial, Perfil.
 
 ### Pantalla 06 — Descripción + IA NLP
 
@@ -378,13 +361,13 @@ Zona de cámara con fondo indigoL. Ícono de cámara centrado. Tag violeta "Visi
 
 ### Pantalla 08 — Servicio confirmado
 
-Tarjeta principal en greenL con borde verde: "Compatible con tu Toyota Corolla 2020", nombre del servicio en 16pt, descripción del alcance (eje, repuestos incluidos, garantía), y tres stats en fila: precio en indigo 20pt bold, duración en gray900, "0 sorpresas" en gray900. Link "¿No es lo que necesitás? Modificar". Botón "Ver talleres disponibles →".
+Tarjeta principal en greenL con borde verde: "Compatible con tu Toyota Corolla 2020", nombre del servicio en 16pt, descripción del alcance (eje, repuestos incluidos, garantía), y tres stats en fila: precio en indigo 20pt bold, duración en gray900, "0 sorpresas" en gray900. Link "¿No es lo que necesitas? Modificar". Botón "Ver talleres disponibles →".
 
 ## Bloque 3 — Matching, pago y confirmación (pantallas 09–12)
 
 ### Pantalla 09 — Lista de talleres disponibles
 
-Header "Talleres cercanos" con el servicio y precio en indigo como referencia. Primer taller con borde doble indigo y badge flotante "Mejor match": nombre, distancia y barrio, precio igual para todos, estrellas de calificación, número de servicios y tag de score. Los demás talleres en tarjetas con borde gris normal, mismo layout sin el badge. Los talleres con score bajo el 70 no aparecen en los resultados.
+Header "Talleres cercanos" con el servicio y precio en indigo como referencia. Primer taller con borde doble indigo y badge flotante "Mejor match": nombre, distancia y barrio, precio igual para todos, estrellas de calificación, número de servicios y tag de score. Los demás talleres en tarjetas con borde gris normal, mismo layout sin el badge. Todos los talleres activos aparecen; los de menor score, al final.
 
 ### Pantalla 10 — Elegir horario
 
@@ -396,17 +379,17 @@ Header "Pago seguro". Tabla resumen con filas: Servicio, Taller, Cuando, y fila 
 
 ### Pantalla 12 — Confirmación + QR de check-in
 
-Ícono check en círculo indigo centrado en pantalla. Título "Cita confirmada", subtítulo con día, hora y taller. Tarjeta de QR en indigoL con borde indigoXL: texto "Mostrá este QR al llegar", código QR generado (grilla de cuadros en indigoD), nota al pie "$X en custodia · protegido". Link "Ver detalles completos →". Sin botón de acción primaria — la acción ya está hecha.
+Ícono check en círculo indigo centrado en pantalla. Título "Cita confirmada", subtítulo con día, hora y taller. Tarjeta de QR en indigoL con borde indigoXL: texto "Muestra este QR al llegar", código QR generado (grilla de cuadros en indigoD), nota al pie "$X en custodia · protegido". Link "Ver detalles completos →". Sin botón de acción primaria — la acción ya está hecha.
 
 ## Bloque 4 — Ejecución y cierre (pantallas 13–16)
 
 ### Pantalla 13 — Servicio en curso
 
-Header "En curso ahora" con badge verde "Activo". Tarjeta en indigoL con borde doble indigo: nombre del taller y servicio, tiempo transcurrido, fin estimado, barra de progreso en indigo. Lista de tareas del checklist: tarea completada (círculo indigo sólido con check), tarea en proceso (círculo violeta con spinner animado), tarea pendiente (círculo gris vacío). Tarjeta en amberL al pie: "$X en custodia hasta que confirmés el trabajo".
+Header "En curso ahora" con badge verde "Activo". Tarjeta en indigoL con borde doble indigo: nombre del taller y servicio, tiempo transcurrido, fin estimado, barra de progreso en indigo. Lista de tareas del checklist: tarea completada (círculo indigo sólido con check), tarea en proceso (círculo violeta con spinner animado), tarea pendiente (círculo gris vacío). Tarjeta en amberL al pie: "$X en custodia hasta que confirmes el trabajo".
 
 ### Pantalla 14 — Trabajo terminado
 
-Header "Servicio terminado" con badge verde. Tarjeta greenL: "El taller subió las fotos del trabajo", grilla 3x1 de thumbnails de fotos, tag violeta "IA verificó · confianza 91%". Tarjeta amberL con countdown de la ventana de reclamo (barra de progreso al 99%, "23:47 hs restantes"), texto "Si no reclamás, el pago se libera automáticamente". Link "¿Algo salió mal? Abrir reclamo". Botón "Todo bien · Calificar →".
+Header "Servicio terminado" con badge verde. Tarjeta greenL: "El taller subió las fotos del trabajo", grilla 3x1 de thumbnails de fotos, tag violeta "IA verificó · confianza 91%". Tarjeta amberL con countdown de la ventana de reclamo (barra de progreso al 99%, "23:47 hs restantes"), texto "Si no reclamas, el pago se libera automáticamente". Link "¿Algo salió mal? Abrir reclamo". Botón "Todo bien · Calificar →".
 
 ### Pantalla 15 — Calificación
 
@@ -442,13 +425,15 @@ Pantalla 1 (perfil): avatar, lista de secciones con flechas (Datos personales, M
 
 # Descripción de todas las pantallas del taller (16 pantallas)
 
+> Nota v1.1: las descripciones visuales de estas pantallas vienen de v1. Al leerlas, "indigo" equivale a tinta (acción) o señal (paso activo), "indigoL/violetL" a papel/blanco o etiqueta de asistente, y Cambria/Calibri a Schibsted Grotesk (precios y códigos en IBM Plex Mono).
+
 La app del taller tiene 8 pantallas de onboarding y 8 de operación diaria. Misma paleta Electric Indigo que la app del cliente para consistencia de marca, pero el tono es más operativo y denso en información porque el taller es un usuario profesional con mayor tolerancia a la complejidad.
 
 ## Bloque 1 — Onboarding del taller (pantallas T01–T08)
 
 ### Pantalla T01 — Bienvenida para talleres
 
-Misma estructura que la app del cliente pero con subtítulo "Para talleres" en Calibri Medium. Tagline "Recibí citas automáticas. Cobrá siempre." Lista de 3 beneficios clave en tarjeta blanca: citas sin llamadas, cliente paga antes, alta en menos de 2 horas. Dos botones: "Registrar mi taller" (primario indigo) y "Ya tengo cuenta" (secundario).
+Misma estructura que la app del cliente pero con subtítulo "Para talleres" en Calibri Medium. Tagline "Recibe citas automáticas. Cobra siempre." Lista de 3 beneficios clave en tarjeta blanca: citas sin llamadas, cliente paga antes, alta en menos de 2 horas. Dos botones: "Registrar mi taller" (primario indigo) y "Ya tengo cuenta" (secundario).
 
 ### Pantalla T02 — RFC y validación SAT
 
@@ -468,7 +453,7 @@ Paso 4. Título "Tu agenda". Sección de días: grilla de 7 días de la semana �
 
 ### Pantalla T06 — Cuenta de cobros
 
-Paso 5. Título "Cuenta de cobro". Tarjeta Stripe Connect con borde doble indigo (recomendado): logo, nombre, subtítulo "cobros en T+1 día" y "KYC 100% digital". Tarjeta CLABE en borde gris (alternativa). Desglose de comisiones: "Vos recibís \~92%" en indigo y el 8% de Tallerix explicado. Botón "Conectar mi banco".
+Paso 5. Título "Cuenta de cobro". Tarjeta Stripe Connect con borde doble indigo (recomendado): logo, nombre, subtítulo "cobros en T+1 día" y "KYC 100% digital". Tarjeta CLABE en borde gris (alternativa). Desglose de comisiones: "Tú recibes \~92%" en indigo y el 8% de Tallerix explicado. Botón "Conectar mi banco".
 
 ### Pantalla T07 — Revisión y auditoría IA
 
@@ -476,7 +461,7 @@ Título "Verificando tu taller". Lista de verificaciones con estado: Datos fisca
 
 ### Pantalla T08 — Taller activado
 
-Check en círculo indigo centrado. Título "Taller activo". Subtítulo "Empezás a recibir citas. Ya aparecés en los resultados." Tarjeta indigoL con métricas iniciales: Score inicial (97/100), Servicios activos configurados, Comisión (8% · tier estándar). Botón "Ver mi dashboard".
+Check en círculo indigo centrado. Título "Taller activo". Subtítulo "Empiezas a recibir citas. Ya apareces en los resultados." Tarjeta indigoL con métricas iniciales: Score inicial (97/100), Servicios activos configurados, Comisión (8% · tier estándar). Botón "Ver mi dashboard".
 
 ## Bloque 2 — Operación diaria (pantallas T09–T12)
 
@@ -486,7 +471,7 @@ Header con nombre del taller y badge de score actual. KPIs del día en grilla 2x
 
 ### Pantalla T10 — Detalle de cita + QR check-in
 
-Header con nombre del cliente. Tarjeta principal indigoL con borde doble indigo: vehículo (modelo, año, patente/placa), servicio y duración. Monto en custodia en indigo 16pt con badge amberL "Protegido". Sección de check-in: "Escaneá el QR del cliente" con zona de lector en indigoL punteado. Link "O ingresá el código manualmente". Botón "Iniciar servicio".
+Header con nombre del cliente. Tarjeta principal indigoL con borde doble indigo: vehículo (modelo, año, patente/placa), servicio y duración. Monto en custodia en indigo 16pt con badge amberL "Protegido". Sección de check-in: "Escanea el QR del cliente" con zona de lector en indigoL punteado. Link "O ingresa el código manualmente". Botón "Iniciar servicio".
 
 ### Pantalla T11 — Servicio en ejecución
 
@@ -504,7 +489,7 @@ Título "Cobros". Tarjeta indigoL con borde indigoXL: "Balance disponible" en 10
 
 ### Pantalla T14 — Score y tier
 
-Título "Mi score". Tarjeta indigoL con borde doble indigo: tag "Tier Premium" o "Tier Estándar" según el score, número del score en 48pt indigo, "de 100 · top X% de talleres", barra de progreso al porcentaje del score. Tarjeta gris con desglose: Puntualidad (verde si cumple, rojo si no), Cancelaciones, Reseñas negativas (puntos restados). Tarjeta violetL con recomendación específica del Agente IA para mejorar el score (ej: "Respondé la reseña de Sandra K. para recuperar 3 puntos.").
+Título "Mi score". Tarjeta indigoL con borde doble indigo: tag "Tier Premium" o "Tier Estándar" según el score, número del score en 48pt indigo, "de 100 · top X% de talleres", barra de progreso al porcentaje del score. Tarjeta gris con desglose: Puntualidad (verde si cumple, rojo si no), Cancelaciones, Reseñas negativas (puntos restados). Tarjeta violetL con recomendación específica del Agente IA para mejorar el score (ej: "Responde la reseña de Sandra K. para recuperar 3 puntos.").
 
 ### Pantalla T15 — Vista de agenda semanal
 
@@ -996,73 +981,33 @@ La alianza de RDA con Arval/Element da acceso potencial a 4.5 millones de vehíc
 
 Esta sección documenta las decisiones de arquitectura técnica propuestas. Son recomendaciones basadas en investigación — Deben validarlas, cuestionarlas y proponer alternativas donde corresponda. La decisión final del stack es del equipo técnico.
 
-## Stack propuesto
+## Stack en producción (diciembre 2026)
 
-### Frontend — App móvil (iOS + Android)
+### Frontend
 
-› React Native + Expo: un codebase para iOS y Android, OTA updates sin pasar por los stores, acceso a Expo Camera para el escáner VIN y la evidencia fotográfica.
+› Next.js (App Router) en Vercel: una sola base para el sitio público, la web app instalable de clientes y conductores, el portal de talleres y los back office.
 
-› Zustand: manejo de estado local sencillo y sin boilerplate.
+› Tailwind CSS con los tokens del sistema "Sello".
 
-› React Query: data fetching, caché y sincronización con el backend.
+### Backend y datos
 
-› Firebase Cloud Messaging: push notifications para ambas plataformas.
+› Supabase: Postgres con funciones SECURITY DEFINER para cada flujo de dinero, Auth por código de correo, Storage privado para evidencia con URLs firmadas, y pg_cron para tareas programadas (liberar pagos vencidos, expirar apartados, recalcular score).
 
-### Frontend — Back office web
+### Agentes de IA
 
-› Next.js 14 con App Router: SSR para el dashboard de admin (datos sensibles no deben quedar en caché del cliente), routing flexible para los tres tipos de back office.
+› Clasificador, árbitro y visión: modelos de Anthropic vía Vercel AI Gateway, con registro de cada decisión y respaldo manual cuando la IA no está disponible.
 
-› Tailwind CSS: sistema de diseño consistente con la app, fácil de alinear con la paleta Electric Indigo.
+› Motor de scoring y agente predictivo: SQL determinístico en Fase 0–1.
 
-› Shadcn/ui: componentes accesibles y customizables sobre Radix UI.
+### Comunicaciones
 
-› Recharts: gráficos de métricas y proyecciones en el dashboard.
-
-› WebSockets (Pusher o AWS API Gateway): actualizaciones en tiempo real para el dashboard de admin y el panel de flota.
-
-### Backend
-
-› Node.js + Express: API REST principal, familiar para la mayoría de equipos de backend.
-
-› PostgreSQL en AWS RDS: base de datos principal relacional.
-
-› Redis: caché de scores de talleres (no recalcular en cada request), sesiones de usuario, rate limiting de APIs.
-
-› AWS S3: almacenamiento de todas las fotos (evidencia de servicios + fotos de onboarding de talleres).
-
-› AWS SQS: colas de mensajes para los agentes de IA — las solicitudes de clasificación, validación de evidencia y análisis de disputas entran a las colas y los workers las procesan de manera asíncrona.
-
-› Docker + AWS ECS: deployment de la API y los workers de IA.
-
-### Agentes de IA — implementación
-
-› Clasificador NLP: Claude API (Anthropic) con prompt especializado. Sin fine-tuning en Fase 0–1.
-
-› Vision IA: AWS Rekognition para detección de objetos. Detección de duplicados por SHA-256 + análisis de similitud visual.
-
-› Árbitro de disputas: Claude API con prompt que recibe contexto completo del caso y retorna resolución estructurada en JSON.
-
-› Motor de scoring: worker en batch cada 1 hora que lee eventos de la base de datos. Sistema determinístico en Fase 0-1 (sin ML).
-
-› Agente predictivo: Python + FastAPI + scikit-learn en Fase 0-1. ML real en Fase 2 con dataset propio.
-
-### Comunicaciones y notificaciones
-
-› Firebase Cloud Messaging: push notifications a la app móvil (Android e iOS).
-
-› Twilio: SMS como fallback cuando el usuario no tiene la app abierta.
-
-› SendGrid: emails transaccionales (confirmación de cita, recibo de pago, resolución de disputa).
+› WhatsApp Business para avisos críticos (cita, servicio terminado, ventana de 24 h). Correo con Resend como respaldo.
 
 ### Pagos — Stripe Connect
 
-› Stripe Platform Account: la cuenta maestra de Tallerix que retiene los fondos en custodia.
+› Cuenta plataforma de Tallerix que retiene el cobro; cuentas conectadas por taller; cargos y transferencias separados (la transferencia ocurre al aprobar el cliente).
 
-› Stripe Connect (Connected Accounts): una cuenta por taller para recibir los payouts.
-
-› Stripe Identity: KYC digital para los talleres durante el onboarding.
-
-› OXXO Pay + SPEI: métodos de pago locales en México mediante Stripe.
+› Tarjeta, OXXO y SPEI. Saldo de empresas (cuenta corriente) recargado por SPEI.
 
 ## Flujo técnico del escrow — paso a paso
 
@@ -1183,13 +1128,13 @@ Con el flujo core y la IA funcionando, se construye la capa B2B completa para qu
 
 ## Pendientes de diseño
 
-### Logo final de Tallerix — pendiente de decisión
+### Logo final de Tallerix — resuelto (dic-2026)
 
-Se exploraron 6 conceptos durante el proyecto: A-Arco (escudo de garantía), B-T con flecha (score ascendente), C-Nodo (red de talleres), D-Escudo (garantía), E-Rombo (precisión), F-Ciclo (mantenimiento preventivo). El founder no ha elegido todavía el concepto final. Necesita una sesión de diseño específica antes del lanzamiento de la app en los stores.
+Logotipo tipográfico con tuerca hexagonal (sistema "Sello"). Archivo de Figma "Tallerix · Marca".
 
-### Back office web de alta fidelidad — pendiente
+### Back office web de alta fidelidad — en construcción
 
-La estructura y el contenido de los 3 back offices están completamente definidos en este documento. Lo que falta es el diseño visual de alta fidelidad aplicando la paleta Electric Indigo a interfaces web densas en información (distintas a la app móvil).
+Se aplica el sistema "Sello" con mayor densidad (barra lateral tinta, tablas con cifras en mono).
 
 ### Pantallas de asistencia en ruta — Fase 2
 

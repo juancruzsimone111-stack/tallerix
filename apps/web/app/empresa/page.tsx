@@ -20,7 +20,7 @@ export default async function EmpresaInicio() {
       {esAdmin ? (
       <Tarjeta>
         <p className="text-[13px] font-bold uppercase tracking-wide text-muted">Saldo disponible</p>
-        <p className="mt-1 font-serif text-[32px] font-bold text-ind-d">{pesos(saldo - congelado)}</p>
+        <p className="mt-1 cifra text-[32px] font-medium text-ind-d">{pesos(saldo - congelado)}</p>
         <p className="text-[14px] text-muted">{pesos(congelado)} apartados en citas · total {pesos(saldo)}</p>
         <Link href="/flota" className="mt-2 inline-block text-[14px] font-bold text-link">Abrir back office →</Link>
       </Tarjeta>

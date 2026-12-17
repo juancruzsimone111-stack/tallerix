@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logotipo } from "./marca";
 import type { ReactNode } from "react";
 import { Icon } from "./ui";
 
@@ -142,17 +143,17 @@ export function Pantalla({ titulo, sub, nav, activo, atras, children }: {
 }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surf text-ink md:my-4 md:min-h-[calc(100dvh-2rem)] md:overflow-hidden md:rounded-3xl md:border md:border-line">
-      <header className="bg-band px-5 pb-5 pt-4 text-white">
+      <header className="bg-band px-5 pb-5 pt-4 text-band-ink">
         <div className="flex items-center gap-2">
           {atras && (
             <Link href={atras} aria-label="Atrás" className="-ml-2 grid h-9 w-9 place-items-center rounded-full">
               <Icon name="back" size={22} />
             </Link>
           )}
-          <span className="font-serif text-[18px] font-bold">tallerix</span>
+          <Logotipo alto={20} />
         </div>
-        <h1 className="mt-3 font-serif text-[26px] font-bold leading-tight">{titulo}</h1>
-        {sub && <p className="mt-0.5 text-[14px] text-band-muted">{sub}</p>}
+        <h1 className="mt-4 text-[28px] font-semibold leading-[1.1] tracking-[-0.02em]">{titulo}</h1>
+        {sub && <p className="mt-1 text-[14px] text-band-muted">{sub}</p>}
       </header>
       <main className="flex-1 px-5 py-5">{children}</main>
       {nav && (
@@ -170,7 +171,7 @@ export function Pantalla({ titulo, sub, nav, activo, atras, children }: {
 }
 
 export function Tarjeta({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-xl border border-line bg-card p-4 ${className}`}>{children}</div>;
 }
 
 export function Boton({ children, variante = "primario", className = "", ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: "primario" | "secundario" | "peligro" }) {
@@ -179,12 +180,12 @@ export function Boton({ children, variante = "primario", className = "", ...p }:
     secundario: "bg-card text-link border-2 border-ind",
     peligro: "bg-card text-err-ink border-2 border-err-b",
   }[variante];
-  return <button {...p} className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[16px] font-bold disabled:opacity-50 ${v} ${className}`}>{children}</button>;
+  return <button {...p} className={`flex h-12 w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold disabled:opacity-50 ${v} ${className}`}>{children}</button>;
 }
 
 export function BotonLink({ href, children, variante = "primario" }: { href: string; children: ReactNode; variante?: "primario" | "secundario" }) {
   const v = variante === "primario" ? "bg-ind text-white" : "bg-card text-link border-2 border-ind";
-  return <Link href={href} className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[16px] font-bold ${v}`}>{children}</Link>;
+  return <Link href={href} className={`flex h-12 w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold ${v}`}>{children}</Link>;
 }
 
 export function Campo({ label, children, ayuda }: { label: string; children: ReactNode; ayuda?: string }) {
@@ -196,12 +197,12 @@ export function Campo({ label, children, ayuda }: { label: string; children: Rea
     </label>
   );
 }
-export const input = "h-12 w-full rounded-xl border border-line bg-card px-3 text-[16px] text-ink outline-none focus:border-ind";
+export const input = "h-12 w-full rounded-lg border border-line bg-card px-3.5 text-[16px] text-ink outline-none transition-colors placeholder:text-faint focus:border-ink focus:ring-2 focus:ring-ink/10";
 
 export function Vacio({ children }: { children: ReactNode }) {
   return <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-[14px] text-muted">{children}</p>;
 }
 
 export function Titulo({ children }: { children: ReactNode }) {
-  return <h2 className="mb-3 mt-6 text-[13px] font-bold uppercase tracking-wide text-muted first:mt-0">{children}</h2>;
+  return <h2 className="cifra mb-3 mt-7 text-[11.5px] font-medium uppercase tracking-[0.08em] text-muted first:mt-0">{children}</h2>;
 }

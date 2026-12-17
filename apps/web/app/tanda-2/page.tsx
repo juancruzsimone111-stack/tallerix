@@ -19,7 +19,7 @@ export default async function Tanda2() {
   return (
     <main className="mx-auto max-w-[1300px] px-6 py-10" data-theme="light">
       <Logo />
-      <h1 className="mt-4 font-serif text-[36px] font-bold leading-tight text-ind-d">Revisión visual · segunda tanda</h1>
+      <h1 className="mt-4 tracking-[-0.02em] text-[36px] font-semibold leading-tight text-ind-d">Revisión visual · segunda tanda</h1>
       <p className="mt-1 max-w-[680px] text-[16px] text-muted">
         Alta del taller, cierre con evidencia, aprobación del cliente, aviso al conductor por WhatsApp y solicitud masiva de flota. Datos de ejemplo.
       </p>

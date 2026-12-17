@@ -2,19 +2,21 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const caladea = localFont({
+const schibsted = localFont({
   src: [
-    { path: "../node_modules/@fontsource/caladea/files/caladea-latin-400-normal.woff2", weight: "400" },
-    { path: "../node_modules/@fontsource/caladea/files/caladea-latin-700-normal.woff2", weight: "700" },
+    { path: "../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2", weight: "400" },
+    { path: "../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-500-normal.woff2", weight: "500" },
+    { path: "../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-600-normal.woff2", weight: "600" },
+    { path: "../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2", weight: "700" },
   ],
-  variable: "--font-caladea",
+  variable: "--font-schibsted",
 });
-const carlito = localFont({
+const plexMono = localFont({
   src: [
-    { path: "../node_modules/@fontsource/carlito/files/carlito-latin-400-normal.woff2", weight: "400" },
-    { path: "../node_modules/@fontsource/carlito/files/carlito-latin-700-normal.woff2", weight: "700" },
+    { path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2", weight: "400" },
+    { path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2", weight: "500" },
   ],
-  variable: "--font-carlito",
+  variable: "--font-plex-mono",
 });
 
 export const metadata: Metadata = {
@@ -22,11 +24,11 @@ export const metadata: Metadata = {
   title: "Tallerix",
   applicationName: "Tallerix",
   appleWebApp: { capable: true, title: "Tallerix", statusBarStyle: "default" },
-  description: "El mantenimiento de tu auto. Sin sorpresas.",
+  description: "Mantenimiento con precio cerrado. El taller cobra cuando tú apruebas.",
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#4F46E5" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F5F3EE" }, { media: "(prefers-color-scheme: dark)", color: "#0E1726" }] };
 
 // Tema: sigue el modo del celular salvo que el usuario elija claro u oscuro en Perfil (cookie "tema").
 const scriptTema = `(function(){try{var m=document.cookie.match(/(?:^|; )tema=([^;]+)/);var t=m?m[1]:"auto";
@@ -35,7 +37,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-MX" className={`${caladea.variable} ${carlito.variable}`} suppressHydrationWarning>
+    <html lang="es-MX" className={`${schibsted.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
       </head>

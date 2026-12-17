@@ -20,7 +20,7 @@ export function FlotaSolicitudMasiva() {
       </aside>
       <main className="flex flex-1 flex-col overflow-hidden p-7">
         <div className="text-[13px] text-muted">Solicitudes › Nueva solicitud masiva</div>
-        <h1 className="font-serif text-[30px] font-bold text-ind-d">Servicio de 30,000 km · 34 unidades</h1>
+        <h1 className="tracking-[-0.02em] text-[30px] font-semibold text-ind-d">Servicio de 30,000 km · 34 unidades</h1>
 
         <div className="mt-4 flex items-start gap-3 rounded-2xl border border-vio-b bg-vio-l p-4">
           <AiTag>Plan propuesto por IA</AiTag>

@@ -21,7 +21,7 @@ export default async function Recargas({ searchParams }: { searchParams: Promise
           <tr key={r.id}>
             <td className={td}>{fechaHora(r.created_at)}</td>
             <td className={td}>{r.companies?.legal_name}</td>
-            <td className={`${td} font-mono font-bold`}>{r.reference}</td>
+            <td className={`${td} cifra font-bold`}>{r.reference}</td>
             <td className={td}>{pesos(r.amount)}</td>
             <td className={td}>{ESTADO[r.status]}{r.note && <span className="block text-[12px] text-muted">{r.note}</span>}</td>
             <td className={td}>

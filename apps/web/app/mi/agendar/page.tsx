@@ -31,7 +31,7 @@ export default async function AgendarParticular({ searchParams }: { searchParams
       <Tarjeta className="mb-4">
         <b className="block text-[16px]">{serv.service_catalog.name}</b>
         <span className="block text-[14px] text-ink-2">{serv.workshops.name} · {serv.workshops.address}</span>
-        <span className="mt-2 block font-serif text-[26px] font-bold text-ind-d">{pesos(serv.price)}</span>
+        <span className="mt-2 block cifra text-[26px] font-medium text-ind-d">{pesos(serv.price)}</span>
         <span className="text-[13px] text-muted">Precio cerrado · dura unos {serv.duration_min} min · garantía de 15 días</span>
       </Tarjeta>
 

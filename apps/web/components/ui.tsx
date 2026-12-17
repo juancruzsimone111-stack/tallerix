@@ -1,3 +1,4 @@
+import { Logotipo } from "./marca";
 import type { ReactNode } from "react";
 
 /* ---------- Íconos (trazo simple, 24px) ---------- */
@@ -54,6 +55,22 @@ const paths: Record<string, ReactNode> = {
   ),
   alert: <path d="M12 4l9 16H3zM12 10v4M12 17v.5" />,
   chevron: <path d="M9 6l6 6-6 6" />,
+  tuerca: <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6z" />,
+  llave: <path d="M14.5 4.5a4.5 4.5 0 0 0-4.2 6.1L4 16.9V20h3.1l6.3-6.3a4.5 4.5 0 0 0 5.6-5.6l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6a4.5 4.5 0 0 0-1.5-.6z" />,
+  boleta: <path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21zM9 8h6M9 12h6M9 16h3" />,
+  lista: <path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" />,
+  mas: <path d="M12 5v14M5 12h14" />,
+  escanear: <path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10" />,
+  campana: <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />,
+  documento: <path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" />,
+  grafica: <path d="M4 20h16M7 16v-5M12 16V7M17 16v-8" />,
+  equipo: <><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19c.9-3 3-4.6 5.5-4.6s4.6 1.6 5.5 4.6M15.5 5.2a3 3 0 0 1 0 5.6M17 14.6c1.7.5 2.9 1.9 3.5 4.4" /></>,
+  ajustes: <><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></>,
+  buscar: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
+  asistente: <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z" />,
+  salir: <path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10" />,
+  garaje: <path d="M3 10l9-6 9 6v10H3zM7 20v-6h10v6M7 17h10" />,
+  verificacion: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>,
   car: (
     <>
       <path d="M4 16v-4l2-5h12l2 5v4zM4 16v2h3v-2M17 16v2h3v-2" />
@@ -71,7 +88,7 @@ export function Icon({ name, size = 20, className = "" }: { name: keyof typeof p
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -84,16 +101,7 @@ export function Icon({ name, size = 20, className = "" }: { name: keyof typeof p
 
 /* ---------- Marca ---------- */
 export function Logo({ size = "sm" }: { size?: "sm" | "lg" }) {
-  const box = size === "lg" ? "h-14 w-14 rounded-2xl" : "h-8 w-8 rounded-lg";
-  const txt = size === "lg" ? "text-[34px]" : "text-[20px]";
-  return (
-    <div className={`flex items-center gap-2 ${size === "lg" ? "flex-col" : ""}`}>
-      <div className={`${box} grid place-items-center bg-ind text-white`}>
-        <Icon name="shield" size={size === "lg" ? 30 : 18} />
-      </div>
-      <span className={`font-serif font-bold text-ind-d ${txt} leading-none`}>tallerix</span>
-    </div>
-  );
+  return <span className="text-ind-d"><Logotipo alto={size === "lg" ? 40 : 22} /></span>;
 }
 
 /* ---------- Botones: uno primario por pantalla ---------- */
@@ -152,7 +160,7 @@ export function Footer({ children }: { children: ReactNode }) {
 }
 
 export function H1({ children }: { children: ReactNode }) {
-  return <h1 className="font-serif text-[26px] font-bold leading-tight text-ind-d">{children}</h1>;
+  return <h1 className="tracking-[-0.02em] text-[26px] font-semibold leading-tight text-ind-d">{children}</h1>;
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {

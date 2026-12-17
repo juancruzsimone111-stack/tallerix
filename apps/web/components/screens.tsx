@@ -14,7 +14,7 @@ export function ClienteInicio() {
             <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#ffffff] text-[#4F46E5]">
               <Icon name="shield" size={18} />
             </div>
-            <span className="font-serif text-[20px] font-bold leading-none text-white">tallerix</span>
+            <span className="tracking-[-0.02em] text-[20px] font-semibold leading-none text-white">tallerix</span>
           </div>
           <div className="grid h-9 w-9 place-items-center rounded-full bg-band-card text-[13px] font-bold text-white">MG</div>
         </div>
@@ -31,7 +31,7 @@ export function ClienteInicio() {
         </div>
       </div>
       <Body className="pt-4">
-        <h2 className="mb-3 font-serif text-[24px] font-bold leading-tight text-ind-d">¿Qué necesita tu auto?</h2>
+        <h2 className="mb-3 tracking-[-0.02em] text-[24px] font-semibold leading-tight text-ind-d">¿Qué necesita tu auto?</h2>
         <div className="grid grid-cols-2 gap-3">
           <Card className="flex flex-col gap-3">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-ind-l text-link">
@@ -220,7 +220,7 @@ export function ClienteCita() {
           <div className="mx-auto mt-4 w-fit rounded-2xl bg-[#ffffff] p-4">
             <FakeQr />
           </div>
-          <div className="mt-3 font-mono text-[15px] font-bold tracking-[0.2em] text-ind-d">TX-4K7Q</div>
+          <div className="mt-3 cifra text-[15px] font-bold tracking-[0.2em] text-ind-d">TX-4K7Q</div>
           <div className="mt-3 flex items-center justify-center gap-1.5 text-[13px] text-muted">
             <Icon name="shield" size={15} className="text-link" /> {mxn(servicio.precio)} en custodia
           </div>

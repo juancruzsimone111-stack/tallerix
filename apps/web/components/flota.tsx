@@ -41,7 +41,7 @@ export function FlotaDashboard() {
         <div className="flex items-end justify-between">
           <div>
             <div className="text-[13px] text-muted">Jueves 17 de diciembre</div>
-            <h1 className="font-serif text-[30px] font-bold text-ind-d">Tu flota hoy</h1>
+            <h1 className="tracking-[-0.02em] text-[30px] font-semibold text-ind-d">Tu flota hoy</h1>
           </div>
           <button className="flex h-11 items-center gap-2 rounded-xl bg-ind px-5 text-[15px] font-bold text-white">
             <Icon name="calendar" size={18} /> Agendar servicios

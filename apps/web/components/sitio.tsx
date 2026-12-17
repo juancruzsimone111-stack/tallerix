@@ -1,23 +1,24 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./ui";
+import { Logotipo } from "./marca";
 
 /** Encabezado y pie de la web pública (tallerix.mx). */
 export function SitioHeader() {
   return (
-    <header className="sticky top-0 z-20 border-b border-white/10 bg-band/95 text-white backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-line bg-surf/90 text-ink backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
-        <Link href="/" className="font-serif text-[24px] font-bold">tallerix</Link>
-        <nav className="hidden items-center gap-6 text-[15px] font-bold text-band-muted md:flex">
-          <Link href="/#como-funciona" className="hover:text-white">Cómo funciona</Link>
-          <Link href="/#flotas" className="hover:text-white">Flotas</Link>
-          <Link href="/#talleres" className="hover:text-white">Talleres</Link>
-          <Link href="/#preguntas" className="hover:text-white">Preguntas</Link>
-          <Link href="/contacto" className="hover:text-white">Contacto</Link>
+        <Link href="/" aria-label="Tallerix inicio" className="text-ink"><Logotipo alto={26} /></Link>
+        <nav className="hidden items-center gap-6 text-[15px] font-medium text-muted md:flex">
+          <Link href="/#como-funciona" className="hover:text-ink">Cómo funciona</Link>
+          <Link href="/#flotas" className="hover:text-ink">Flotas</Link>
+          <Link href="/#talleres" className="hover:text-ink">Talleres</Link>
+          <Link href="/#preguntas" className="hover:text-ink">Preguntas</Link>
+          <Link href="/contacto" className="hover:text-ink">Contacto</Link>
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/inicio" className="rounded-xl px-3 py-2 text-[15px] font-bold text-white hover:bg-white/10">Entrar</Link>
-          <Link href="/registro" className="hidden rounded-xl bg-white px-4 py-2 text-[15px] font-bold text-ind sm:inline-block">Crear cuenta</Link>
+          <Link href="/inicio" className="rounded-full px-4 py-2 text-[15px] font-semibold text-ink hover:bg-ind-l">Entrar</Link>
+          <Link href="/registro" className="hidden rounded-full bg-ind px-4 py-2 text-[15px] font-semibold text-white sm:inline-block">Crear cuenta</Link>
         </div>
       </div>
     </header>
@@ -29,8 +30,8 @@ export function SitioFooter() {
     <footer className="border-t border-line bg-card">
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 text-[14px] sm:grid-cols-4">
         <div>
-          <p className="font-serif text-[22px] font-bold text-ind-d">tallerix</p>
-          <p className="mt-1 text-muted">El mantenimiento de tu auto. Sin sorpresas.</p>
+          <Logotipo alto={22} className="text-ink" />
+          <p className="mt-1 text-muted">Mantenimiento con precio cerrado. El taller cobra cuando tú apruebas.</p>
           <p className="mt-3 text-muted">Ciudad de México</p>
         </div>
         <div>
@@ -67,7 +68,7 @@ export function Seccion({ id, titulo, sub, children, fondo }: { id?: string; tit
   return (
     <section id={id} className={`scroll-mt-20 ${fondo ? "bg-card" : ""}`}>
       <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-        <h2 className="max-w-2xl font-serif text-[32px] font-bold leading-tight text-ind-d sm:text-[40px]">{titulo}</h2>
+        <h2 className="max-w-2xl tracking-[-0.02em] text-[32px] font-semibold leading-tight text-ind-d sm:text-[40px]">{titulo}</h2>
         {sub && <p className="mt-3 max-w-2xl text-[17px] text-ink-2">{sub}</p>}
         <div className="mt-10">{children}</div>
       </div>
@@ -88,7 +89,7 @@ export function Beneficio({ icono, titulo, children }: { icono: string; titulo: 
 export function Paso({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
   return (
     <li className="flex gap-4">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ind font-serif text-[18px] font-bold text-white">{n}</span>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ind tracking-[-0.02em] text-[18px] font-semibold text-white">{n}</span>
       <div><h3 className="text-[17px] font-bold">{titulo}</h3><p className="mt-1 text-[15px] text-ink-2">{children}</p></div>
     </li>
   );

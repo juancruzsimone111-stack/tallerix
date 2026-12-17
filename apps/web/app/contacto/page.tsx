@@ -24,7 +24,7 @@ export default async function Contacto({ searchParams }: { searchParams: Promise
       <SitioHeader />
       <main className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <h1 className="font-serif text-[40px] font-bold leading-tight text-ind-d">Hablemos</h1>
+          <h1 className="tracking-[-0.02em] text-[40px] font-semibold leading-tight text-ind-d">Hablemos</h1>
           <p className="mt-3 text-[17px] text-ink-2">Cuéntanos de tu flota, tu taller o tu duda. Te respondemos en menos de un día hábil.</p>
           <div className="mt-8 space-y-4">
             {[
@@ -42,7 +42,7 @@ export default async function Contacto({ searchParams }: { searchParams: Promise
           {q.enviado ? (
             <div className="py-10 text-center">
               <p className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ok-l text-[28px] text-ok-ink">✓</p>
-              <h2 className="mt-4 font-serif text-[28px] font-bold text-ind-d">¡Mensaje enviado!</h2>
+              <h2 className="mt-4 tracking-[-0.02em] text-[28px] font-semibold text-ind-d">¡Mensaje enviado!</h2>
               <p className="mt-2 text-ink-2">Te respondemos pronto al correo que nos dejaste.</p>
               <Link href="/" className="mt-6 inline-block font-bold text-link">Volver al inicio</Link>
             </div>

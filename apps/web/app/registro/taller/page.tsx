@@ -17,7 +17,7 @@ export default async function RegistroTaller({ searchParams }: { searchParams: P
       <SitioHeader />
       <main className="mx-auto max-w-3xl px-5 py-12">
         <p className="text-[14px] font-bold uppercase tracking-wide text-link">Paso 2 de 2</p>
-        <h1 className="mt-1 font-serif text-[34px] font-bold text-ind-d">Registra tu taller</h1>
+        <h1 className="mt-1 tracking-[-0.02em] text-[34px] font-semibold text-ind-d">Registra tu taller</h1>
         <p className="mt-2 text-ink-2">Nuestro equipo revisa tu taller y te activa en 1 a 2 días hábiles. Los primeros 90 días no pagas comisión.</p>
         <form action={registrarTaller} className="mt-8 space-y-6">
           <Aviso error={e} />

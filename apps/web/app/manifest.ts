@@ -5,12 +5,12 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Tallerix",
     short_name: "Tallerix",
-    description: "El mantenimiento de tu auto. Sin sorpresas.",
+    description: "Mantenimiento con precio cerrado. El taller cobra cuando tú apruebas.",
     start_url: "/inicio",
     scope: "/",
     display: "standalone",
-    background_color: "#4F46E5",
-    theme_color: "#4F46E5",
+    background_color: "#F5F3EE",
+    theme_color: "#F5F3EE",
     lang: "es-MX",
     icons: [
       { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },

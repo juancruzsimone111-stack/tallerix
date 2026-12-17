@@ -15,7 +15,7 @@ export default async function RegistroEmpresa({ searchParams }: { searchParams: 
       <SitioHeader />
       <main className="mx-auto max-w-2xl px-5 py-12">
         <p className="text-[14px] font-bold uppercase tracking-wide text-link">Paso 2 de 2</p>
-        <h1 className="mt-1 font-serif text-[34px] font-bold text-ind-d">Registra tu empresa</h1>
+        <h1 className="mt-1 tracking-[-0.02em] text-[34px] font-semibold text-ind-d">Registra tu empresa</h1>
         <p className="mt-2 text-ink-2">Quedas como administrador. Después puedes invitar a tu equipo y a tus conductores.</p>
         <form action={registrarEmpresa} className="mt-8 grid gap-4 rounded-3xl border border-line bg-card p-6 sm:grid-cols-2 sm:p-8">
           <div className="sm:col-span-2"><Aviso error={e} /></div>

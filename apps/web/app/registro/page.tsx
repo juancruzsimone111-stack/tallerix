@@ -16,7 +16,7 @@ export default async function Registro() {
     <div className="min-h-dvh bg-surf text-ink">
       <SitioHeader />
       <main className="mx-auto max-w-3xl px-5 py-14">
-        <h1 className="font-serif text-[36px] font-bold text-ind-d">¿Cómo vas a usar Tallerix?</h1>
+        <h1 className="tracking-[-0.02em] text-[36px] font-semibold text-ind-d">¿Cómo vas a usar Tallerix?</h1>
         <p className="mt-2 text-ink-2">Entraste como <b>{u.email}</b>.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           {opciones.map((o) => (
