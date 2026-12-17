@@ -4,7 +4,7 @@ import { Aviso, Boton, Campo, input } from "@/components/app";
 import { Icon } from "@/components/ui";
 import { BotonEnvio } from "@/components/boton-envio";
 import { usuarioActual } from "@/lib/sesion";
-import { enviarEnlace, otroCorreo } from "./actions";
+import { enviarEnlace, otroCorreo, verificarCodigo } from "./actions";
 
 export const metadata = { title: "Entrar · Tallerix" };
 
@@ -27,8 +27,15 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
           <>
             <h2 className="font-serif text-[24px] font-bold text-ind-d">Revisa tu correo</h2>
             <p className="mb-6 mt-1 text-[15px] text-ink-2">
-              Te mandamos un enlace para entrar a <b>{correo}</b>. Ábrelo <b>en este mismo navegador</b>. Si no lo ves, revisa la carpeta de spam.
+              Te mandamos un código a <b>{correo}</b>. Escríbelo aquí o toca el botón del correo. Si no lo ves, revisa spam.
             </p>
+            <form action={verificarCodigo} className="mb-3">
+              <Campo label="Código">
+                <input name="codigo" inputMode="numeric" autoComplete="one-time-code" maxLength={10} required autoFocus
+                  className={`${input} text-center font-bold tracking-[0.4em] text-[22px]`} placeholder="000000" />
+              </Campo>
+              <BotonEnvio enviando="Entrando…">Entrar</BotonEnvio>
+            </form>
             <form action={otroCorreo}>
               <Boton type="submit" variante="secundario">Usar otro correo o reenviar</Boton>
             </form>
@@ -36,12 +43,12 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
         ) : (
           <>
             <h2 className="font-serif text-[24px] font-bold text-ind-d">Entra a tu cuenta</h2>
-            <p className="mb-6 mt-1 text-[15px] text-ink-2">Sin contraseñas: te mandamos un enlace a tu correo.</p>
+            <p className="mb-6 mt-1 text-[15px] text-ink-2">Sin contraseñas: te mandamos un código a tu correo.</p>
             <form action={enviarEnlace}>
               <Campo label="Correo">
                 <input name="correo" type="email" autoComplete="email" required autoFocus className={input} placeholder="tu@empresa.com" />
               </Campo>
-              <BotonEnvio>Mandar enlace</BotonEnvio>
+              <BotonEnvio>Mandar código</BotonEnvio>
             </form>
           </>
         )}

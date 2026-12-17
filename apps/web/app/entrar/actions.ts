@@ -9,7 +9,7 @@ const COOKIE = "tlx_correo";
 
 /**
  * Manda un enlace de acceso al correo. El correo se guarda en una cookie (nunca en la URL) solo para mostrarlo en pantalla.
- * Cuando haya dominio y SMTP propio, el mismo correo llevará también un código de 6 dígitos.
+ * El correo (Resend) trae un código y un botón: cualquiera de los dos sirve.
  */
 export async function enviarEnlace(form: FormData) {
   const correo = z.email().safeParse(String(form.get("correo") ?? "").trim().toLowerCase());
@@ -35,4 +35,20 @@ export async function enviarEnlace(form: FormData) {
 export async function otroCorreo() {
   (await cookies()).delete({ name: COOKIE, path: "/entrar" });
   redirect("/entrar");
+}
+
+/** Paso 2 opcional: entrar escribiendo el código del correo (sirve desde cualquier navegador o celular). */
+export async function verificarCodigo(form: FormData) {
+  const store = await cookies();
+  const correo = store.get(COOKIE)?.value;
+  const token = String(form.get("codigo") ?? "").replace(/\D/g, "");
+  if (!correo) redirect("/entrar");
+  if (token.length < 6 || token.length > 10) redirect("/entrar?paso=enviado&e=codigo_invalido");
+  const { error } = await (await authClient()).auth.verifyOtp({ email: correo, token, type: "email" });
+  if (error) {
+    console.error("verificar", error.status, error.code);
+    redirect("/entrar?paso=enviado&e=codigo_invalido");
+  }
+  store.delete({ name: COOKIE, path: "/entrar" });
+  redirect("/inicio");
 }
