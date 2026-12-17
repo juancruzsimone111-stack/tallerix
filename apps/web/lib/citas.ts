@@ -37,22 +37,24 @@ const plana = (f: Fila): Cita => ({
 });
 
 /** Citas de una empresa o de un taller. Siempre filtradas por el dueño: nunca se mezclan cuentas. */
-export async function citas(filtro: { empresa?: string; taller?: string }, opciones: { activas?: boolean; limite?: number } = {}) {
+export async function citas(filtro: { empresa?: string; taller?: string; vehiculos?: string[] | null }, opciones: { activas?: boolean; limite?: number } = {}) {
   let q = db().from("bookings").select(SELECT).order("scheduled_at", { ascending: !!opciones.activas });
   if (filtro.empresa) q = q.eq("company_id", filtro.empresa);
   else if (filtro.taller) q = q.eq("workshop_id", filtro.taller);
   else return [];
+  if (filtro.vehiculos) q = q.in("vehicle_id", filtro.vehiculos.length ? filtro.vehiculos : ["00000000-0000-0000-0000-000000000000"]);
   if (opciones.activas) q = q.in("status", ["confirmada", "en_taller", "en_proceso", "terminada", "en_disputa"]);
   const { data } = await q.limit(opciones.limite ?? 50);
   return ((data ?? []) as unknown as Fila[]).map(plana);
 }
 
-export async function cita(id: string, filtro: { empresa?: string; taller?: string }) {
+export async function cita(id: string, filtro: { empresa?: string; taller?: string; vehiculos?: string[] | null }) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   let q = db().from("bookings").select(SELECT).eq("id", id);
   if (filtro.empresa) q = q.eq("company_id", filtro.empresa);
   else if (filtro.taller) q = q.eq("workshop_id", filtro.taller);
   else return null;
+  if (filtro.vehiculos) q = q.in("vehicle_id", filtro.vehiculos.length ? filtro.vehiculos : ["00000000-0000-0000-0000-000000000000"]);
   const { data } = await q.maybeSingle();
   return data ? plana(data as unknown as Fila) : null;
 }

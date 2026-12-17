@@ -7,6 +7,8 @@ export type Usuario = {
   email: string;
   nombre: string | null;
   tema: "auto" | "claro" | "oscuro";
+  /** Equipo de Tallerix: ve el panel de administración. */
+  esAdmin: boolean;
   empresas: { id: string; nombre: string; rol: "admin" | "conductor" }[];
   talleres: { id: string; nombre: string }[];
 };
@@ -17,7 +19,7 @@ export async function usuarioActual(): Promise<Usuario | null> {
   if (!data.user) return null;
   const id = data.user.id;
   const [perfil, miembros, talleres] = await Promise.all([
-    db().from("profiles").select("full_name, theme").eq("id", id).maybeSingle(),
+    db().from("profiles").select("full_name, theme, role").eq("id", id).maybeSingle(),
     db().from("company_members").select("member_role, companies(id, legal_name)").eq("profile_id", id),
     db().from("workshops").select("id, name").eq("owner_profile_id", id),
   ]);
@@ -27,6 +29,7 @@ export async function usuarioActual(): Promise<Usuario | null> {
     email: data.user.email ?? "",
     nombre: perfil.data?.full_name ?? null,
     tema: (perfil.data?.theme as Usuario["tema"]) ?? "auto",
+    esAdmin: perfil.data?.role === "admin",
     empresas: ((miembros.data ?? []) as unknown as Miembro[])
       .filter((m) => m.companies)
       .map((m) => ({ id: m.companies!.id, nombre: m.companies!.legal_name, rol: m.member_role })),
@@ -53,4 +56,25 @@ export async function requiereTaller() {
   const taller = u.talleres[0];
   if (!taller) redirect("/inicio");
   return { u, taller };
+}
+
+/** Solo administradores de la empresa (back office de flota). */
+export async function requiereAdminEmpresa() {
+  const r = await requiereEmpresa();
+  if (r.empresa.rol !== "admin") redirect("/empresa");
+  return r;
+}
+
+/** Solo el equipo de Tallerix. */
+export async function requiereAdminTallerix() {
+  const u = await requiereUsuario();
+  if (!u.esAdmin) redirect("/inicio");
+  return u;
+}
+
+/** Vehículos que puede ver un conductor (los que tiene asignados). null = todos (administrador). */
+export async function vehiculosVisibles(empresa: { id: string; rol: string }, usuarioId: string) {
+  if (empresa.rol === "admin") return null;
+  const { data } = await db().from("vehicles").select("id").eq("company_id", empresa.id).eq("driver_profile_id", usuarioId);
+  return (data ?? []).map((v) => v.id);
 }

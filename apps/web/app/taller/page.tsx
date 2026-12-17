@@ -42,7 +42,8 @@ export default async function TallerAgenda({ searchParams }: { searchParams: Pro
       <Titulo>Próximas</Titulo>
       {despues.length === 0 ? <Vacio>No hay más citas agendadas.</Vacio> : <div className="space-y-2">{despues.map((c) => fila(c, false))}</div>}
 
-      <p className="mt-6 text-center text-[13px] text-muted">Ingreso de las citas activas: {pesos(activas.reduce((s, c) => s + c.price, 0))}</p>
+      <Link href="/portal" className="mt-6 block text-center text-[14px] font-bold text-link">Abrir back office del taller →</Link>
+      <p className="mt-2 text-center text-[13px] text-muted">Ingreso de las citas activas: {pesos(activas.reduce((s, c) => s + c.price, 0))}</p>
     </Pantalla>
   );
 }

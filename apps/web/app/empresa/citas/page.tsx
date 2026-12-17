@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Estado, Pantalla, Tarjeta, Vacio, fechaHora, navEmpresa, pesos } from "@/components/app";
 import { citas } from "@/lib/citas";
-import { requiereEmpresa } from "@/lib/sesion";
+import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
 
 export default async function Citas() {
-  const { empresa } = await requiereEmpresa();
-  const lista = await citas({ empresa: empresa.id }, { limite: 100 });
+  const { u, empresa } = await requiereEmpresa();
+  const lista = await citas({ empresa: empresa.id, vehiculos: await vehiculosVisibles(empresa, u.id) }, { limite: 100 });
   return (
     <Pantalla titulo="Citas" sub="Todas las citas de tu flota" nav={navEmpresa} activo="/empresa/citas">
       {lista.length === 0 ? (

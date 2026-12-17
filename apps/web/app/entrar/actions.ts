@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authClient } from "@/lib/supabase-server";
+import { db } from "@/lib/db";
 
 const COOKIE = "tlx_correo";
 
@@ -44,7 +45,8 @@ export async function verificarCodigo(form: FormData) {
   const token = String(form.get("codigo") ?? "").replace(/\D/g, "");
   if (!correo) redirect("/entrar");
   if (token.length < 6 || token.length > 10) redirect("/entrar?paso=enviado&e=codigo_invalido");
-  const { error } = await (await authClient()).auth.verifyOtp({ email: correo, token, type: "email" });
+  const { data, error } = await (await authClient()).auth.verifyOtp({ email: correo, token, type: "email" });
+  if (!error && data.user) await db().rpc("aceptar_invitaciones", { p_profile: data.user.id });
   if (error) {
     console.error("verificar", error.status, error.code);
     redirect("/entrar?paso=enviado&e=codigo_invalido");

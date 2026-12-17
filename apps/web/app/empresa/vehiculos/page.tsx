@@ -1,21 +1,23 @@
 import { Aviso, Boton, Campo, Pantalla, Tarjeta, Titulo, Vacio, input, navEmpresa } from "@/components/app";
 import { Icon } from "@/components/ui";
 import { db } from "@/lib/db";
-import { requiereEmpresa } from "@/lib/sesion";
+import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
 import { agregarVehiculo } from "../actions";
 
 export default async function Vehiculos({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
-  const { empresa } = await requiereEmpresa();
+  const { u, empresa } = await requiereEmpresa();
   const { ok, e } = await searchParams;
-  const { data } = await db().from("vehicles").select("id, fleet_code, brand, model, year, plate").eq("company_id", empresa.id).order("fleet_code");
+  const visibles = await vehiculosVisibles(empresa, u.id);
+  const { data } = await db().from("vehicles").select("id, fleet_code, brand, model, year, plate").eq("company_id", empresa.id).is("archived_at", null).order("fleet_code");
+  const lista = (data ?? []).filter((v) => !visibles || visibles.includes(v.id));
   return (
     <Pantalla titulo="Vehículos" sub={empresa.nombre} nav={navEmpresa} activo="/empresa/vehiculos">
       <Aviso error={e} ok={ok ? "Agregamos el vehículo." : undefined} />
-      {(data ?? []).length === 0 ? (
+      {lista.length === 0 ? (
         <Vacio>Todavía no hay vehículos.</Vacio>
       ) : (
         <div className="space-y-2">
-          {(data ?? []).map((v) => (
+          {lista.map((v) => (
             <Tarjeta key={v.id} className="flex items-center gap-3">
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-ind-l text-link"><Icon name="car" /></span>
               <span>
@@ -27,6 +29,7 @@ export default async function Vehiculos({ searchParams }: { searchParams: Promis
         </div>
       )}
 
+      {!visibles && <>
       <Titulo>Agregar vehículo</Titulo>
       <form action={agregarVehiculo}>
         <div className="grid grid-cols-2 gap-x-3">
@@ -38,6 +41,7 @@ export default async function Vehiculos({ searchParams }: { searchParams: Promis
         <Campo label="Año"><input name="anio" type="number" required min={1980} max={new Date().getFullYear() + 1} className={input} placeholder="2023" /></Campo>
         <Boton type="submit">Agregar</Boton>
       </form>
+      </>}
     </Pantalla>
   );
 }

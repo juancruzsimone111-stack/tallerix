@@ -6,7 +6,7 @@ import { z } from "zod";
 import { codigoDeError } from "@/components/app";
 import { cita } from "@/lib/citas";
 import { db } from "@/lib/db";
-import { requiereEmpresa } from "@/lib/sesion";
+import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
 
 const uuid = z.uuid();
 
@@ -16,6 +16,8 @@ export async function agendar(form: FormData) {
     .object({ vehiculo: uuid, servicio: uuid, inicio: z.iso.datetime({ offset: true }) })
     .safeParse({ vehiculo: form.get("vehiculo"), servicio: form.get("servicio"), inicio: form.get("inicio") });
   if (!datos.success) redirect("/empresa/agendar?e=datos_invalidos");
+  const visibles = await vehiculosVisibles(empresa, u.id);
+  if (visibles && !visibles.includes(datos.data.vehiculo)) redirect("/empresa/agendar?e=sin_permiso");
   const { data, error } = await db().rpc("api_crear_cita", {
     p_company: empresa.id, p_vehicle: datos.data.vehiculo, p_workshop_service: datos.data.servicio,
     p_scheduled_at: datos.data.inicio, p_requested_by: u.id,
@@ -28,11 +30,13 @@ export async function agendar(form: FormData) {
   redirect(`/empresa/citas/${(data as { id: string }).id}?ok=agendada`);
 }
 
-async function citaPropia(form: FormData) {
+async function citaPropia(form: FormData, soloAdmin = true) {
   const { u, empresa } = await requiereEmpresa();
   const id = String(form.get("cita") ?? "");
-  const c = await cita(id, { empresa: empresa.id });
+  const c = await cita(id, { empresa: empresa.id, vehiculos: await vehiculosVisibles(empresa, u.id) });
   if (!c) redirect("/empresa/citas");
+  // Mover dinero (cancelar, aprobar, disputar) es solo para administradores de la empresa
+  if (soloAdmin && empresa.rol !== "admin") redirect(`/empresa/citas/${c.id}?e=sin_permiso`);
   return { u, empresa, c };
 }
 
@@ -61,6 +65,7 @@ export async function disputar(form: FormData) {
 
 export async function agregarVehiculo(form: FormData) {
   const { empresa } = await requiereEmpresa();
+  if (empresa.rol !== "admin") redirect("/empresa/vehiculos?e=sin_permiso");
   const anioActual = new Date().getFullYear() + 1;
   const v = z
     .object({
@@ -78,4 +83,23 @@ export async function agregarVehiculo(form: FormData) {
   });
   revalidatePath("/empresa/vehiculos");
   redirect("/empresa/vehiculos?ok=1");
+}
+
+export async function calificar(form: FormData) {
+  const { u, empresa, c } = await citaPropia(form, false);
+  const estrellas = Number(form.get("estrellas"));
+  const comentario = String(form.get("comentario") ?? "").trim().slice(0, 1000);
+  if (!(estrellas >= 1 && estrellas <= 5)) redirect(`/empresa/citas/${c.id}?e=datos_invalidos`);
+  const { error } = await db().rpc("calificar_cita", { p_company: empresa.id, p_booking: c.id, p_author: u.id, p_rating: estrellas, p_comment: comentario });
+  revalidatePath(`/empresa/citas/${c.id}`);
+  redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=calificada"}`);
+}
+
+export async function reclamarGarantia(form: FormData) {
+  const { empresa, c } = await citaPropia(form, false);
+  const motivo = String(form.get("motivo") ?? "").trim();
+  if (motivo.length < 10) redirect(`/empresa/citas/${c.id}?e=datos_invalidos`);
+  const { error } = await db().rpc("reclamar_garantia", { p_company: empresa.id, p_booking: c.id, p_reason: motivo.slice(0, 1000) });
+  revalidatePath(`/empresa/citas/${c.id}`);
+  redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=garantia"}`);
 }

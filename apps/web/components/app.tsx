@@ -57,14 +57,53 @@ const ERRORES: Record<string, string> = {
   envio_fallido: "No pudimos enviar el correo. Espera un minuto e intenta de nuevo.",
   datos_invalidos: "Revisa los datos del formulario.",
   foto_invalida: "Sube fotos en JPG, PNG, WEBP o HEIC de hasta 10 MB.",
+  monto_invalido: "El monto debe estar entre $500 y $5,000,000.",
+  demasiadas_pendientes: "Ya tienes 5 recargas pendientes. Espera a que se acrediten o cancela alguna.",
+  vehiculo_con_citas: "Ese vehículo tiene citas activas. Termínalas o cancélalas antes de archivarlo.",
+  no_a_ti_mismo: "No puedes cambiar tu propio rol ni quitarte del equipo.",
+  centro_en_uso: "Ese centro de costo tiene vehículos o citas. Reasígnalos antes de borrarlo.",
+  rfc_invalido: "Revisa la razón social y el RFC (12 o 13 caracteres).",
+  ya_calificada: "Esta cita ya tiene calificación.",
+  garantia_vencida: "La garantía de 15 días ya venció.",
+  recarga_no_encontrada: "No encontramos esa recarga.",
+  sin_permiso: "No tienes permiso para hacer esto.",
+  precio_fuera_de_rango: "El precio debe quedar dentro del rango de mercado del catálogo.",
+  ya_ofrecido: "Ese servicio ya está en tu catálogo.",
+  nota_requerida: "Escribe una nota que explique la decisión.",
+  horario_invalido: "Revisa los horarios: abre antes de cerrar, de 1 a 20 lugares y al menos un día abierto.",
 };
+/* ---------- Mensajes de éxito ---------- */
+const OKS: Record<string, string> = {
+  recarga_cancelada: "Cancelamos la solicitud de recarga.",
+  vehiculo_creado: "Agregamos el vehículo.",
+  vehiculo_editado: "Guardamos los cambios del vehículo.",
+  vehiculo_archivado: "Archivamos el vehículo. Ya no aparece para agendar.",
+  miembro_agregado: "Agregamos a la persona al equipo.",
+  invitacion_enviada: "Invitación guardada. Cuando esa persona entre con su correo, quedará en el equipo.",
+  rol_cambiado: "Cambiamos el rol.",
+  miembro_quitado: "Quitamos a la persona del equipo.",
+  invitacion_cancelada: "Cancelamos la invitación.",
+  centro_creado: "Creamos el centro de costo.",
+  centro_editado: "Renombramos el centro de costo.",
+  centro_borrado: "Borramos el centro de costo.",
+  empresa_guardada: "Guardamos los datos de la empresa.",
+  guardado: "Guardamos los cambios.",
+  servicio_agregado: "Agregamos el servicio a tu catálogo.",
+  respuesta: "Publicamos tu respuesta.",
+  acreditada: "Recarga acreditada al saldo de la empresa.",
+  rechazada: "Recarga rechazada.",
+  resuelta: "Disputa resuelta y dinero movido.",
+};
+export const mensajeOk = (codigo?: string) => (codigo ? OKS[codigo] ?? null : null);
+
 export const mensajeError = (codigo?: string) => (codigo ? ERRORES[codigo] ?? "Algo salió mal. Intenta de nuevo." : null);
 export const codigoDeError = (m: string) => (m in ERRORES ? m : "desconocido");
 
 export function Aviso({ error, ok }: { error?: string; ok?: string }) {
   const m = mensajeError(error);
   if (m) return <div role="alert" className="mb-4 rounded-xl border border-err-b bg-err-l px-4 py-3 text-[14px] font-bold text-err-ink">{m}</div>;
-  if (ok) return <div role="status" className="mb-4 rounded-xl border border-ok-b bg-ok-l px-4 py-3 text-[14px] font-bold text-ok-ink">{ok}</div>;
+  const okTxt = ok ? mensajeOk(ok) ?? (ok.includes(" ") ? ok : null) : null;
+  if (okTxt) return <div role="status" className="mb-4 rounded-xl border border-ok-b bg-ok-l px-4 py-3 text-[14px] font-bold text-ok-ink">{okTxt}</div>;
   return null;
 }
 

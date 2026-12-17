@@ -37,6 +37,9 @@ export default async function Perfil({ searchParams }: { searchParams: Promise<{
         </>
       )}
 
+      <div className="mt-6 space-y-2">
+        <a href="/inicio" className="block text-[15px] font-bold text-link">Cambiar de cuenta o de vista →</a>
+      </div>
       <form action="/salir" method="post" className="mt-6">
         <Boton type="submit" variante="secundario">Cerrar sesión</Boton>
       </form>

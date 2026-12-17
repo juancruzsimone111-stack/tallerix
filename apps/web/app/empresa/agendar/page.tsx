@@ -1,24 +1,26 @@
 import { Aviso, Boton, Campo, Pantalla, Tarjeta, Vacio, hora, hoyCdmx, input, navEmpresa, pesos } from "@/components/app";
 import { db } from "@/lib/db";
-import { requiereEmpresa } from "@/lib/sesion";
+import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
 import { agendar } from "../actions";
 
 type Servicio = { id: string; price: number; duration_min: number; workshops: { name: string; address: string; status: string } | null; service_catalog: { name: string; category: string } | null };
 
 export default async function Agendar({ searchParams }: { searchParams: Promise<{ vehiculo?: string; servicio?: string; fecha?: string; e?: string }> }) {
-  const { empresa } = await requiereEmpresa();
+  const { u, empresa } = await requiereEmpresa();
   const q = await searchParams;
+  const visibles = await vehiculosVisibles(empresa, u.id);
   const hoy = hoyCdmx();
   const fecha = q.fecha && /^\d{4}-\d{2}-\d{2}$/.test(q.fecha) && q.fecha >= hoy ? q.fecha : hoy;
 
   const [{ data: vehiculos }, { data: serviciosRaw }, { data: w }] = await Promise.all([
-    db().from("vehicles").select("id, fleet_code, brand, model, plate").eq("company_id", empresa.id).order("fleet_code"),
+    db().from("vehicles").select("id, fleet_code, brand, model, plate").eq("company_id", empresa.id).is("archived_at", null).order("fleet_code"),
     db().from("workshop_services").select("id, price, duration_min, workshops!inner(name, address, status), service_catalog(name, category)").eq("active", true).eq("workshops.status", "activo"),
     db().from("wallets").select("balance, frozen").eq("company_id", empresa.id).maybeSingle(),
   ]);
+  const misVehiculos = (vehiculos ?? []).filter((v) => !visibles || visibles.includes(v.id));
   const servicios = ((serviciosRaw ?? []) as unknown as Servicio[]).sort((a, b) => (a.service_catalog?.name ?? "").localeCompare(b.service_catalog?.name ?? ""));
   const elegido = servicios.find((s) => s.id === q.servicio);
-  const vehiculoOk = (vehiculos ?? []).some((v) => v.id === q.vehiculo);
+  const vehiculoOk = misVehiculos.some((v) => v.id === q.vehiculo);
   const disponible = Number(w?.balance ?? 0) - Number(w?.frozen ?? 0);
 
   let horarios: { inicio: string; libres: number }[] = [];
@@ -30,14 +32,14 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
   return (
     <Pantalla titulo="Agendar servicio" sub="Precio cerrado · el pago queda protegido hasta que apruebes" nav={navEmpresa} activo="/empresa" atras="/empresa">
       <Aviso error={q.e} />
-      {(vehiculos ?? []).length === 0 ? (
-        <Vacio>Primero agrega un vehículo en la pestaña Vehículos.</Vacio>
+      {misVehiculos.length === 0 ? (
+        <Vacio>{visibles ? "No tienes vehículos asignados. Pídele a tu administrador que te asigne uno." : "Primero agrega un vehículo en la pestaña Vehículos."}</Vacio>
       ) : (
         <form method="get">
           <Campo label="Vehículo">
             <select name="vehiculo" defaultValue={q.vehiculo ?? ""} required className={input}>
               <option value="" disabled>Elige un vehículo</option>
-              {(vehiculos ?? []).map((v) => (
+              {misVehiculos.map((v) => (
                 <option key={v.id} value={v.id}>{v.fleet_code ? `Unidad ${v.fleet_code} · ` : ""}{v.brand} {v.model}{v.plate ? ` · ${v.plate}` : ""}</option>
               ))}
             </select>
