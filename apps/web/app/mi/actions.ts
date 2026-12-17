@@ -184,3 +184,37 @@ export async function simularPagoExtra(form: FormData) {
   revalidatePath(`/mi/citas/${c.id}`);
   volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "extra_aprobado" });
 }
+
+async function autoPropio(form: FormData) {
+  const u = await requiereParticular();
+  const id = String(form.get("auto") ?? "");
+  const { data } = await db().from("vehicles").select("id").eq("id", id).eq("owner_profile_id", u.id).is("company_id", null).maybeSingle();
+  if (!data) redirect("/mi/autos");
+  return data.id as string;
+}
+
+export async function agregarRecordatorio(form: FormData) {
+  const id = await autoPropio(form);
+  const d = z.object({ tipo: z.enum(["verificacion", "refrendo", "seguro", "servicio", "licencia", "otro"]), fecha: z.iso.date(), nota: z.string().trim().max(120).optional() })
+    .safeParse({ tipo: form.get("tipo"), fecha: form.get("fecha"), nota: form.get("nota") || undefined });
+  if (!d.success) volver(`/mi/autos/${id}`, { e: "datos_invalidos" });
+  await db().from("vehicle_reminders").insert({ vehicle_id: id, kind: d.data.tipo, due_date: d.data.fecha, note: d.data.nota ?? null });
+  revalidatePath(`/mi/autos/${id}`);
+  volver(`/mi/autos/${id}`, { ok: "guardado" });
+}
+
+export async function completarRecordatorio(form: FormData) {
+  const id = await autoPropio(form);
+  await db().from("vehicle_reminders").update({ done_at: new Date().toISOString() }).eq("id", String(form.get("id"))).eq("vehicle_id", id);
+  revalidatePath(`/mi/autos/${id}`);
+  volver(`/mi/autos/${id}`, { ok: "guardado" });
+}
+
+export async function guardarDatosAuto(form: FormData) {
+  const id = await autoPropio(form);
+  const km = Number(form.get("km"));
+  const placas = String(form.get("placas") ?? "").trim().toUpperCase().slice(0, 12);
+  await db().from("vehicles").update({ mileage_km: Number.isFinite(km) && km >= 0 ? Math.round(km) : null, plate: placas || null }).eq("id", id);
+  revalidatePath(`/mi/autos/${id}`);
+  volver(`/mi/autos/${id}`, { ok: "guardado" });
+}

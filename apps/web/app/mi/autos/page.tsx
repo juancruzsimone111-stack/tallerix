@@ -12,17 +12,18 @@ export default async function MisAutos({ searchParams }: { searchParams: Promise
   const anio = new Date().getFullYear();
 
   return (
-    <Pantalla titulo="Mis autos" nav={navParticular} activo="/mi/autos">
+    <Pantalla titulo="Mi garaje" nav={navParticular} activo="/mi/autos">
       <Aviso error={e} ok={ok} />
       <div className="space-y-2">
         {(autos ?? []).map((a) => (
           <Tarjeta key={a.id}>
-            <b className="block text-[16px]">{a.brand} {a.model} {a.year}</b>
+            <a href={`/mi/autos/${a.id}`} className="block"><b className="block text-[16px]">{a.brand} {a.model} {a.year}</b></a>
             <span className="text-[13px] text-muted">{a.plate ?? "Sin placas"}{a.mileage_km ? ` · ${Number(a.mileage_km).toLocaleString("es-MX")} km` : ""}</span>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <a href={`/mi/diagnostico?auto=${a.id}`} className="flex h-10 items-center justify-center rounded-xl bg-ind text-[14px] font-bold text-white">Agendar</a>
+              <a href={`/mi/autos/${a.id}`} className="flex h-10 items-center justify-center rounded-full border border-ink text-[14px] font-semibold">Mi garaje</a>
+              <a href={`/mi/diagnostico?auto=${a.id}`} className="flex h-10 items-center justify-center rounded-full bg-ind text-[14px] font-semibold text-white">Agendar</a>
               {(autos ?? []).length > 1 && (
-                <form action={quitarAuto}><input type="hidden" name="id" value={a.id} /><button className="h-10 w-full rounded-xl border border-line text-[14px] font-bold text-muted">Quitar</button></form>
+                <form action={quitarAuto} className="col-span-2"><input type="hidden" name="id" value={a.id} /><button className="h-10 w-full rounded-xl border border-line text-[14px] font-bold text-muted">Quitar</button></form>
               )}
             </div>
           </Tarjeta>

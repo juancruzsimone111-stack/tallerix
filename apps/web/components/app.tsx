@@ -130,7 +130,7 @@ export const navEmpresa: Nav[] = [
 export const navParticular: Nav[] = [
   { href: "/mi", label: "Inicio", icon: "home" },
   { href: "/mi/citas", label: "Citas", icon: "calendar" },
-  { href: "/mi/autos", label: "Mis autos", icon: "car" },
+  { href: "/mi/autos", label: "Garaje", icon: "garaje" },
   { href: "/perfil", label: "Perfil", icon: "user" },
 ];
 export const navTaller: Nav[] = [
