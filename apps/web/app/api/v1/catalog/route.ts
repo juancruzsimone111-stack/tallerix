@@ -8,6 +8,6 @@ export async function GET() {
     .from("service_catalog")
     .select("code, name, category, description, base_duration_min, price_min, price_max, fixed_price_eligible")
     .order("category");
-  if (error) return fail(500, "internal_error", "No se pudo leer el catálogo.");
+  if (error) { console.error("catalog", error.message, error.code); return fail(500, "internal_error", "No se pudo leer el catálogo."); }
   return ok({ data });
 }
