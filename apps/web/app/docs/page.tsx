@@ -82,7 +82,7 @@ const estados = [
   ["terminada", "Hay evidencia. Corren 24 h para aprobar o disputar."],
   ["aprobada", "Pago liberado al taller. Garantía de 15 días activa."],
   ["en_disputa", "Pago congelado hasta que resuelva el árbitro (< 48 h)."],
-  ["cancelada", "Saldo liberado. late = true si fue con < 24 h."],
+  ["cancelada", "Saldo liberado. Con menos de 24 h se cobra el 10% del servicio (late = true)."],
 ];
 
 export default function Docs() {
