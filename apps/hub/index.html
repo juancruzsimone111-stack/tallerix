@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tallerix — Hub del proyecto</title>
+<meta name="claude:search" content="Hub privado del proyecto Tallerix: consolida producto, flujos, pantallas, agentes de IA, modelo de datos, economics, gobernanza, roadmap, competencia, stack y pendientes. Página de documentación con navegación lateral y paleta Electric Indigo. También funciona como PRD o documento de producto.">
+<style>:root{color-scheme:light}</style>
+<style>
+:root{--ind:#4F46E5;--indD:#1E1B4B;--indM:#6366F1;--indL:#EEF2FF;--indB:#C7D2FE;--vio:#7C3AED;--vioL:#F5F3FF;--surf:#F4F4FF;--g9:#111827;--g6:#4B5563;--g4:#9CA3AF;--bd:#E0E0FF;--ok:#22C55E;--okL:#F0FDF4;--warn:#EAB308;--warnL:#FFFBEB;--err:#EF4444;--errL:#FEF2F2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--g9);background:var(--surf);line-height:1.55;font-size:15px}
+h1,h2,h3,.logo{font-family:Cambria,Georgia,"Times New Roman",serif;color:var(--indD)}
+a{color:var(--ind)}
+.wrap{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--bd);padding:24px 18px}
+nav .logo{font-size:28px;font-weight:700;margin:0 0 2px}
+nav .tag{font-size:12px;color:var(--g6);margin-bottom:20px}
+nav a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--g6);font-size:14px}
+nav a:hover{background:var(--indL);color:var(--ind)}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g4);margin:16px 10px 4px}
+main{padding:40px 48px 80px;max-width:1080px}
+section{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:28px 32px;margin-bottom:24px;scroll-margin-top:20px}
+h1{font-size:34px;margin:0 0 6px}
+h2{font-size:24px;margin:0 0 14px}
+h3{font-size:17px;margin:22px 0 8px}
+.sub{color:var(--g6);margin:0 0 18px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ind);font-weight:700;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 6px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{background:var(--indL);color:var(--indD);font-weight:700}
+tr:nth-child(even) td{background:#F9FAFB}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--indL);border:1px solid var(--indB);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:24px;color:var(--ind)}
+.kpi span{font-size:13px;color:var(--g6)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid var(--bd);border-radius:12px;padding:16px}
+.card h3{margin-top:0}
+.ai{background:var(--vioL);border-color:#DDD6FE}
+.ai h3{color:var(--vio)}
+.flag{background:var(--warnL);border:1px solid #FDE68A;border-left:4px solid var(--warn);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:14px}
+.crit{background:var(--errL);border-color:#FECACA;border-left-color:var(--err)}
+.okb{background:var(--okL);border-color:#BBF7D0;border-left-color:var(--ok)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--indL);color:var(--ind);border:1px solid var(--indB);margin:2px 4px 2px 0}
+.pill.v{background:var(--vioL);color:var(--vio);border-color:#DDD6FE}
+.pill.g{background:var(--okL);color:#15803D;border-color:#BBF7D0}
+.pill.a{background:var(--warnL);color:#A16207;border-color:#FDE68A}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 12px 40px}
+ol.steps>li:before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--ind);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw div{width:120px;font-size:12px}
+.sw i{display:block;height:46px;border-radius:10px;border:1px solid var(--bd);margin-bottom:4px}
+.muted{color:var(--g6);font-size:13px}
+ul{padding-left:20px}
+li{margin:3px 0}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;height:auto}main{padding:20px}.grid2{grid-template-columns:1fr}section{padding:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="logo">tallerix</div>
+  <div class="tag">Hub del proyecto · privado · v0.2 (16-dic-2026)</div>
+  <div class="grp">Producto</div>
+  <a href="#resumen">Resumen</a>
+  <a href="#pilares">4 pilares y audiencias</a>
+  <a href="#reglas">Reglas innegociables</a>
+  <a href="#flujos">Flujos</a>
+  <a href="#cce">Cuenta corriente empresas</a>
+  <a href="#pantallas">Pantallas</a>
+  <a href="#backoffice">Back office</a>
+  <a href="#ia">5 agentes de IA</a>
+  <a href="#datos">Modelo de datos</a>
+  <div class="grp">Negocio</div>
+  <a href="#economics">Escrow y unit economics</a>
+  <a href="#gobernanza">Gobernanza</a>
+  <a href="#roadmap">Roadmap</a>
+  <a href="#competencia">Competencia</a>
+  <a href="#dd">Due diligence</a>
+  <div class="grp">Construcción</div>
+  <a href="#marca">Identidad visual</a>
+  <a href="#stack">Stack</a>
+  <a href="#mvp">MVP por sprints</a>
+  <a href="#alertas">Alertas a revisar</a>
+  <a href="#pendientes">Pendientes</a>
+  <a href="#fuentes">Fuentes</a>
+</nav>
+<main>
+
+<section id="resumen">
+  <div class="eyebrow">Consolidado de todo lo definido · enero–agosto 2026</div>
+  <h1>Tallerix</h1>
+  <p class="sub">Marketplace B2B2C de mantenimiento vehicular con precio cerrado, pago protegido (escrow) e IA en todo el flujo. Empresa nueva e independiente de Keko. Mercado inicial: CDMX.</p>
+  <p><b>Posicionamiento:</b> no es una app más, es la <b>infraestructura de confianza</b> del mantenimiento vehicular. "El precio que ves es el que pagás. El taller cobra solo cuando confirmás que el trabajo quedó bien."</p>
+  <div class="kpis">
+    <div class="kpi"><b>3</b><span>audiencias: cliente, taller, empresa/flota</span></div>
+    <div class="kpi"><b>5</b><span>agentes de IA desde el día 1</span></div>
+    <div class="kpi"><b>8%</b><span>comisión estándar (6–8% por tier)</span></div>
+    <div class="kpi"><b>15 días</b><span>garantía post-servicio</span></div>
+    <div class="kpi"><b>~3,700</b><span>txn/mes de break-even (dic-2026)</span></div>
+    <div class="kpi"><b>2</b><span>empleados: red de talleres + comercial</span></div>
+  </div>
+  <p class="muted">Objetivo del founder: empresa 100% automatizada (alta de talleres y clientes, cobros, pagos, scoring), con Juanchi enfocado en conseguir clientes. La IA no es Fase 2: es Fase 0, desde el primer release.</p>
+</section>
+
+<section id="pilares">
+  <h2>Los 4 pilares</h2>
+  <div class="grid2">
+    <div class="card"><h3>1 · Precio cerrado siempre</h3>El precio de la app es el final. Un adicional solo existe si el cliente lo aprueba en la app; si no, el taller termina lo contratado al precio acordado.</div>
+    <div class="card"><h3>2 · Escrow (Stripe Connect)</h3>El cliente paga al reservar. El dinero queda en custodia y se libera al validar (o a las 24 h sin disputa): 92% al taller en T+1, 8% Tallerix.</div>
+    <div class="card ai"><h3>3 · 5 agentes de IA</h3>Clasificador NLP, Vision IA, Árbitro, Scoring y Predictivo. Un humano solo entra cuando el agente escala por baja confianza.</div>
+    <div class="card"><h3>4 · Garantía 15 días</h3>Si el mismo problema vuelve, el taller lo resuelve sin costo. Si se niega, el árbitro activa el reembolso.</div>
+  </div>
+  <p class="muted">Se refuerzan entre sí: el precio fijo se cumple por el escrow; el escrow funciona porque la IA verifica la evidencia; la garantía funciona porque el scoring castiga a quien la activa seguido; el scoring decide quién aparece primero.</p>
+  <h3>Audiencias y barrera de salida</h3>
+  <table>
+    <tr><th>Audiencia</th><th>Canal</th><th>Valor</th><th>Barrera de salida</th></tr>
+    <tr><td>Cliente final</td><td>App iOS + Android</td><td>Sin saber mecánica: describe o fotografía, recibe precio cerrado</td><td>Historial completo del auto (servicios, fotos, garantías, proyección)</td></tr>
+    <tr><td>Taller</td><td>App + back office web</td><td>Citas sin marketing, cobro garantizado, sin gestión manual</td><td>Score acumulado no transferible: irse es volver a cero</td></tr>
+    <tr><td>Empresa / flota</td><td>Back office web</td><td>Cero gestión manual, downtime en vivo, factura consolidada</td><td>Años de TCO, historial y downtime de la flota</td></tr>
+  </table>
+</section>
+
+<section id="reglas">
+  <h2>Reglas innegociables</h2>
+  <span class="pill">Sin presupuestos manuales</span><span class="pill">Sin pagos fuera de Tallerix</span><span class="pill">Sin trabajo sin fondos cubiertos</span><span class="pill">Precio cerrado</span><span class="pill">Pago 100% previo</span><span class="pill">Penalizaciones automáticas</span><span class="pill">Evidencia obligatoria</span><span class="pill">Taller cobra solo al cumplir</span><span class="pill">Reseña negativa requiere evidencia</span><span class="pill">Tallerix controla el dinero y es árbitro neutral</span>
+  <h3>Penalizaciones</h3>
+  <ul>
+    <li><b>Cliente:</b> no-show o cancelación con menos de 24 h. Con más de 24 h, reembolso automático.</li>
+    <li><b>Taller:</b> penalización monetaria, aumento de fee, caída en ranking, posible suspensión.</li>
+    <li><b>Empresa:</b> no-show corporativo, cancelación tardía; abuso = bloqueo de cuenta.</li>
+  </ul>
+  <h3>MVP excluye</h3>
+  <p>Servicios no estandarizables (se tratan como "diagnóstico + presupuesto"), logística/conductor, financiamiento, crédito, aseguradoras, suscripciones avanzadas.</p>
+</section>
+
+<section id="flujos">
+  <h2>Flujos</h2>
+  <div class="grid2">
+  <div>
+  <h3>Cliente final (6 pasos)</h3>
+  <ol class="steps">
+    <li><b>Registro y vehículo.</b> Email/Google/Apple + OTP de 4 dígitos. Alta del auto escaneando el VIN (la IA detecta marca/modelo/año) o manual. Hasta 10 vehículos.</li>
+    <li><b>Pedir servicio.</b> Texto libre (NLP), foto (Vision) o catálogo. Si la confianza baja, manda al catálogo: nunca adivina.</li>
+    <li><b>Elegir taller y horario.</b> Ordenado por score. El slot se bloquea 10 min mientras paga.</li>
+    <li><b>Pagar protegido.</b> Tarjeta, OXXO o SPEI → escrow. Recibe QR de check-in.</li>
+    <li><b>Llevar el auto.</b> Taller escanea QR; checklist en vivo; adicionales solo con aprobación en app; aviso automático de demoras.</li>
+    <li><b>Validar y liberar.</b> Fotos de evidencia → 24 h para aprobar o disputar. Sin acción, se libera solo. Disputa → árbitro IA en menos de 48 h.</li>
+  </ol>
+  </div>
+  <div>
+  <h3>Taller (6 pasos)</h3>
+  <ol class="steps">
+    <li><b>Alta automática.</b> RFC validado ante SAT + fotos de fachada e interior validadas por Vision IA. Aprobación en menos de 2 h, sin visitas.</li>
+    <li><b>Catálogo.</b> La IA propone servicios según tipo de taller y zona; precios validados contra rango de mercado.</li>
+    <li><b>Agenda y capacidad.</b> Días, horarios, citas simultáneas. La IA estima ingreso semanal.</li>
+    <li><b>Cuenta de cobro.</b> Stripe Connect (KYC digital, T+1) o CLABE.</li>
+    <li><b>Recibir y ejecutar.</b> Citas automáticas; escanea QR; checklist; adicionales vía app.</li>
+    <li><b>Evidencia y cobro.</b> Mínimo 2 fotos validadas por IA; sin fotos no cierra ni cobra.</li>
+  </ol>
+  </div>
+  </div>
+  <h3>Empresa / flota (5 pasos)</h3>
+  <ol class="steps">
+    <li><b>Alta y flota.</b> RFC automático; flota individual o CSV; conductores con permisos y límite de gasto.</li>
+    <li><b>Fondeo.</b> Wallet corporativo (transferencia o tarjeta); fondos congelados por servicio; línea de crédito para flotas grandes.</li>
+    <li><b>Solicitud individual o masiva.</b> La IA asigna talleres y horarios minimizando el downtime total; el conductor recibe dirección, QR y horario.</li>
+    <li><b>El conductor lleva el auto.</b> El admin ve en vivo qué vehículos están en taller y cuándo vuelven.</li>
+    <li><b>Control y facturación.</b> Gasto por vehículo, downtime con costo de oportunidad, presupuesto con alertas, factura mensual XML SAT exportable a SAP/Oracle.</li>
+  </ol>
+  <h3>Flujos críticos (PRD)</h3>
+  <p><span class="pill">Booking: Cliente → IA → Taller → Agenda → Pago</span> <span class="pill">Servicio: Check-in → Reparación → Evidencia → Reseña → Pago</span> <span class="pill">Penalización: Incumplimiento → Score → Ranking → Fee</span></p>
+</section>
+
+<section id="cce">
+  <h2>Cuenta Corriente Empresas (CCE)</h2>
+  <p>Wallet corporativa con reglas: centraliza pagos, garantiza fondos antes de asignar servicios, factura consolidada y mantiene el escrow. <b>La diferencia con B2C no es operativa, es financiera.</b></p>
+  <table>
+    <tr><th>Opción</th><th>Cómo funciona</th><th>Cuándo</th></tr>
+    <tr><td><b>A · Prepago</b></td><td>Empresa carga saldo (SPEI); se congela por servicio; liquidación al cumplir</td><td>Modelo del MVP. Cero riesgo</td></tr>
+    <tr><td><b>B · Límite de consumo</b></td><td>Límite mensual, factura y pago mensual. Tallerix garantiza el pago al taller</td><td>Solo tras scoring positivo de la empresa</td></tr>
+    <tr><td><b>C · Mixto (enterprise)</b></td><td>Saldo mínimo + excedente a crédito, reglas por tipo de servicio, autorizaciones automáticas</td><td>Flotas grandes</td></tr>
+  </table>
+  <p class="muted">Factura mensual con detalle por vehículo, servicio, taller y centro de costo.</p>
+</section>
+
+<section id="pantallas">
+  <h2>Pantallas definidas</h2>
+  <p class="sub">Regla: una sola decisión por pantalla. Pensado para alguien de 60 años que usa WhatsApp.</p>
+  <h3>App cliente · 16 pantallas + módulos</h3>
+  <table>
+    <tr><th>Bloque</th><th>Pantallas</th></tr>
+    <tr><td>Onboarding</td><td>01 Bienvenida ("El mantenimiento de tu auto. Sin sorpresas.") · 02 Email/social · 03 OTP · 04 Alta de vehículo con VIN por IA</td></tr>
+    <tr><td>Solicitud con IA</td><td>05 Home ("¿Qué necesita tu auto?") · 06 Descripción + NLP · 07 Foto + Vision · 08 Servicio confirmado</td></tr>
+    <tr><td>Matching y pago</td><td>09 Talleres (badge "Mejor match"; score &lt;70 no aparece) · 10 Horario · 11 Pago con escrow · 12 Confirmación + QR</td></tr>
+    <tr><td>Ejecución y cierre</td><td>13 En curso (checklist) · 14 Trabajo terminado (fotos + "IA verificó", countdown 24 h) · 15 Calificación · 16 Ciclo completo</td></tr>
+    <tr><td>Módulos</td><td>Historial (3) · Pagos (3) · Preventivo (2) · Mis vehículos (3) · Perfil (4)</td></tr>
+  </table>
+  <h3>App taller · 16 pantallas</h3>
+  <table>
+    <tr><th>Bloque</th><th>Pantallas</th></tr>
+    <tr><td>Onboarding</td><td>T01 Bienvenida · T02 RFC + SAT · T03 Fotos del local · T04 Catálogo sugerido · T05 Agenda · T06 Cuenta de cobro · T07 Auditoría IA · T08 Taller activo</td></tr>
+    <tr><td>Operación diaria</td><td>T09 Dashboard · T10 Cita + QR · T11 En ejecución (+ reportar adicional) · T12 Subir evidencia</td></tr>
+    <tr><td>Finanzas</td><td>T13 Cobros · T14 Score y tier · T15 Agenda semanal · T16 Métricas del negocio</td></tr>
+  </table>
+  <p class="muted">Existen 21 mockups renderizados en la Guía Visual v1 (Drive). Detalle de cada pantalla en el Documento de Producto v1.</p>
+</section>
+
+<section id="backoffice">
+  <h2>Back office · 3 roles web</h2>
+  <div class="grid2">
+    <div class="card"><h3>Admin Tallerix</h3>BO1 Dashboard global (facturación, citas activas, talleres, NPS, proyección IA) · BO2 Reclamos (intervención si confianza &lt;70%) · BO3 Red de talleres (suspender, cambiar tier) · BO4 Estado de los agentes IA</div>
+    <div class="card"><h3>Taller (web)</h3>BT1 Dashboard con histórico y proyección · BT2 Stock de repuestos con días restantes · BT3 Reseñas con respuesta inline (recupera score) · BT4 Reclamos con plazo de descargo</div>
+  </div>
+  <h3>Empresa B2B</h3>
+  <p>BB1 Dashboard de flota · BB2 Downtime y costo de oportunidad · BB3 Presupuesto anual · BB4 Solicitud masiva · BB5 Telemetría OBD · BB6 Usuarios y permisos.</p>
+  <p><b>8 módulos de flota:</b> <span class="pill">FL1 Panel en tiempo real</span><span class="pill">FL2 Permisos por conductor</span><span class="pill">FL3 Aprobaciones</span><span class="pill">FL4 Preventivo automático</span><span class="pill">FL5 Downtime</span><span class="pill">FL6 Historial y TCO</span><span class="pill a">FL7 Asistencia en ruta (Fase 2)</span><span class="pill a">FL8 Tracking en vivo (Fase 2)</span></p>
+</section>
+
+<section id="ia">
+  <h2>Los 5 agentes de IA</h2>
+  <p class="sub">Violeta (#7C3AED) = IA en toda la interfaz. Cada decisión queda auditada (modelo, confianza, salida cruda).</p>
+  <table>
+    <tr><th>Agente</th><th>Qué hace</th><th>Cómo (propuesto)</th><th>Umbrales</th></tr>
+    <tr><td><b>1 · Clasificador NLP</b></td><td>Texto libre → servicio del catálogo con precio. Ej.: "chirrido al frenar" → pastillas, $850, 45 min</td><td>Claude API con prompt de mecánica + catálogo + modelo del auto. Sin fine-tuning en Fase 0–1</td><td>≥85% directo · 65–84% con "¿No es esto?" visible · &lt;65% al catálogo</td></tr>
+    <tr><td><b>2 · Vision IA</b></td><td>Valida fotos del local en el alta y la evidencia de cada servicio (componente correcto, sin fotos reutilizadas)</td><td>Rekognition + hash SHA-256 + similitud visual + EXIF</td><td>No evalúa calidad de ejecución; eso va al árbitro</td></tr>
+    <tr><td><b>3 · Árbitro</b></td><td>Resuelve disputas: a favor del cliente (reembolso total/parcial), del taller, o pide más información</td><td>Claude API con contexto completo, salida JSON</td><td>&gt;85% ejecuta · 70–84% ejecuta y avisa · &lt;70% humano</td></tr>
+    <tr><td><b>4 · Scoring</b></td><td>Score 0–100: posición en resultados y tier de comisión</td><td>Batch cada hora, determinístico (sin ML)</td><td>Suspensión si &lt;40 por 7 días o fraude comprobado</td></tr>
+    <tr><td><b>5 · Predictivo</b></td><td>Próximo service por vehículo; en flotas puede agendar solo dentro de reglas</td><td>Reglas de fabricante + km/mes; ML en Fase 2</td><td>—</td></tr>
+  </table>
+  <h3>Pesos del score</h3>
+  <table>
+    <tr><th>Puntualidad</th><th>Calidad de evidencia</th><th>Calificaciones</th><th>Tasa de disputas</th><th>Garantías honradas</th><th>Respuesta a reseñas</th><th>Antigüedad/volumen</th></tr>
+    <tr><td>25%</td><td>20%</td><td>20%</td><td>15%</td><td>10%</td><td>5%</td><td>5%</td></tr>
+  </table>
+  <h3>Tiers</h3>
+  <p><span class="pill">Estándar 0–69 · 8%</span><span class="pill">Premium 70–89 · 7% · prioridad + badge</span><span class="pill">Elite 90–100 · 6% · top + beta</span></p>
+</section>
+
+<section id="datos">
+  <h2>Modelo de datos (v1 aprobado)</h2>
+  <p>Camino obligatorio: <b>SERVICE_REQUESTS → AI_CLASSIFICATIONS → BOOKINGS → PAYMENTS</b>. No hay booking sin pago ni pago sin booking.</p>
+  <table>
+    <tr><th>Grupo</th><th>Tablas</th></tr>
+    <tr><td>Usuarios</td><td>USERS (rol: cliente/taller/empresa/admin), VEHICLES, COMPANIES, WALLETS</td></tr>
+    <tr><td>Talleres</td><td>WORKSHOPS, SERVICES, SERVICE_PARTS, SCHEDULES, WORKSHOP_SCORES</td></tr>
+    <tr><td>Flujo</td><td>SERVICE_REQUESTS, BOOKINGS (QR, check-in, cierre), EVIDENCE (ai_validated), REVIEWS, PENALTIES</td></tr>
+    <tr><td>Dinero</td><td>PAYMENTS (held/released), ESCROW_EVENTS (inmutable), PAYMENT_SPLITS</td></tr>
+    <tr><td>IA</td><td>AI_CLASSIFICATIONS, AI_DECISIONS (tipo, resultado, confianza, razonamiento)</td></tr>
+  </table>
+  <p class="muted">Faltan para la versión 2: catálogo maestro de servicios, garantías, solicitudes de adicionales, checklist, conductores/permisos, centros de costo, facturas, telemetría.</p>
+</section>
+
+<section id="economics">
+  <h2>Escrow y unit economics</h2>
+  <h3>Flujo del dinero</h3>
+  <ol class="steps">
+    <li>Pantalla de pago → PaymentIntent en Stripe por el total.</li>
+    <li>Stripe captura y retiene en la cuenta plataforma de Tallerix.</li>
+    <li>Validación (o 24 h sin acción) → Transfer: 92% a la cuenta Connect del taller, 8% queda como comisión.</li>
+    <li>El taller retira a su banco en T+1 hábil.</li>
+    <li>Si el árbitro falla a favor del cliente → refund y se anula o reduce el transfer.</li>
+  </ol>
+  <h3>Por transacción (supuestos de jul-2026)</h3>
+  <table>
+    <tr><th>Concepto</th><th>Valor</th></tr>
+    <tr><td>Ticket promedio</td><td>$800 MXN</td></tr>
+    <tr><td>Ingreso Tallerix (8%)</td><td>$64 MXN</td></tr>
+    <tr><td>Stripe (3.6% + $3)</td><td>~$32 MXN</td></tr>
+    <tr><td>IA + infraestructura</td><td>~$16 MXN</td></tr>
+    <tr><td>Margen bruto</td><td>~$36 MXN (56% del ingreso)</td></tr>
+  </table>
+  <h3>Comisiones por contexto</h3>
+  <table>
+    <tr><th>Contexto</th><th>Comisión</th></tr>
+    <tr><td>Mercado abierto</td><td>8% (Premium 7%, Elite 6%)</td></tr>
+    <tr><td>Keko (ancla)</td><td>Keko paga 0% (18 meses o 1,000 txn, luego 4%). El taller sí paga su comisión</td></tr>
+    <tr><td>B2B corporativo</td><td>4%</td></tr>
+    <tr><td>Primeros 15 talleres</td><td>0% los primeros 3 meses</td></tr>
+    <tr><td>Talleres nuevos</td><td>Tope de $5,000 MXN por servicio hasta tener historial</td></tr>
+    <tr><td>SaaS Arval/Element (Fase 3)</td><td>Fee por volumen</td></tr>
+  </table>
+</section>
+
+<section id="gobernanza">
+  <h2>Gobernanza: Tallerix × Keko × RDA</h2>
+  <div class="flag okb"><b>Decidido: Escenario B, warrants condicionales.</b> Nada de equity de entrada; contratos comerciales ya y warrants solo al cumplir hitos.</div>
+  <table>
+    <tr><th>Parte</th><th>Contrato inmediato</th><th>Warrant</th><th>Hito para activarlo</th></tr>
+    <tr><td>Keko</td><td>Servicios Preferentes: 0% por 18 meses/1,000 txn, luego 4%; 80% de la flota en Tallerix</td><td>5%</td><td>500+ txn/mes sostenidas 6 meses</td></tr>
+    <tr><td>RDA</td><td>Red de Proveedores: 2% de referido por 24 meses por taller; no competencia 36 meses en México</td><td>3%</td><td>25+ talleres activos con 10+ txn/mes cada uno</td></tr>
+    <tr><td>Ambos</td><td>Carta ROFO: derecho a entrar en rondas en las mismas condiciones (responder en 15 días)</td><td>—</td><td>—</td></tr>
+  </table>
+  <p class="muted">Precio del warrant: 5x el revenue anualizado proyectado al momento de activación. Descartados: A (10%+10% de equity, destruye la Serie A), C (solo contratos, sin incentivo de largo plazo), D (joint venture, imposible levantar capital).</p>
+</section>
+
+<section id="roadmap">
+  <h2>Roadmap · 4 fases</h2>
+  <table>
+    <tr><th>Fase</th><th>Plazo</th><th>Qué</th><th>Para pasar a la siguiente</th></tr>
+    <tr><td><b>0 · Cliente interno</b></td><td>Meses 1–3</td><td>MVP en producción con flota Keko, 15+ talleres de la red, 5 agentes con datos reales, 3 contratos firmados, validación CNBV</td><td>200+ txn con economics positivos, 0 fallas críticas de escrow, score promedio &gt;75, disputas &lt;5%</td></tr>
+    <tr><td><b>1 · CDMX público</b></td><td>Meses 4–9</td><td>Apps en stores, primer B2B externo (20+ vehículos), concesionarios Nissan e-Share, break-even 3 meses, NPS &gt;65</td><td>—</td></tr>
+    <tr><td><b>2 · LATAM</b></td><td>Meses 10–24</td><td>GDL, MTY, Bogotá, Buenos Aires (São Paulo tardío). 50+ talleres, 5+ corporativos, asistencia en ruta, 5,000 txn/mes, data room Serie A</td><td>—</td></tr>
+    <tr><td><b>3 · Global</b></td><td>Año 2+</td><td>SaaS licenciable vía Arval/Element (56 países). España, Portugal, Francia. Seguros, repuestos, certificación de usados</td><td>—</td></tr>
+  </table>
+  <p class="muted">Adquisición: talleres con 0% por 3 meses y boca a boca; clientes B2C vía conductores Keko (CAC ≈ 0), ecosistema (Mercado Libre, Element, 99 Minutos, 123lease, Risco) y SEO local.</p>
+</section>
+
+<section id="competencia">
+  <h2>Competencia</h2>
+  <table>
+    <tr><th></th><th>Tallerix</th><th>Alfred (CO/MX)</th><th>Cafler (ES)</th></tr>
+    <tr><td>Modelo</td><td>Marketplace: el cliente lleva el auto</td><td>Conductor busca el auto</td><td>Pivot 2025 a SaaS IA para talleres</td></tr>
+    <tr><td>Escrow</td><td>Sí, estructural</td><td>Parcial</td><td>No</td></tr>
+    <tr><td>Árbitro IA</td><td>Sí</td><td>Manual</td><td>No</td></tr>
+    <tr><td>Garantía</td><td>15 días</td><td>No declarada</td><td>No declarada</td></tr>
+    <tr><td>Aseguradoras</td><td>Fase 3</td><td>Sí (Mapfre, Zurich, bancos)</td><td>No</td></tr>
+    <tr><td>Capital</td><td>Pre-lanzamiento</td><td>USD 2.5M (2022)</td><td>€23.5M acumulados</td></tr>
+  </table>
+  <div class="flag"><b>Riesgo:</b> Alfred ya tiene a Arval Colombia. Antes de ir a Arval, preparar un documento de 2 páginas "qué tiene Tallerix que Alfred no": escrow, árbitro IA, scoring de 7 factores, menor costo de expansión (sin conductores).</div>
+</section>
+
+<section id="dd">
+  <h2>Due diligence · 12 preguntas respondidas</h2>
+  <table>
+    <tr><th>Pregunta</th><th>Respuesta corta</th></tr>
+    <tr><td>¿Por qué un taller paga 8%?</td><td>Un recepcionista cuesta 12–15% de ingresos; citas con pago garantizado. Target: talleres con capacidad ociosa.</td></tr>
+    <tr><td>¿Qué impide que copien?</td><td>Dataset verificado de calidad, efectos de red y el canal Keko + RDA + Arval.</td></tr>
+    <tr><td>¿Y si el precio fijo no aguanta?</td><td>Servicios con variabilidad inherente van a "diagnóstico + presupuesto".</td></tr>
+    <tr><td>¿Fraude?</td><td>RFC/SAT + Vision IA + tope de $5,000 por servicio para nuevos.</td></tr>
+    <tr><td>¿Escrow y CNBV?</td><td><b>Sin resolver</b>: abogado fintech antes de la primera transacción real.</td></tr>
+    <tr><td>¿Disputa del taller contra el cliente?</td><td>v1: solo el cliente disputa; casos del taller por soporte.</td></tr>
+    <tr><td>¿Talleres más baratos?</td><td>Tallerix compite en certeza, no en precio.</td></tr>
+    <tr><td>¿Emergencias?</td><td>Asistencia en ruta (FL7), Fase 2.</td></tr>
+    <tr><td>¿Repuestos importados?</td><td>Fuera del catálogo de precio fijo.</td></tr>
+    <tr><td>¿Taller cierra a mitad?</td><td>El dinero sigue en escrow y se reembolsa.</td></tr>
+  </table>
+</section>
+
+<section id="marca">
+  <h2>Identidad visual · Electric Indigo</h2>
+  <div class="sw">
+    <div><i style="background:#4F46E5"></i>#4F46E5 primario (acción)</div>
+    <div><i style="background:#1E1B4B"></i>#1E1B4B títulos</div>
+    <div><i style="background:#6366F1"></i>#6366F1 hover</div>
+    <div><i style="background:#EEF2FF"></i>#EEF2FF fondo accent</div>
+    <div><i style="background:#7C3AED"></i>#7C3AED solo IA</div>
+    <div><i style="background:#F5F3FF"></i>#F5F3FF fondo IA</div>
+    <div><i style="background:#F4F4FF"></i>#F4F4FF superficie app</div>
+    <div><i style="background:#22C55E"></i>#22C55E éxito</div>
+    <div><i style="background:#EAB308"></i>#EAB308 alerta</div>
+    <div><i style="background:#EF4444"></i>#EF4444 error/disputa</div>
+  </div>
+  <ul>
+    <li>Tipografía: Cambria (titulares) + Calibri (UI).</li>
+    <li>Un solo botón primario por pantalla. Indigo solo donde hay acción. Sin gradientes ni sombras fuertes. Íconos siempre con texto.</li>
+    <li>Logo: 6 conceptos explorados (Arco, T con flecha, Nodo, Escudo, Rombo, Ciclo). <b>Sin elegir.</b> Hay una identidad de marca previa en Drive (enero).</li>
+  </ul>
+</section>
+
+<section id="stack">
+  <h2>Stack</h2>
+  <table>
+    <tr><th>Capa</th><th>Definido en jul-2026</th><th>Propuesta ahora (con lo conectado)</th></tr>
+    <tr><td>App móvil</td><td>React Native + Expo</td><td>Igual (Expo). Primero una web app instalable para Fase 0</td></tr>
+    <tr><td>Back office</td><td>Next.js + Tailwind + shadcn</td><td>Igual, desplegado en Vercel</td></tr>
+    <tr><td>Backend / BD</td><td>Node/Express + Postgres en AWS RDS + Redis + SQS + ECS</td><td>Supabase (Postgres, auth, storage, colas) + funciones en Vercel. Menos infraestructura que operar</td></tr>
+    <tr><td>IA</td><td>Claude API + AWS Rekognition</td><td>Claude API (texto y visión) vía AI Gateway de Vercel</td></tr>
+    <tr><td>Pagos</td><td>Stripe Connect + OXXO + SPEI</td><td>Igual (Stripe conectado)</td></tr>
+    <tr><td>Avisos</td><td>FCM + Twilio + SendGrid</td><td>Resend (email) + push de Expo; WhatsApp a definir</td></tr>
+    <tr><td>Observabilidad</td><td>—</td><td>Sentry (errores) + PostHog (uso y embudos)</td></tr>
+    <tr><td>Gestión</td><td>—</td><td>Linear (backlog), Figma (diseño)</td></tr>
+  </table>
+</section>
+
+<section id="mvp">
+  <h2>MVP por sprints</h2>
+  <div class="grid2">
+    <div class="card"><h3>Sprint 1 · Flujo core</h3>Registro con RFC/SAT, vehículos, catálogo por taller, solicitud por catálogo, agenda con bloqueo de slot, Stripe escrow (cobro, retención, transfer, refund), QR, checklist, evidencia (mín. 2 fotos), aprobación 24 h o disputa, liberación automática, avisos básicos, admin básico, B2B básico para Keko.</div>
+    <div class="card ai"><h3>Sprint 2 · Agentes IA</h3>NLP, Vision (alta y evidencia), scoring v1, árbitro básico, predictivo v1.</div>
+    <div class="card"><h3>Sprint 3 · B2B y admin</h3>BB1–BB6, FL1–FL6, permisos con límites, wallet corporativo, solicitud masiva, downtime, factura mensual (PDF, luego XML SAT), BO1–BO4, BT1–BT4.</div>
+    <div class="card"><h3>Criterios de éxito</h3>Servicios contratados sin intervención humana, 100% de pagos en plataforma, penalizaciones automáticas, talleres activos operando.</div>
+  </div>
+  <div class="flag">El founder pidió IA desde Fase 0. El plan de sprints la deja para el Sprint 2 con las decisiones simuladas a mano en el Sprint 1. Hay que decidir si se mantiene así.</div>
+</section>
+
+<section id="alertas">
+  <h2>Alertas</h2>
+  <h3>Resueltas por Juanchi (16-dic-2026)</h3>
+  <div class="flag okb"><b>1 · Keko paga 0%, pero el taller sí paga comisión.</b> En los servicios de la flota Keko, Tallerix cobra su % al taller. Keko genera ingreso desde el día 1.</div>
+  <div class="flag okb"><b>2 · Equipo: 2 empleados.</b> 1 responsable de red de talleres y 1 comercial. Juanchi es el 3.º, sin sueldo. Costos fijos recalculados abajo.</div>
+  <div class="flag okb"><b>3 · CNBV:</b> queda en revisión de legales. No frena el desarrollo.</div>
+  <h3>Costos fijos y break-even (recalculado)</h3>
+  <table>
+    <tr><th>Concepto</th><th>MXN/mes</th><th>Supuesto</th></tr>
+    <tr><td>Responsable de red de talleres</td><td>30,000</td><td>Bruto mensual</td></tr>
+    <tr><td>Comercial B2B</td><td>35,000</td><td>Base bruta; comisiones aparte y variables. Mercado CDMX: 20–35k + comisiones</td></tr>
+    <tr><td>Carga patronal (IMSS, ISN, prestaciones)</td><td>~23,000</td><td>~35% sobre sueldos</td></tr>
+    <tr><td>Software e infraestructura</td><td>~15,000</td><td>Vercel, Supabase, Claude API base, Sentry, PostHog, Resend, Linear, Figma</td></tr>
+    <tr><td>Contador y legal recurrente</td><td>~12,000</td><td>Externo</td></tr>
+    <tr><td>Marketing mínimo</td><td>~10,000</td><td>SEO local y material para talleres</td></tr>
+    <tr><td><b>Total</b></td><td><b>~125,000</b></td><td>≈ USD 6,900</td></tr>
+  </table>
+  <p><b>Break-even:</b> 125,000 ÷ $36 de margen por servicio ≈ <b>3,500–3,700 servicios/mes</b> (ticket $800, 8%).</p>
+  <table>
+    <tr><th>Escenario Keko (~1,000 unidades)</th><th>Servicios/mes</th><th>% del break-even</th></tr>
+    <tr><td>0.5 servicios por unidad al mes</td><td>~500</td><td>~14%</td></tr>
+    <tr><td>1.0 servicio por unidad al mes</td><td>~1,000</td><td>~28%</td></tr>
+    <tr><td>1.2 (supuesto original)</td><td>~1,200</td><td>~33%</td></tr>
+  </table>
+  <div class="flag"><b>Conclusión:</b> Keko arranca la operación y entrena la IA, pero no alcanza solo para el break-even. Hacen falta ~2,500 servicios/mes más del mercado abierto y de B2B externos, o subir el ticket promedio. Cada $100 más de ticket baja el break-even ~12%.</div>
+  <div class="flag"><b>Pregunta abierta:</b> en Keko muchas unidades son de proveedores. ¿Quién paga el mantenimiento, Keko o el proveedor? Si es el proveedor, el cliente de Tallerix es el proveedor (otra lógica de cobro y de CCE).</div>
+  <h3>Siguen abiertas</h3>
+  <div class="flag"><b>Cifras del ecosistema:</b> actualizar en deck y documentos a más de 1,000 unidades Keko y más de 17,000 RDA, y validar servicios por unidad con datos reales.</div>
+  <div class="flag"><b>Estadísticas sin fuente</b> (67%, 42%, 72%, 65%): conseguir fuente o sacarlas.</div>
+  <div class="flag"><b>LTV/CAC de 840x:</b> recalcular con el costo comercial real.</div>
+  <div class="flag"><b>Independencia de Tallerix (nov-2026):</b> revisar la exclusividad del 80% de la flota y la no competencia de RDA.</div>
+  <div class="flag"><b>Tipografía web:</b> elegir equivalentes libres de Cambria y Calibri.</div>
+</section>
+
+<section id="pendientes">
+  <h2>Pendientes</h2>
+  <table>
+    <tr><th>Tipo</th><th>Pendiente</th><th>Quién</th></tr>
+    <tr><td>Legal</td><td>Validación CNBV del escrow (no frena el desarrollo)</td><td>Legales</td></tr>
+    <tr><td>Legal</td><td>Constituir Tallerix (S.A.S. en México; Delaware si lo pide el seed)</td><td>Juanchi</td></tr>
+    <tr><td>Legal</td><td>3 contratos del Escenario B + acuerdo de propiedad intelectual</td><td>Juanchi + abogado</td></tr>
+    <tr><td>Marca</td><td>Logo final; registro de marca IMPI (después)</td><td>Claude propone · Juanchi decide</td></tr>
+    <tr><td>Diseño</td><td>Back office en alta fidelidad; asistencia en ruta (Fase 2)</td><td>Claude</td></tr>
+    <tr><td>Negocio</td><td>Definir quién paga el mantenimiento en Keko; recalcular LTV/CAC; conciliar con Economics V2.1</td><td>Claude + Juanchi</td></tr>
+    <tr><td>Producto</td><td>Catálogo maestro de servicios con rangos de precio por zona</td><td>Claude investiga</td></tr>
+    <tr><td>Cuentas (al final)</td><td>Dominio, correos, Stripe en vivo, Apple ($99/año) y Google Play ($25)</td><td>Juanchi autoriza cada pago</td></tr>
+  </table>
+</section>
+
+<section id="fuentes">
+  <h2>Fuentes</h2>
+  <ul>
+    <li>Chat "Proyecto Tallerix" (ene–ago 2026): modelo de datos, flujos, IA, gobernanza, competencia, deck.</li>
+    <li>Drive · TALLERIX / Trabajo JCS: Documento de Producto v1, Guía Visual v1 (21 mockups), Análisis Competitivo, Resumen 2.0, Executive Overview + PRD, Modelo Cuenta Corriente Empresas, Pitch Deck.</li>
+    <li>Drive · TALLERIX: identidad de marca (enero), Economics v1/V2/V2.1, Convenio de Accionistas, propuestas de Baraki y Binit.</li>
+  </ul>
+  <p class="muted">Hub privado. Se actualiza en cada iteración. Nada de lo de acá se publica hasta que Juanchi lo apruebe.</p>
+</section>
+
+</main>
+</div>
+</body>
+</html>
