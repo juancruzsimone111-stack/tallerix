@@ -187,12 +187,12 @@ export const navTaller = [
 ];
 
 /* ---------- Marco de teléfono para revisión ---------- */
-export function Phone({ children, label, code }: { children: ReactNode; label: string; code: string }) {
+export function Phone({ children, label, code, top }: { children: ReactNode; label: string; code: string; top?: string }) {
   return (
     <figure className="flex flex-col items-center gap-3">
       <div className="relative h-[760px] w-[360px] overflow-hidden rounded-[44px] border-[10px] border-gray-900 bg-gray-900 shadow-xl">
         <div className="absolute left-1/2 top-2 z-10 h-6 w-28 -translate-x-1/2 rounded-full bg-gray-900" />
-        <div className="h-full w-full overflow-hidden rounded-[34px] bg-surf pt-8">{children}</div>
+        <div className="h-full w-full overflow-hidden rounded-[34px] bg-surf pt-8" style={top ? { background: top } : undefined}>{children}</div>
       </div>
       <figcaption className="text-center">
         <div className="text-[12px] font-bold text-ind">{code}</div>
