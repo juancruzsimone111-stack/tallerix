@@ -82,7 +82,7 @@ const estados = [
   ["terminada", "Hay evidencia. Corren 24 h para aprobar o disputar."],
   ["aprobada", "Pago liberado al taller. Garantía de 15 días activa."],
   ["en_disputa", "Pago congelado hasta que resuelva el árbitro (< 48 h)."],
-  ["cancelada", "Saldo liberado. Con menos de 24 h se cobra el 10% del servicio (late = true)."],
+  ["cancelada", "Saldo liberado. Con menos de 24 h: si cancela el cliente se cobra el 10% (5% al taller, 5% a Tallerix); si cancela el taller se devuelve todo y el cliente recibe 5% de saldo a favor, que se descuenta al taller de su siguiente pago."],
 ];
 
 export default function Docs() {

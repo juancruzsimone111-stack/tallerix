@@ -113,7 +113,7 @@ export const openapi = {
     "/bookings/{id}/cancel": {
       post: {
         tags: ["Citas"], summary: "Cancela una cita",
-        description: "Con 24 h o más de anticipación, el saldo se libera completo. Con menos, se cobra una penalización del 10% del servicio (late = true, penalty = monto) y se devuelve el 90%.",
+        description: "Con 24 h o más de anticipación, el saldo se libera completo. Con menos, se cobra una penalización del 10% del servicio (late = true, penalty = monto) y se devuelve el 90%. La penalización se reparte 5% para el taller afectado y 5% para Tallerix.",
         parameters: [idPath], responses: { 200: json("Cita"), 409: err("La cita ya inició o no es cancelable") },
       },
     },
@@ -149,7 +149,7 @@ export const openapi = {
       ["booking.completed", "El taller terminó y subió evidencia. Empiezan las 24 h para aprobar o disputar."],
       ["booking.approved", "El trabajo se aprobó (por ti o automático a las 24 h) y el pago se liberó."],
       ["booking.disputed", "Se abrió una disputa; el pago sigue congelado."],
-      ["booking.cancelled", "La cita se canceló. late = true y penalty = 10% del servicio si fue con menos de 24 h."],
+      ["booking.cancelled", "La cita se canceló. cancelled_by indica quién canceló (customer o workshop). Con menos de 24 h: si cancela el cliente, penalty = 10% del servicio; si cancela el taller, se devuelve el 100% y credit = 5% del servicio como saldo a favor."],
     ].map(([ev, desc]) => [
       ev,
       { post: { summary: ev, description: desc, requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/Evento" } } } }, responses: { 200: { description: "Responde 2xx para confirmar la recepción" } } } },
@@ -194,7 +194,7 @@ export const openapi = {
         vehicle_id: { type: "string" }, workshop: { type: "object" }, service: { type: "object" }, price: { type: "number" }, currency: { type: "string" },
         scheduled_at: { type: "string", format: "date-time" }, qr_code: { type: "string", description: "Código que el conductor muestra en el taller" },
         checkin_at: { type: ["string", "null"] }, completed_at: { type: ["string", "null"] }, approval_deadline: { type: ["string", "null"] },
-        approved_at: { type: ["string", "null"] }, late: { type: "boolean" }, penalty: { type: "number", description: "Penalización cobrada al cancelar con menos de 24 h" },
+        approved_at: { type: ["string", "null"] }, late: { type: "boolean" }, penalty: { type: "number", description: "Penalización cobrada al cliente por cancelar con menos de 24 h (10%)" }, credit: { type: "number", description: "Saldo a favor abonado al cliente cuando el taller cancela con menos de 24 h (5%)" }, cancelled_by: { type: "string", enum: ["customer", "workshop"] },
       } },
       CitaDetalle: { allOf: [{ $ref: "#/components/schemas/Cita" }, { type: "object", properties: {
         evidence: { type: "array", items: { type: "object", properties: { kind: { type: "string" }, url: { type: "string" }, ai_validated: { type: ["boolean", "null"] } } } },
