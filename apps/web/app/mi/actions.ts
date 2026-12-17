@@ -8,6 +8,11 @@ import { cita } from "@/lib/citas";
 import { db } from "@/lib/db";
 import { clasificar } from "@/lib/ia";
 import { requiereParticular, requiereUsuario } from "@/lib/sesion";
+import { avisarCliente } from "@/lib/avisos";
+
+
+const ETIQ = ["puntual", "prolijo", "rapido", "amable", "buen_precio", "explico_bien"];
+const etiquetas = (f: FormData) => f.getAll("tags").map(String).filter((t) => ETIQ.includes(t));
 
 function volver(ruta: string, q: Record<string, string>): never {
   redirect(`${ruta}?${new URLSearchParams(q)}`);
@@ -19,6 +24,7 @@ const auto = z.object({
   anio: z.coerce.number().int().min(1980).max(new Date().getFullYear() + 1),
   placas: z.string().trim().toUpperCase().max(12).optional(),
   km: z.coerce.number().int().min(0).max(3_000_000).optional().or(z.literal("")),
+  vin: z.string().trim().toUpperCase().regex(/^([A-HJ-NPR-Z0-9]{17})?$/).optional(),
 });
 
 /** Alta de cliente particular con su primer auto. */
@@ -28,11 +34,12 @@ export async function registrarParticular(form: FormData) {
     .and(auto).safeParse(Object.fromEntries(form));
   if (!d.success) volver("/registro/particular", { e: "registro_invalido" });
   const v = d.data;
-  const { error } = await db().rpc("registrar_particular", {
+  const { data: autoId, error } = await db().rpc("registrar_particular", {
     p_profile: u.id, p_nombre: v.nombre, p_telefono: v.telefono, p_marca: v.marca, p_modelo: v.modelo, p_anio: v.anio,
     p_placas: v.placas ?? "", p_km: v.km === "" || v.km === undefined ? null : v.km,
   });
   if (error) volver("/registro/particular", { e: codigoDeError(error.message) });
+  if (v.vin && autoId) await db().from("vehicles").update({ vin: v.vin }).eq("id", autoId as string);
   redirect("/mi?bienvenida=1");
 }
 
@@ -42,7 +49,7 @@ export async function agregarAuto(form: FormData) {
   if (!d.success) volver("/mi/autos", { e: "datos_invalidos" });
   await db().from("vehicles").insert({
     owner_profile_id: u.id, brand: d.data.marca, model: d.data.modelo, year: d.data.anio,
-    plate: d.data.placas || null, mileage_km: d.data.km === "" || d.data.km === undefined ? null : d.data.km,
+    plate: d.data.placas || null, vin: d.data.vin || null, mileage_km: d.data.km === "" || d.data.km === undefined ? null : d.data.km,
   });
   revalidatePath("/mi/autos");
   volver("/mi/autos", { ok: "vehiculo_creado" });
@@ -101,6 +108,7 @@ export async function simularPago(form: FormData) {
   const { u, c } = await miCita(form);
   if (!u.esAdmin) volver(`/mi/citas/${c.id}`, { e: "pago_no_disponible" });
   const { error } = await db().rpc("confirmar_pago_cita", { p_booking: c.id, p_provider_ref: `prueba_${Date.now()}` });
+  if (!error) await avisarCliente(c.id, "confirmada");
   revalidatePath("/mi");
   volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "pagada" });
 }
@@ -146,6 +154,7 @@ export async function calificarParticular(form: FormData) {
   const { error } = await db().rpc("calificar_particular", {
     p_profile: u.id, p_booking: c.id, p_rating: estrellas, p_comment: String(form.get("comentario") ?? "").slice(0, 1000), p_evidence_url: evidencia,
   });
+  if (!error && etiquetas(form).length) await db().from("reviews").update({ tags: etiquetas(form) }).eq("booking_id", c.id);
   revalidatePath(`/mi/citas/${c.id}`);
   volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "calificada" });
 }
@@ -157,4 +166,21 @@ export async function garantiaParticular(form: FormData) {
   const { error } = await db().rpc("garantia_particular", { p_profile: u.id, p_booking: c.id, p_reason: motivo });
   revalidatePath(`/mi/citas/${c.id}`);
   volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "garantia" });
+}
+
+export async function resolverExtraParticular(form: FormData) {
+  const { u, c } = await miCita(form);
+  const { data, error } = await db().rpc("resolver_extra", { p_extra: String(form.get("extra")), p_aprobar: form.get("aprobar") === "si", p_actor: `cliente:${u.id}` });
+  revalidatePath(`/mi/citas/${c.id}`);
+  const estado = (data as { status?: string } | null)?.status ?? "rechazado";
+  volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: `extra_${estado}` });
+}
+
+/** Mientras Stripe no esté conectado, solo el equipo de Tallerix puede simular el cobro del adicional. */
+export async function simularPagoExtra(form: FormData) {
+  const { u, c } = await miCita(form);
+  if (!u.esAdmin) volver(`/mi/citas/${c.id}`, { e: "pago_no_disponible" });
+  const { error } = await db().rpc("confirmar_pago_extra", { p_extra: String(form.get("extra")), p_provider_ref: `prueba_${Date.now()}` });
+  revalidatePath(`/mi/citas/${c.id}`);
+  volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "extra_aprobado" });
 }

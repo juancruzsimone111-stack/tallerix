@@ -1,5 +1,6 @@
 "use server";
 
+import { rfcValido } from "@/lib/rfc";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -72,7 +73,7 @@ export async function guardarTaller(form: FormData) {
   const nombre = String(form.get("nombre") ?? "").trim().slice(0, 120);
   const direccion = String(form.get("direccion") ?? "").trim().slice(0, 300);
   const rfc = String(form.get("rfc") ?? "").trim().toUpperCase();
-  if (nombre.length < 3 || direccion.length < 8 || (rfc && !/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(rfc))) volver("/portal/perfil", { e: "rfc_invalido" });
+  if (nombre.length < 3 || direccion.length < 8 || (rfc && !rfcValido(rfc))) volver("/portal/perfil", { e: "rfc_invalido" });
   await db().from("workshops").update({ name: nombre, address: direccion, rfc: rfc || null }).eq("id", taller.id);
   revalidatePath("/portal");
   volver("/portal/perfil", { ok: "guardado" });

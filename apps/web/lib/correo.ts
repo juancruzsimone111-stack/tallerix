@@ -24,11 +24,11 @@ export async function enviarCorreo(m: { para: string | string[]; asunto: string;
 
 export const escapar = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** Plantilla simple con la marca: banda índigo y cuerpo claro. */
+/** Plantilla con la marca (sistema "Sello"): papel, tinta y la boleta. */
 export function plantilla(titulo: string, cuerpo: string) {
-  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#111827">
-<div style="background:#4F46E5;color:#fff;padding:20px 24px;border-radius:14px 14px 0 0"><b style="font-family:Georgia,serif;font-size:22px">tallerix</b></div>
-<div style="border:1px solid #E5E7EB;border-top:0;padding:24px;border-radius:0 0 14px 14px">
-<h2 style="font-family:Georgia,serif;color:#1E1B4B;margin:0 0 12px">${titulo}</h2>${cuerpo}
-<p style="font-size:12px;color:#9CA3AF;margin-top:24px">Tallerix · Ciudad de México · tallerix.mx</p></div></div>`;
+  return `<div style="background:#F5F3EE;padding:24px 12px"><div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#0E1726">
+<p style="margin:0 0 18px;font-size:22px;font-weight:700;letter-spacing:-0.5px">tallerix<span style="color:#FF5A1F">.</span></p>
+<div style="background:#fff;border:1px solid #DCD8CF;padding:24px">
+<h2 style="margin:0 0 12px;font-size:22px;letter-spacing:-0.4px">${titulo}</h2>${cuerpo}</div>
+<p style="font-size:12px;color:#5B6472;margin-top:16px">Tallerix · Ciudad de México · tallerix.mx</p></div></div>`;
 }

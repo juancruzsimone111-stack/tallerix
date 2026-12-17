@@ -32,7 +32,7 @@ export default async function TableroFlota({ searchParams }: { searchParams: Pro
       <Aviso error={e} />
       {bienvenida && (
         <div className="mb-5 rounded-2xl border-2 border-ind bg-ind-l px-5 py-4 text-ind-d">
-          <b>¡Bienvenido a Tallerix!</b> Para empezar: 1) <a href="/flota/vehiculos" className="font-bold text-link underline">agrega tus vehículos</a>, 2) <a href="/flota/cuenta" className="font-bold text-link underline">carga saldo</a> y 3) <a href="/empresa/agendar" className="font-bold text-link underline">agenda tu primer servicio</a>.
+          <b>Bienvenido a Tallerix.</b> Para empezar: 1) <a href="/flota/vehiculos" className="font-bold text-link underline">agrega tus vehículos</a>, 2) <a href="/flota/cuenta" className="font-bold text-link underline">carga saldo</a> y 3) <a href="/empresa/agendar" className="font-bold text-link underline">agenda tu primer servicio</a>.
         </div>
       )}
       {k.por_aprobar > 0 && (

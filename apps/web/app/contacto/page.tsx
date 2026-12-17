@@ -42,7 +42,7 @@ export default async function Contacto({ searchParams }: { searchParams: Promise
           {q.enviado ? (
             <div className="py-10 text-center">
               <p className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ok-l text-[28px] text-ok-ink">✓</p>
-              <h2 className="mt-4 tracking-[-0.02em] text-[28px] font-semibold text-ind-d">¡Mensaje enviado!</h2>
+              <h2 className="mt-4 tracking-[-0.02em] text-[28px] font-semibold text-ind-d">Mensaje enviado.</h2>
               <p className="mt-2 text-ink-2">Te respondemos pronto al correo que nos dejaste.</p>
               <Link href="/" className="mt-6 inline-block font-bold text-link">Volver al inicio</Link>
             </div>

@@ -72,3 +72,15 @@ export async function fotos(bookingId: string) {
 }
 
 export const esTarde = (iso: string) => new Date(iso).getTime() - Date.now() < 24 * 3600 * 1000;
+
+export type Tarea = { id: string; position: number; label: string; done_at: string | null };
+export type Adicional = { id: string; description: string; price: number; status: "propuesto" | "por_pagar" | "aprobado" | "rechazado"; created_at: string; decided_at: string | null };
+
+/** Checklist y trabajos adicionales de una cita (seguimiento en vivo). */
+export async function seguimiento(bookingId: string) {
+  const [{ data: t }, { data: x }] = await Promise.all([
+    db().from("checklist_items").select("id, position, label, done_at").eq("booking_id", bookingId).order("position"),
+    db().from("booking_extras").select("id, description, price, status, created_at, decided_at").eq("booking_id", bookingId).order("created_at"),
+  ]);
+  return { tareas: (t ?? []) as Tarea[], adicionales: ((x ?? []) as Adicional[]).map((a) => ({ ...a, price: Number(a.price) })) };
+}

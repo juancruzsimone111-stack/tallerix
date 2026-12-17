@@ -18,7 +18,7 @@ export default async function MiInicio({ searchParams }: { searchParams: Promise
 
   return (
     <Pantalla titulo={`Hola${u.nombre ? `, ${u.nombre.split(" ")[0]}` : ""}`} sub={auto ? `${auto.brand} ${auto.model} ${auto.year}` : undefined} nav={navParticular} activo="/mi">
-      {bienvenida && <Aviso ok="¡Bienvenido a Tallerix! Ya puedes agendar tu primer servicio." />}
+      {bienvenida && <Aviso ok="Bienvenido a Tallerix. Ya puedes agendar tu primer servicio." />}
 
       <Link href={`/mi/diagnostico${auto ? `?auto=${auto.id}` : ""}`} className="block rounded-2xl border-2 border-vio-b bg-vio-l p-4">
         <span className="text-[12px] font-bold uppercase tracking-wide text-vio">Asistente con IA</span>

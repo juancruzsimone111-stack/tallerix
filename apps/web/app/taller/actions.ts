@@ -7,6 +7,7 @@ import { codigoDeError } from "@/components/app";
 import { cita } from "@/lib/citas";
 import { db } from "@/lib/db";
 import { requiereTaller } from "@/lib/sesion";
+import { avisarCliente } from "@/lib/avisos";
 
 const TIPOS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 
@@ -53,6 +54,7 @@ export async function subirFotos(form: FormData) {
 export async function terminar(form: FormData) {
   const { taller, c } = await citaDelTaller(form);
   const { error } = await db().rpc("taller_terminar", { p_workshop: taller.id, p_booking: c.id });
+  if (!error) await avisarCliente(c.id, "terminada");
   revalidatePath("/taller");
   redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=terminada"}`);
 }
@@ -64,4 +66,21 @@ export async function cancelarTaller(form: FormData) {
   const { error } = await db().rpc("taller_cancelar_cita", { p_workshop: taller.id, p_booking: c.id, p_reason: motivo.slice(0, 500) });
   revalidatePath("/taller");
   redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=cancelada"}`);
+}
+
+export async function marcarTarea(form: FormData) {
+  const { taller, c } = await citaDelTaller(form);
+  const { error } = await db().rpc("taller_tarea", { p_workshop: taller.id, p_item: String(form.get("tarea")), p_hecha: form.get("hecha") === "si" });
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}${error ? `?e=${codigoDeError(error.message)}` : ""}`);
+}
+
+export async function proponerExtra(form: FormData) {
+  const { taller, c } = await citaDelTaller(form);
+  const desc = String(form.get("descripcion") ?? "").trim();
+  const precio = Number(String(form.get("precio") ?? "").replace(/[^\d.]/g, ""));
+  const { error } = await db().rpc("taller_proponer_extra", { p_workshop: taller.id, p_booking: c.id, p_desc: desc.slice(0, 300), p_precio: precio });
+  if (!error) await avisarCliente(c.id, "extra", { descripcion: desc, precio });
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=extra"}`);
 }

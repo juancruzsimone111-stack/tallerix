@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
 import { agendar } from "../actions";
 
-type Servicio = { id: string; price: number; duration_min: number; workshops: { name: string; address: string; status: string } | null; service_catalog: { name: string; category: string } | null };
+type Servicio = { id: string; price: number; duration_min: number; workshops: { name: string; address: string; status: string; score: number | null } | null; service_catalog: { name: string; category: string } | null };
 
 export default async function Agendar({ searchParams }: { searchParams: Promise<{ vehiculo?: string; servicio?: string; fecha?: string; e?: string }> }) {
   const { u, empresa } = await requiereEmpresa();
@@ -14,11 +14,11 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
 
   const [{ data: vehiculos }, { data: serviciosRaw }, { data: w }] = await Promise.all([
     db().from("vehicles").select("id, fleet_code, brand, model, plate").eq("company_id", empresa.id).is("archived_at", null).order("fleet_code"),
-    db().from("workshop_services").select("id, price, duration_min, workshops!inner(name, address, status), service_catalog(name, category)").eq("active", true).eq("workshops.status", "activo"),
+    db().from("workshop_services").select("id, price, duration_min, workshops!inner(name, address, status, score), service_catalog(name, category)").eq("active", true).eq("workshops.status", "activo"),
     db().from("wallets").select("balance, frozen").eq("company_id", empresa.id).maybeSingle(),
   ]);
   const misVehiculos = (vehiculos ?? []).filter((v) => !visibles || visibles.includes(v.id));
-  const servicios = ((serviciosRaw ?? []) as unknown as Servicio[]).sort((a, b) => (a.service_catalog?.name ?? "").localeCompare(b.service_catalog?.name ?? ""));
+  const servicios = ((serviciosRaw ?? []) as unknown as Servicio[]).sort((a, b) => (a.service_catalog?.name ?? "").localeCompare(b.service_catalog?.name ?? "") || Number(b.workshops?.score ?? 0) - Number(a.workshops?.score ?? 0));
   const elegido = servicios.find((s) => s.id === q.servicio);
   const vehiculoOk = misVehiculos.some((v) => v.id === q.vehiculo);
   const disponible = Number(w?.balance ?? 0) - Number(w?.frozen ?? 0);

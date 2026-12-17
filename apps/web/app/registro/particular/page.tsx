@@ -1,3 +1,4 @@
+import { CampoVin } from "@/components/campo-vin";
 import { redirect } from "next/navigation";
 import { Aviso, Campo, Pantalla, input } from "@/components/app";
 import { BotonEnvio } from "@/components/boton-envio";
@@ -19,6 +20,7 @@ export default async function RegistroParticular({ searchParams }: { searchParam
         <Campo label="Celular (WhatsApp)" ayuda="Por aquí te avisamos de tu cita y cuando tu auto esté listo.">
           <input name="telefono" required inputMode="tel" autoComplete="tel" placeholder="55 1234 5678" className={input} />
         </Campo>
+        <CampoVin />
         <div className="grid grid-cols-2 gap-3">
           <Campo label="Marca"><input name="marca" required placeholder="Nissan" className={input} /></Campo>
           <Campo label="Modelo"><input name="modelo" required placeholder="Versa" className={input} /></Campo>

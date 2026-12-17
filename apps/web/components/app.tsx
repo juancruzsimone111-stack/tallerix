@@ -78,6 +78,8 @@ const ERRORES: Record<string, string> = {
   descripcion_corta: "Cuéntanos un poco más: qué notas, cuándo pasa y desde cuándo.",
   ia_no_disponible: "El asistente no respondió. Elige el servicio de la lista mientras tanto.",
   pago_no_disponible: "El pago con tarjeta se activa muy pronto. Te avisaremos por correo.",
+  extra_pendiente: "Hay un trabajo adicional esperando respuesta del cliente.",
+  extra_no_encontrado: "Ese adicional ya no existe.",
   nota_requerida: "Escribe una nota que explique la decisión.",
   horario_invalido: "Revisa los horarios: abre antes de cerrar, de 1 a 20 lugares y al menos un día abierto.",
 };
@@ -97,7 +99,7 @@ const OKS: Record<string, string> = {
   centro_borrado: "Borramos el centro de costo.",
   empresa_guardada: "Guardamos los datos de la empresa.",
   guardado: "Guardamos los cambios.",
-  pagada: "¡Pago recibido! Tu cita quedó confirmada y el dinero protegido hasta que apruebes.",
+  pagada: "Pago recibido. Tu cita quedó confirmada y el dinero protegido hasta que apruebes.",
   servicio_agregado: "Agregamos el servicio a tu catálogo.",
   respuesta: "Publicamos tu respuesta.",
   acreditada: "Recarga acreditada al saldo de la empresa.",

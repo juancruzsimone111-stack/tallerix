@@ -239,7 +239,7 @@ export function ClienteCalificacion() {
       <TopBar title="Califica el servicio" />
       <Body className="flex flex-col items-center pt-4 text-center">
         <div className="grid h-14 w-14 place-items-center rounded-full bg-ok-l text-ok-ink"><Icon name="shield" size={28} /></div>
-        <H1>¡Listo, María!</H1>
+        <H1>Listo, María.</H1>
         <p className="mt-1 text-[14px] text-muted">Pagaste $850 y tienes garantía hasta el 1 de enero.</p>
         <div className="mt-6 text-[15px] font-bold">¿Cómo te atendieron?</div>
         <div className="mt-3 flex gap-2">

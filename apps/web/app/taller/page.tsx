@@ -1,3 +1,4 @@
+import { LectorQR } from "@/components/lector-qr";
 import Link from "next/link";
 import { Aviso, Boton, Estado, Pantalla, Tarjeta, Titulo, Vacio, fechaHora, hora, hoyCdmx, input, navTaller, pesos } from "@/components/app";
 import { citas } from "@/lib/citas";
@@ -30,11 +31,14 @@ export default async function TallerAgenda({ searchParams }: { searchParams: Pro
   return (
     <Pantalla titulo="Agenda" sub={taller.nombre} nav={navTaller} activo="/taller">
       <Aviso error={e} />
-      <form action={checkin} className="flex gap-2">
-        <input name="codigo" required placeholder="Código de llegada" autoCapitalize="characters" className={`${input} flex-1 cifra uppercase tracking-widest`} />
-        <Boton type="submit" className="!w-auto px-5">Recibir</Boton>
+      <form action={checkin}>
+        <div className="flex gap-2">
+          <input name="codigo" required placeholder="Código de llegada" autoCapitalize="characters" className={`${input} flex-1 cifra uppercase tracking-widest`} />
+          <Boton type="submit" className="!w-auto px-5">Recibir</Boton>
+        </div>
+        <LectorQR />
       </form>
-      <p className="mt-1.5 text-[13px] text-muted">Escribe el código que te muestra el conductor al llegar.</p>
+      <p className="mt-1.5 text-[13px] text-muted">Escanea el QR del cliente o escribe su código de llegada.</p>
 
       <Titulo>Hoy</Titulo>
       {deHoy.length === 0 ? <Vacio>No hay citas para hoy.</Vacio> : <div className="space-y-2">{deHoy.map((c) => fila(c, true))}</div>}

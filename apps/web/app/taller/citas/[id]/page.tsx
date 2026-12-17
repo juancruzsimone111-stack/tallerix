@@ -1,15 +1,17 @@
 import { notFound } from "next/navigation";
 import { Aviso, Boton, Estado, Pantalla, Tarjeta, Titulo, fechaHora, input, navTaller, pesos } from "@/components/app";
 import { SubirFotos } from "@/components/subir-fotos";
-import { cita, esTarde, fotos } from "@/lib/citas";
+import { cita, esTarde, fotos, seguimiento } from "@/lib/citas";
+import { Adicionales } from "@/components/seguimiento";
 import { requiereTaller } from "@/lib/sesion";
-import { cancelarTaller, subirFotos, terminar } from "../../actions";
+import { cancelarTaller, marcarTarea, proponerExtra, subirFotos, terminar } from "../../actions";
 
 const OK: Record<string, string> = {
   llegada: "Vehículo recibido. El servicio quedó en proceso.",
   fotos: "Fotos guardadas.",
   terminada: "Servicio terminado. El cliente tiene 24 h para aprobar; si no responde, se aprueba solo.",
   cancelada: "La cita se canceló y se avisó al cliente.",
+  extra: "Enviamos el adicional al cliente. Espera su aprobación antes de hacerlo.",
 };
 
 export default async function CitaTaller({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; e?: string }> }) {
@@ -21,6 +23,8 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
   const evidencia = c.status === "confirmada" ? [] : await fotos(c.id);
   const despues = evidencia.filter((f) => f.kind === "despues").length;
   const tarde = esTarde(c.scheduled_at);
+  const { tareas, adicionales } = await seguimiento(c.id);
+  const pendienteExtra = adicionales.some((a) => a.status === "propuesto" || a.status === "por_pagar");
 
   return (
     <Pantalla titulo={c.servicio} sub={c.vehiculo} nav={navTaller} activo="/taller" atras="/taller">
@@ -33,6 +37,35 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
 
       {c.status === "en_proceso" && (
         <>
+          <Titulo>Avance del servicio</Titulo>
+          <p className="mb-2 text-[13px] text-muted">El cliente ve este avance en vivo.</p>
+          <div className="rounded-xl border border-line bg-card">
+            {tareas.map((t, i) => (
+              <form key={t.id} action={marcarTarea} className={i ? "border-t border-line" : ""}>
+                <input type="hidden" name="cita" value={c.id} /><input type="hidden" name="tarea" value={t.id} /><input type="hidden" name="hecha" value={t.done_at ? "no" : "si"} />
+                <button className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                  <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border text-[13px] ${t.done_at ? "border-ink bg-ind text-white" : "border-line"}`}>{t.done_at ? "✓" : ""}</span>
+                  <span className={`text-[15px] ${t.done_at ? "text-muted line-through" : ""}`}>{t.label}</span>
+                </button>
+              </form>
+            ))}
+          </div>
+
+          <Titulo>Trabajo adicional</Titulo>
+          <Adicionales adicionales={adicionales} citaId={c.id} puedeDecidir={false} />
+          {!pendienteExtra && (
+            <details className="mt-2 rounded-xl border border-dashed border-line bg-card p-4">
+              <summary className="cursor-pointer text-[15px] font-semibold">+ Reportar trabajo adicional</summary>
+              <p className="mt-2 text-[13px] text-muted">El cliente lo aprueba en la app antes de que lo hagas. Si no lo aprueba, terminas el servicio original al precio acordado.</p>
+              <form action={proponerExtra} className="mt-3 space-y-2">
+                <input type="hidden" name="cita" value={c.id} />
+                <input name="descripcion" required minLength={5} maxLength={300} placeholder="Qué encontraste y qué propones" className={input} />
+                <input name="precio" required inputMode="decimal" placeholder="Precio total del adicional (MXN)" className={`${input} cifra`} />
+                <Boton type="submit" variante="secundario">Enviar al cliente</Boton>
+              </form>
+            </details>
+          )}
+
           <Titulo>Fotos del trabajo terminado ({despues}/2 mínimo)</Titulo>
           <form action={subirFotos}>
             <input type="hidden" name="cita" value={c.id} />
@@ -40,7 +73,8 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
           </form>
           <form action={terminar} className="mt-6">
             <input type="hidden" name="cita" value={c.id} />
-            <Boton type="submit" disabled={despues < 2}>Marcar como terminado</Boton>
+            <Boton type="submit" disabled={despues < 2 || pendienteExtra}>Marcar como terminado</Boton>
+            {pendienteExtra && <p className="mt-2 text-center text-[13px] text-muted">Hay un adicional esperando respuesta del cliente.</p>}
             {despues < 2 && <p className="mt-2 text-center text-[13px] text-muted">Sube al menos 2 fotos para poder terminar.</p>}
           </form>
         </>

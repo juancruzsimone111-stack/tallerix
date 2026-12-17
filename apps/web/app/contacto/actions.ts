@@ -57,7 +57,7 @@ export async function enviarContacto(form: FormData) {
     enviarCorreo({
       para: correo,
       asunto: "Recibimos tu mensaje · Tallerix",
-      html: plantilla(`¡Gracias, ${escapar(v.nombre.split(" ")[0])}!`, `<p style="font-size:15px">Recibimos tu mensaje y te respondemos en menos de un día hábil. Si es urgente, responde a este correo.</p>`),
+      html: plantilla(`Gracias, ${escapar(v.nombre.split(" ")[0])}`, `<p style="font-size:15px">Recibimos tu mensaje y te respondemos en menos de un día hábil. Si es urgente, responde a este correo.</p>`),
     }),
   ]);
   redirect("/contacto?enviado=1");

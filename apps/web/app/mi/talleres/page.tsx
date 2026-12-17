@@ -15,18 +15,18 @@ export default async function Talleres({ searchParams }: { searchParams: Promise
 
   const { data } = await db().from("workshop_services").select("id, price, duration_min, workshops!inner(id, name, address, score, tier, status)")
     .eq("catalog_id", serv.id).eq("active", true).eq("workshops.status", "activo");
-  const orden = q.orden === "calificacion" ? "calificacion" : "precio";
+  const orden = q.orden === "precio" ? "precio" : "calificacion";
   const filas = ((data ?? []) as unknown as Fila[]).sort((a, b) =>
-    orden === "precio" ? a.price - b.price : Number(b.workshops.score ?? 0) - Number(a.workshops.score ?? 0));
+    orden === "precio" ? a.price - b.price : Number(b.workshops.score ?? 0) - Number(a.workshops.score ?? 0) || a.price - b.price);
   const base = `/mi/talleres?servicio=${q.servicio}&auto=${q.auto ?? ""}`;
 
   return (
     <Pantalla titulo={serv.name} sub={`${filas.length} ${filas.length === 1 ? "taller" : "talleres"} con precio cerrado`} nav={navParticular} activo="/mi" atras={`/mi/diagnostico?auto=${q.auto ?? ""}`}>
       {serv.description && <p className="mb-4 text-[14px] text-ink-2">{serv.description}</p>}
       <div className="mb-3 flex gap-2 text-[13px] font-bold">
-        {(["precio", "calificacion"] as const).map((o) => (
+        {(["calificacion", "precio"] as const).map((o) => (
           <Link key={o} href={`${base}&orden=${o}`} className={`rounded-full px-3 py-1.5 ${orden === o ? "bg-ind text-white" : "border border-line bg-card text-ink-2"}`}>
-            {o === "precio" ? "Menor precio" : "Mejor calificado"}
+            {o === "precio" ? "Menor precio" : "Recomendados"}
           </Link>
         ))}
       </div>

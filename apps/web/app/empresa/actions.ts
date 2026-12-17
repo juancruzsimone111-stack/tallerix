@@ -7,8 +7,12 @@ import { codigoDeError } from "@/components/app";
 import { cita } from "@/lib/citas";
 import { db } from "@/lib/db";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
+import { avisarCliente } from "@/lib/avisos";
 
 const uuid = z.uuid();
+const ETIQ = ["puntual", "prolijo", "rapido", "amable", "buen_precio", "explico_bien"];
+const etiquetas = (f: FormData) => f.getAll("tags").map(String).filter((t) => ETIQ.includes(t));
+
 
 export async function agendar(form: FormData) {
   const { u, empresa } = await requiereEmpresa();
@@ -26,6 +30,7 @@ export async function agendar(form: FormData) {
     const q = new URLSearchParams({ vehiculo: datos.data.vehiculo, servicio: datos.data.servicio, e: codigoDeError(error.message) });
     redirect(`/empresa/agendar?${q}`);
   }
+  await avisarCliente((data as { id: string }).id, "confirmada");
   revalidatePath("/empresa");
   redirect(`/empresa/citas/${(data as { id: string }).id}?ok=agendada`);
 }
@@ -106,6 +111,7 @@ export async function calificar(form: FormData) {
   const args: Record<string, unknown> = { p_company: empresa.id, p_booking: c.id, p_author: u.id, p_rating: estrellas, p_comment: comentario };
   if (evidencia) args.p_evidence_url = evidencia;
   const { error } = await db().rpc("calificar_cita", args);
+  if (!error && etiquetas(form).length) await db().from("reviews").update({ tags: etiquetas(form) }).eq("booking_id", c.id);
   revalidatePath(`/empresa/citas/${c.id}`);
   redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=calificada"}`);
 }
@@ -117,4 +123,13 @@ export async function reclamarGarantia(form: FormData) {
   const { error } = await db().rpc("reclamar_garantia", { p_company: empresa.id, p_booking: c.id, p_reason: motivo.slice(0, 1000) });
   revalidatePath(`/empresa/citas/${c.id}`);
   redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=garantia"}`);
+}
+
+export async function resolverExtra(form: FormData) {
+  const { u, c } = await citaPropia(form);
+  const aprobar = form.get("aprobar") === "si";
+  const { data, error } = await db().rpc("resolver_extra", { p_extra: String(form.get("extra")), p_aprobar: aprobar, p_actor: `empresa:${u.id}` });
+  revalidatePath(`/empresa/citas/${c.id}`);
+  const estado = (data as { status?: string } | null)?.status;
+  redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : `ok=extra_${estado === "aprobado" ? "aprobado" : "rechazado"}`}`);
 }

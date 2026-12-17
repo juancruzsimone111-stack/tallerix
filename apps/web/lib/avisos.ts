@@ -1,0 +1,54 @@
+import { db } from "./db";
+import { enviarCorreo, escapar, plantilla } from "./correo";
+
+type Evento = "confirmada" | "terminada" | "extra" | "aprobada" | "cancelada_taller";
+
+const pesos = (n: number) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(n);
+const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+const boton = (href: string, txt: string) => `<p style="margin:20px 0 0"><a href="${href}" style="background:#0E1726;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${txt}</a></p>`;
+const fila = (a: string, b: string) => `<tr><td style="padding:6px 0;color:#5B6472">${a}</td><td style="padding:6px 0;text-align:right;font-family:Menlo,monospace">${b}</td></tr>`;
+
+/**
+ * Avisos al cliente (correo; WhatsApp cuando esté conectado). Nunca rompe el flujo: si algo falla, solo se registra.
+ * Particular → su correo. Empresa → administradores y el conductor asignado.
+ */
+export async function avisarCliente(bookingId: string, evento: Evento, extra?: { descripcion?: string; precio?: number }) {
+  try {
+    const { data: b } = await db().from("bookings")
+      .select("id, scheduled_at, price, qr_code, company_id, customer_profile_id, vehicle_id, workshops(name, address), workshop_services(service_catalog(name)), vehicles(brand, model, driver_profile_id)")
+      .eq("id", bookingId).maybeSingle();
+    if (!b) return;
+    const r = b as unknown as { id: string; scheduled_at: string; price: number; qr_code: string; company_id: string | null; customer_profile_id: string | null;
+      workshops: { name: string; address: string } | null; workshop_services: { service_catalog: { name: string } | null } | null; vehicles: { brand: string; model: string; driver_profile_id: string | null } | null };
+    const ids = new Set<string>();
+    let base = "https://tallerix.mx/mi/citas/";
+    if (r.company_id) {
+      base = "https://tallerix.mx/empresa/citas/";
+      const { data: m } = await db().from("company_members").select("profile_id").eq("company_id", r.company_id).eq("member_role", "admin");
+      (m ?? []).forEach((x) => ids.add(x.profile_id));
+      if (r.vehicles?.driver_profile_id) ids.add(r.vehicles.driver_profile_id);
+    } else if (r.customer_profile_id) ids.add(r.customer_profile_id);
+    if (!ids.size) return;
+    const { data: perfiles } = await db().from("profiles").select("email").in("id", [...ids]);
+    const para = (perfiles ?? []).map((p) => p.email).filter(Boolean) as string[];
+    if (!para.length) return;
+
+    const servicio = escapar(r.workshop_services?.service_catalog?.name ?? "Servicio");
+    const auto = escapar(`${r.vehicles?.brand ?? ""} ${r.vehicles?.model ?? ""}`.trim());
+    const taller = escapar(r.workshops?.name ?? "el taller");
+    const link = base + r.id;
+    const tabla = (filas: string) => `<table style="width:100%;border-collapse:collapse;border-top:1px dashed #DCD8CF;border-bottom:1px dashed #DCD8CF;margin:12px 0">${filas}</table>`;
+
+    const m: Record<Evento, [string, string]> = {
+      confirmada: [`Cita confirmada · ${servicio}`, `<p>Tu cita quedó confirmada y el pago está retenido hasta que apruebes el trabajo.</p>${tabla(fila("Cuándo", fecha(r.scheduled_at)) + fila("Taller", taller) + fila("Auto", auto) + fila("Precio cerrado", pesos(Number(r.price))) + fila("Código de llegada", escapar(r.qr_code)))}${boton(link, "Ver mi cita")}`],
+      terminada: [`Tu auto está listo · revisa y aprueba`, `<p>${taller} terminó <b>${servicio}</b> y subió las fotos del trabajo. Tienes <b>24 horas</b> para aprobar o reportar un problema; si no respondes, el pago se libera solo.</p>${boton(link, "Revisar y aprobar")}`],
+      extra: [`El taller propone un trabajo adicional`, `<p>${taller} encontró algo más en tu ${auto}:</p>${tabla(fila(escapar(extra?.descripcion ?? "Trabajo adicional"), pesos(extra?.precio ?? 0)))}<p>No se hace ni se cobra nada sin tu aprobación. Si no lo apruebas, terminan el servicio original al precio acordado.</p>${boton(link, "Responder")}`],
+      aprobada: [`Servicio aprobado · garantía activa`, `<p>Aprobaste <b>${servicio}</b>. Tu garantía de 15 días ya está activa.</p>${boton(link, "Ver detalle")}`],
+      cancelada_taller: [`El taller canceló tu cita`, `<p>${taller} canceló tu cita de <b>${servicio}</b>. Te devolvemos el 100% de lo pagado.</p>${boton("https://tallerix.mx/inicio", "Agendar en otro taller")}`],
+    };
+    const [asunto, cuerpo] = m[evento];
+    await enviarCorreo({ para, asunto, html: plantilla(asunto, cuerpo) });
+  } catch (e) {
+    console.error("aviso", evento, e instanceof Error ? e.message : e);
+  }
+}

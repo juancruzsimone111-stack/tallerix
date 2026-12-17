@@ -1,3 +1,4 @@
+import { CampoVin } from "@/components/campo-vin";
 import { Aviso, Boton, Campo, Pantalla, Tarjeta, Titulo, input, navParticular } from "@/components/app";
 import { db } from "@/lib/db";
 import { requiereParticular } from "@/lib/sesion";
@@ -30,6 +31,7 @@ export default async function MisAutos({ searchParams }: { searchParams: Promise
 
       <Titulo>Agregar otro auto</Titulo>
       <form action={agregarAuto}>
+        <CampoVin />
         <div className="grid grid-cols-2 gap-3">
           <Campo label="Marca"><input name="marca" required className={input} /></Campo>
           <Campo label="Modelo"><input name="modelo" required className={input} /></Campo>

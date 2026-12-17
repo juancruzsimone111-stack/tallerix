@@ -1,5 +1,6 @@
 "use server";
 
+import { rfcValido } from "@/lib/rfc";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { codigoDeError } from "@/components/app";
@@ -8,7 +9,7 @@ import { db } from "@/lib/db";
 import { requiereUsuario } from "@/lib/sesion";
 
 const telefono = z.string().trim().transform((t) => t.replace(/\D/g, "")).pipe(z.string().regex(/^\d{10}$/));
-const rfc = z.string().trim().toUpperCase().regex(/^([A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3})?$/);
+const rfc = z.string().trim().toUpperCase().refine((r) => r === "" || rfcValido(r));
 
 function avisarEquipo(asunto: string, filas: [string, string | undefined][]) {
   const html = filas.filter(([, v]) => v).map(([k, v]) => `<p style="margin:4px 0"><span style="color:#6B7280">${k}:</span> <b>${escapar(v!)}</b></p>`).join("");

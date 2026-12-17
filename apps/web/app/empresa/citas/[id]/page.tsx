@@ -1,17 +1,23 @@
 import { notFound } from "next/navigation";
 import { Aviso, Boton, Estado, Pantalla, Tarjeta, Titulo, fechaHora, input, navEmpresa, pesos } from "@/components/app";
 import { BotonEnvio } from "@/components/boton-envio";
-import { cita, esTarde, fotos } from "@/lib/citas";
+import { cita, esTarde, fotos, seguimiento } from "@/lib/citas";
+import { CodigoQR } from "@/components/qr";
+import { Refrescar } from "@/components/refrescar";
+import { Adicionales, Checklist, SelectorEtiquetas } from "@/components/seguimiento";
 import { db } from "@/lib/db";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
-import { aprobar, calificar, cancelar, disputar, reclamarGarantia } from "../../actions";
+import { aprobar, calificar, cancelar, disputar, reclamarGarantia, resolverExtra } from "../../actions";
 
 const OK: Record<string, string> = {
-  agendada: "¡Listo! Tu cita quedó confirmada y el pago está protegido.",
+  agendada: "Listo. Tu cita quedó confirmada y el pago está protegido.",
   cancelada: "La cita se canceló. El dinero apartado regresó a tu saldo.",
   aprobada: "Aprobaste el servicio. Se liberó el pago al taller y arrancó tu garantía de 15 días.",
   disputa: "Abrimos la disputa. El pago queda retenido mientras el equipo de Tallerix la revisa.",
-  calificada: "¡Gracias por calificar! Ayuda a otros a elegir buenos talleres.",
+  calificada: "Gracias por calificar. Ayuda a otros a elegir buenos talleres.",
+  extra_aprobado: "Aprobaste el adicional. El taller ya puede hacerlo.",
+  extra_por_pagar: "Aprobaste el adicional. Falta pagarlo para que el taller lo haga.",
+  extra_rechazado: "Rechazaste el adicional. El taller termina el servicio original al precio acordado.",
   garantia: "Registramos tu reclamo de garantía. El taller y Tallerix te contactan para revisarlo.",
 };
 
@@ -22,9 +28,10 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
   const c = await cita(id, { empresa: empresa.id, vehiculos: await vehiculosVisibles(empresa, u.id) });
   if (!c) notFound();
   const esAdmin = empresa.rol === "admin";
+  const seg = await seguimiento(c.id);
   const [evidencia, { data: resena }, { data: garantia }, { data: penal }, { data: disputa }] = await Promise.all([
     ["terminada", "aprobada", "en_disputa"].includes(c.status) ? fotos(c.id) : Promise.resolve([]),
-    db().from("reviews").select("rating, comment, workshop_reply").eq("booking_id", c.id).maybeSingle(),
+    db().from("reviews").select("rating, comment, workshop_reply, tags").eq("booking_id", c.id).maybeSingle(),
     db().from("warranties").select("expires_at, claimed_at, status, claim_reason").eq("booking_id", c.id).maybeSingle(),
     db().from("penalties").select("target, amount, reason").eq("booking_id", c.id),
     db().from("disputes").select("reason, status, resolution, created_at").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
@@ -56,7 +63,8 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
         <>
           <Titulo>Código de llegada</Titulo>
           <Tarjeta className="text-center">
-            <p className="cifra text-[34px] font-bold tracking-[0.2em] text-ind-d">{c.qr_code}</p>
+            <CodigoQR codigo={c.qr_code} size={180} />
+            <p className="cifra mt-3 text-[26px] font-medium tracking-[0.25em] text-ind-d">{c.qr_code}</p>
             <p className="mt-1 text-[14px] text-muted">El conductor lo muestra en el taller al llegar.</p>
           </Tarjeta>
           {esAdmin && (
@@ -73,7 +81,20 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
         </>
       )}
 
-      {c.status === "en_proceso" && <p className="mt-4 rounded-xl border border-ind-b bg-ind-l px-4 py-3 text-[14px] text-link">El taller ya recibió el vehículo. Te avisamos en cuanto termine.</p>}
+      {["en_taller", "en_proceso", "terminada", "aprobada", "en_disputa"].includes(c.status) && seg.tareas.length > 0 && (
+        <>
+          {c.status === "en_proceso" && <Refrescar cada={15} />}
+          <Titulo>{c.status === "en_proceso" ? "Avance en vivo" : "Avance del servicio"}</Titulo>
+          <Checklist tareas={seg.tareas} />
+        </>
+      )}
+      {seg.adicionales.length > 0 && (
+        <>
+          <Titulo>Trabajo adicional</Titulo>
+          <Adicionales adicionales={seg.adicionales} citaId={c.id} resolver={resolverExtra} puedeDecidir={esAdmin} />
+          
+        </>
+      )}
 
       {evidencia.length > 0 && (
         <>
@@ -114,6 +135,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           {resena ? (
             <Tarjeta>
               <p className="text-[20px] text-warn-ink">{"★".repeat(resena.rating)}<span className="text-faint">{"★".repeat(5 - resena.rating)}</span></p>
+              {(resena.tags ?? []).length > 0 && <p className="mt-1 text-[13px] text-muted">{(resena.tags as string[]).join(" · ").replaceAll("_", " ")}</p>}
               {resena.comment && <p className="mt-1 text-[14px]">{resena.comment}</p>}
               {resena.workshop_reply && <p className="mt-2 rounded-xl bg-surf px-3 py-2 text-[13px]"><b>El taller respondió:</b> {resena.workshop_reply}</p>}
             </Tarjeta>
@@ -128,6 +150,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
                   </label>
                 ))}
               </fieldset>
+              <SelectorEtiquetas />
               <textarea name="comentario" rows={2} placeholder="¿Qué tal el servicio? (opcional)" className={`${input} h-auto py-3`} />
               <label className="mt-2 block text-[13px] text-muted">Si das 1 o 2 estrellas, agrega una foto que muestre el problema:
                 <input type="file" name="foto" accept="image/*" className="mt-1 block w-full text-[14px] text-ink" />

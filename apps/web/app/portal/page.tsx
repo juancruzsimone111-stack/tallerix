@@ -32,7 +32,7 @@ export default async function TableroTaller({ searchParams }: { searchParams: Pr
       {w?.status !== "activo" && (
         <div className="mb-5 rounded-2xl border-2 border-warn-b bg-warn-l px-5 py-4 text-warn-ink">
           {w?.status === "pendiente"
-            ? <><b>¡Gracias por registrarte!</b> Tu taller está en revisión; te activamos en 1 a 2 días hábiles. Mientras tanto, revisa tus <a href="/portal/servicios" className="font-bold underline">precios</a> y <a href="/portal/horarios" className="font-bold underline">horarios</a>.</>
+            ? <><b>Gracias por registrarte.</b> Tu taller está en revisión; te activamos en 1 a 2 días hábiles. Mientras tanto, revisa tus <a href="/portal/servicios" className="font-bold underline">precios</a> y <a href="/portal/horarios" className="font-bold underline">horarios</a>.</>
             : <>Tu taller está <b>{w?.status}</b>. Mientras no esté activo, no aparece para nuevas citas.</>}
         </div>
       )}
