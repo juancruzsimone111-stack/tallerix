@@ -1,0 +1,81 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { codigoDeError } from "@/components/app";
+import { cita } from "@/lib/citas";
+import { db } from "@/lib/db";
+import { requiereEmpresa } from "@/lib/sesion";
+
+const uuid = z.uuid();
+
+export async function agendar(form: FormData) {
+  const { u, empresa } = await requiereEmpresa();
+  const datos = z
+    .object({ vehiculo: uuid, servicio: uuid, inicio: z.iso.datetime({ offset: true }) })
+    .safeParse({ vehiculo: form.get("vehiculo"), servicio: form.get("servicio"), inicio: form.get("inicio") });
+  if (!datos.success) redirect("/empresa/agendar?e=datos_invalidos");
+  const { data, error } = await db().rpc("api_crear_cita", {
+    p_company: empresa.id, p_vehicle: datos.data.vehiculo, p_workshop_service: datos.data.servicio,
+    p_scheduled_at: datos.data.inicio, p_requested_by: u.id,
+  });
+  if (error) {
+    const q = new URLSearchParams({ vehiculo: datos.data.vehiculo, servicio: datos.data.servicio, e: codigoDeError(error.message) });
+    redirect(`/empresa/agendar?${q}`);
+  }
+  revalidatePath("/empresa");
+  redirect(`/empresa/citas/${(data as { id: string }).id}?ok=agendada`);
+}
+
+async function citaPropia(form: FormData) {
+  const { u, empresa } = await requiereEmpresa();
+  const id = String(form.get("cita") ?? "");
+  const c = await cita(id, { empresa: empresa.id });
+  if (!c) redirect("/empresa/citas");
+  return { u, empresa, c };
+}
+
+export async function cancelar(form: FormData) {
+  const { empresa, c } = await citaPropia(form);
+  const { error } = await db().rpc("api_cancelar_cita", { p_company: empresa.id, p_booking: c.id });
+  revalidatePath("/empresa");
+  redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=cancelada"}`);
+}
+
+export async function aprobar(form: FormData) {
+  const { u, c } = await citaPropia(form);
+  const { error } = await db().rpc("api_aprobar_cita", { p_booking: c.id, p_actor: `empresa:${u.id}` });
+  revalidatePath("/empresa");
+  redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=aprobada"}`);
+}
+
+export async function disputar(form: FormData) {
+  const { u, empresa, c } = await citaPropia(form);
+  const motivo = String(form.get("motivo") ?? "").trim();
+  if (motivo.length < 10) redirect(`/empresa/citas/${c.id}?e=datos_invalidos`);
+  const { error } = await db().rpc("api_abrir_disputa", { p_company: empresa.id, p_booking: c.id, p_reason: motivo.slice(0, 2000), p_opened_by: u.id });
+  revalidatePath("/empresa");
+  redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=disputa"}`);
+}
+
+export async function agregarVehiculo(form: FormData) {
+  const { empresa } = await requiereEmpresa();
+  const anioActual = new Date().getFullYear() + 1;
+  const v = z
+    .object({
+      unidad: z.string().trim().max(20).optional(),
+      marca: z.string().trim().min(2).max(40),
+      modelo: z.string().trim().min(1).max(40),
+      anio: z.coerce.number().int().min(1980).max(anioActual),
+      placas: z.string().trim().toUpperCase().max(12).optional(),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!v.success) redirect("/empresa/vehiculos?e=datos_invalidos");
+  await db().from("vehicles").insert({
+    company_id: empresa.id, fleet_code: v.data.unidad || null, brand: v.data.marca, model: v.data.modelo,
+    year: v.data.anio, plate: v.data.placas || null,
+  });
+  revalidatePath("/empresa/vehiculos");
+  redirect("/empresa/vehiculos?ok=1");
+}

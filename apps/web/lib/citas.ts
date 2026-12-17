@@ -1,0 +1,70 @@
+import { db } from "./db";
+
+export type Cita = {
+  id: string;
+  status: string;
+  scheduled_at: string;
+  price: number;
+  qr_code: string;
+  approval_deadline: string | null;
+  checkin_at: string | null;
+  completed_at: string | null;
+  company_id: string | null;
+  workshop_id: string;
+  servicio: string;
+  taller: string;
+  direccion: string;
+  vehiculo: string;
+};
+
+const SELECT =
+  "id, status, scheduled_at, price, qr_code, approval_deadline, checkin_at, completed_at, company_id, workshop_id," +
+  " workshops(name, address), workshop_services(service_catalog(name)), vehicles(fleet_code, brand, model, plate)";
+
+type Fila = Omit<Cita, "servicio" | "taller" | "direccion" | "vehiculo"> & {
+  workshops: { name: string; address: string } | null;
+  workshop_services: { service_catalog: { name: string } | null } | null;
+  vehicles: { fleet_code: string | null; brand: string; model: string; plate: string | null } | null;
+};
+
+const plana = (f: Fila): Cita => ({
+  id: f.id, status: f.status, scheduled_at: f.scheduled_at, price: Number(f.price), qr_code: f.qr_code,
+  approval_deadline: f.approval_deadline, checkin_at: f.checkin_at, completed_at: f.completed_at,
+  company_id: f.company_id, workshop_id: f.workshop_id,
+  servicio: f.workshop_services?.service_catalog?.name ?? "Servicio",
+  taller: f.workshops?.name ?? "", direccion: f.workshops?.address ?? "",
+  vehiculo: f.vehicles ? `${f.vehicles.fleet_code ? `Unidad ${f.vehicles.fleet_code} · ` : ""}${f.vehicles.brand} ${f.vehicles.model}${f.vehicles.plate ? ` · ${f.vehicles.plate}` : ""}` : "",
+});
+
+/** Citas de una empresa o de un taller. Siempre filtradas por el dueño: nunca se mezclan cuentas. */
+export async function citas(filtro: { empresa?: string; taller?: string }, opciones: { activas?: boolean; limite?: number } = {}) {
+  let q = db().from("bookings").select(SELECT).order("scheduled_at", { ascending: !!opciones.activas });
+  if (filtro.empresa) q = q.eq("company_id", filtro.empresa);
+  else if (filtro.taller) q = q.eq("workshop_id", filtro.taller);
+  else return [];
+  if (opciones.activas) q = q.in("status", ["confirmada", "en_taller", "en_proceso", "terminada", "en_disputa"]);
+  const { data } = await q.limit(opciones.limite ?? 50);
+  return ((data ?? []) as unknown as Fila[]).map(plana);
+}
+
+export async function cita(id: string, filtro: { empresa?: string; taller?: string }) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  let q = db().from("bookings").select(SELECT).eq("id", id);
+  if (filtro.empresa) q = q.eq("company_id", filtro.empresa);
+  else if (filtro.taller) q = q.eq("workshop_id", filtro.taller);
+  else return null;
+  const { data } = await q.maybeSingle();
+  return data ? plana(data as unknown as Fila) : null;
+}
+
+/** Fotos de evidencia con enlaces firmados de 1 hora (el bucket es privado). */
+export async function fotos(bookingId: string) {
+  const { data } = await db().from("evidence").select("id, kind, url, created_at").eq("booking_id", bookingId).order("created_at");
+  const lista = data ?? [];
+  const rutas = lista.filter((f) => f.url.startsWith("evidencias/")).map((f) => f.url.replace(/^evidencias\//, ""));
+  const firmadas = rutas.length ? (await db().storage.from("evidencias").createSignedUrls(rutas, 3600)).data ?? [] : [];
+  const mapa = new Map(firmadas.map((s) => [s.path, s.signedUrl]));
+  return lista.map((f) => ({ ...f, src: mapa.get(f.url.replace(/^evidencias\//, "")) ?? null }));
+}
+
+export const esTarde = (iso: string) => new Date(iso).getTime() - Date.now() < 24 * 3600 * 1000;

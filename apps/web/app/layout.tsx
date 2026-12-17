@@ -25,10 +25,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#4F46E5" };
 
+// Tema: sigue el modo del celular salvo que el usuario elija claro u oscuro en Perfil (cookie "tema").
+const scriptTema = `(function(){try{var m=document.cookie.match(/(?:^|; )tema=([^;]+)/);var t=m?m[1]:"auto";
+var d=t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-MX" className={`${caladea.variable} ${carlito.variable}`}>
-      <body>{children}</body>
+    <html lang="es-MX" className={`${caladea.variable} ${carlito.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
+      </head>
+      <body className="bg-surf">{children}</body>
     </html>
   );
 }

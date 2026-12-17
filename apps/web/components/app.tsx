@@ -1,0 +1,152 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Icon } from "./ui";
+
+/* ---------- Formato (México) ---------- */
+export const pesos = (n: number | string) =>
+  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(n));
+
+const TZ = "America/Mexico_City";
+export const fechaHora = (iso: string) =>
+  new Intl.DateTimeFormat("es-MX", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+export const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+export const hoyCdmx = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
+
+/* ---------- Estados de cita ---------- */
+const ESTADOS: Record<string, [string, "ind" | "ok" | "warn" | "err" | "gray"]> = {
+  pendiente_pago: ["Pendiente de pago", "gray"],
+  confirmada: ["Confirmada", "ind"],
+  en_taller: ["En el taller", "ind"],
+  en_proceso: ["En proceso", "warn"],
+  terminada: ["Terminada · por aprobar", "warn"],
+  aprobada: ["Aprobada", "ok"],
+  en_disputa: ["En disputa", "err"],
+  cancelada: ["Cancelada", "gray"],
+  no_show: ["No se presentó", "err"],
+};
+export function Estado({ status }: { status: string }) {
+  const [txt, tono] = ESTADOS[status] ?? [status, "gray"];
+  const t = {
+    ind: "bg-ind-l text-link border-ind-b",
+    ok: "bg-ok-l text-ok-ink border-ok-b",
+    warn: "bg-warn-l text-warn-ink border-warn-b",
+    err: "bg-err-l text-err-ink border-err-b",
+    gray: "bg-surf text-muted border-line",
+  }[tono];
+  return <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[12px] font-bold ${t}`}>{txt}</span>;
+}
+
+/* ---------- Mensajes de error de la base, en español ---------- */
+const ERRORES: Record<string, string> = {
+  vehicle_not_found: "Ese vehículo no existe o no es de tu empresa.",
+  service_unavailable: "Ese servicio ya no está disponible.",
+  booking_not_found: "No encontramos esa cita.",
+  slot_too_soon: "El horario debe ser al menos 30 minutos en el futuro.",
+  outside_schedule: "El taller no atiende en ese horario.",
+  slot_taken: "Ese horario se acaba de ocupar. Elige otro.",
+  insufficient_funds: "No te alcanza el saldo disponible de la cuenta corriente.",
+  booking_not_cancellable: "Esta cita ya no se puede cancelar.",
+  booking_not_completed: "La cita todavía no está terminada.",
+  dispute_window_closed: "Ya pasaron las 24 horas para abrir una disputa.",
+  invalid_state: "La cita no está en el estado correcto para esto.",
+  evidence_required: "Sube al menos 2 fotos del trabajo terminado.",
+  codigo_invalido: "El código no es válido o ya venció. Pide uno nuevo.",
+  enlace_invalido: "El enlace ya venció o se abrió en otro navegador. Pide uno nuevo desde aquí.",
+  correo_invalido: "Escribe un correo válido.",
+  envio_fallido: "No pudimos enviar el correo. Espera un minuto e intenta de nuevo.",
+  datos_invalidos: "Revisa los datos del formulario.",
+  foto_invalida: "Sube fotos en JPG, PNG, WEBP o HEIC de hasta 10 MB.",
+};
+export const mensajeError = (codigo?: string) => (codigo ? ERRORES[codigo] ?? "Algo salió mal. Intenta de nuevo." : null);
+export const codigoDeError = (m: string) => (m in ERRORES ? m : "desconocido");
+
+export function Aviso({ error, ok }: { error?: string; ok?: string }) {
+  const m = mensajeError(error);
+  if (m) return <div role="alert" className="mb-4 rounded-xl border border-err-b bg-err-l px-4 py-3 text-[14px] font-bold text-err-ink">{m}</div>;
+  if (ok) return <div role="status" className="mb-4 rounded-xl border border-ok-b bg-ok-l px-4 py-3 text-[14px] font-bold text-ok-ink">{ok}</div>;
+  return null;
+}
+
+/* ---------- Estructura ---------- */
+type Nav = { href: string; label: string; icon: string };
+export const navEmpresa: Nav[] = [
+  { href: "/empresa", label: "Inicio", icon: "home" },
+  { href: "/empresa/citas", label: "Citas", icon: "calendar" },
+  { href: "/empresa/vehiculos", label: "Vehículos", icon: "car" },
+  { href: "/perfil", label: "Perfil", icon: "user" },
+];
+export const navTaller: Nav[] = [
+  { href: "/taller", label: "Agenda", icon: "calendar" },
+  { href: "/taller/cobros", label: "Cobros", icon: "wallet" },
+  { href: "/perfil", label: "Perfil", icon: "user" },
+];
+
+/** Pantalla de la app: banda índigo arriba (modo claro B / índigo profundo en oscuro C) y menú abajo. */
+export function Pantalla({ titulo, sub, nav, activo, atras, children }: {
+  titulo: string; sub?: string; nav?: Nav[]; activo?: string; atras?: string; children: ReactNode;
+}) {
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surf text-ink md:my-4 md:min-h-[calc(100dvh-2rem)] md:overflow-hidden md:rounded-3xl md:border md:border-line">
+      <header className="bg-band px-5 pb-5 pt-4 text-white">
+        <div className="flex items-center gap-2">
+          {atras && (
+            <Link href={atras} aria-label="Atrás" className="-ml-2 grid h-9 w-9 place-items-center rounded-full">
+              <Icon name="back" size={22} />
+            </Link>
+          )}
+          <span className="font-serif text-[18px] font-bold">tallerix</span>
+        </div>
+        <h1 className="mt-3 font-serif text-[26px] font-bold leading-tight">{titulo}</h1>
+        {sub && <p className="mt-0.5 text-[14px] text-band-muted">{sub}</p>}
+      </header>
+      <main className="flex-1 px-5 py-5">{children}</main>
+      {nav && (
+        <nav className="sticky bottom-0 grid border-t border-line bg-card pb-[max(env(safe-area-inset-bottom),12px)] pt-2" style={{ gridTemplateColumns: `repeat(${nav.length}, 1fr)` }}>
+          {nav.map((n) => (
+            <Link key={n.href} href={n.href} className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${n.href === activo ? "text-link" : "text-faint"}`}>
+              <Icon name={n.icon} size={22} />
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+export function Tarjeta({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</div>;
+}
+
+export function Boton({ children, variante = "primario", className = "", ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: "primario" | "secundario" | "peligro" }) {
+  const v = {
+    primario: "bg-ind text-white",
+    secundario: "bg-card text-link border-2 border-ind",
+    peligro: "bg-card text-err-ink border-2 border-err-b",
+  }[variante];
+  return <button {...p} className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[16px] font-bold disabled:opacity-50 ${v} ${className}`}>{children}</button>;
+}
+
+export function BotonLink({ href, children, variante = "primario" }: { href: string; children: ReactNode; variante?: "primario" | "secundario" }) {
+  const v = variante === "primario" ? "bg-ind text-white" : "bg-card text-link border-2 border-ind";
+  return <Link href={href} className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[16px] font-bold ${v}`}>{children}</Link>;
+}
+
+export function Campo({ label, children, ayuda }: { label: string; children: ReactNode; ayuda?: string }) {
+  return (
+    <label className="mb-4 block">
+      <span className="mb-1.5 block text-[14px] font-bold text-ink-2">{label}</span>
+      {children}
+      {ayuda && <span className="mt-1 block text-[13px] text-muted">{ayuda}</span>}
+    </label>
+  );
+}
+export const input = "h-12 w-full rounded-xl border border-line bg-card px-3 text-[16px] text-ink outline-none focus:border-ind";
+
+export function Vacio({ children }: { children: ReactNode }) {
+  return <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-[14px] text-muted">{children}</p>;
+}
+
+export function Titulo({ children }: { children: ReactNode }) {
+  return <h2 className="mb-3 mt-6 text-[13px] font-bold uppercase tracking-wide text-muted first:mt-0">{children}</h2>;
+}

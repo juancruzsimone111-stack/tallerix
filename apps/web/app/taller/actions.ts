@@ -1,0 +1,67 @@
+"use server";
+
+import { createHash, randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { codigoDeError } from "@/components/app";
+import { cita } from "@/lib/citas";
+import { db } from "@/lib/db";
+import { requiereTaller } from "@/lib/sesion";
+
+const TIPOS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
+
+export async function checkin(form: FormData) {
+  const { taller } = await requiereTaller();
+  const codigo = String(form.get("codigo") ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (codigo.length < 6) redirect("/taller?e=booking_not_found");
+  const { data, error } = await db().rpc("taller_checkin", { p_workshop: taller.id, p_qr: codigo });
+  if (error) redirect(`/taller?e=${codigoDeError(error.message)}`);
+  revalidatePath("/taller");
+  redirect(`/taller/citas/${(data as { id: string }).id}?ok=llegada`);
+}
+
+async function citaDelTaller(form: FormData) {
+  const { u, taller } = await requiereTaller();
+  const c = await cita(String(form.get("cita") ?? ""), { taller: taller.id });
+  if (!c) redirect("/taller");
+  return { u, taller, c };
+}
+
+export async function subirFotos(form: FormData) {
+  const { u, taller, c } = await citaDelTaller(form);
+  if (c.status !== "en_proceso") redirect(`/taller/citas/${c.id}?e=invalid_state`);
+  const archivos = form.getAll("fotos").filter((f): f is File => f instanceof File && f.size > 0).slice(0, 6);
+  if (!archivos.length || archivos.some((f) => !TIPOS[f.type] || f.size > 10 * 1024 * 1024)) redirect(`/taller/citas/${c.id}?e=foto_invalida`);
+
+  for (const f of archivos) {
+    const bytes = Buffer.from(await f.arrayBuffer());
+    const ruta = `${taller.id}/${c.id}/${randomUUID()}.${TIPOS[f.type]}`;
+    const { error } = await db().storage.from("evidencias").upload(ruta, bytes, { contentType: f.type });
+    if (error) {
+      console.error("subida", error.message);
+      redirect(`/taller/citas/${c.id}?e=foto_invalida`);
+    }
+    await db().from("evidence").insert({
+      booking_id: c.id, workshop_id: taller.id, kind: "despues", url: `evidencias/${ruta}`,
+      sha256: createHash("sha256").update(bytes).digest("hex"), uploaded_by: u.id,
+    });
+  }
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}?ok=fotos`);
+}
+
+export async function terminar(form: FormData) {
+  const { taller, c } = await citaDelTaller(form);
+  const { error } = await db().rpc("taller_terminar", { p_workshop: taller.id, p_booking: c.id });
+  revalidatePath("/taller");
+  redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=terminada"}`);
+}
+
+export async function cancelarTaller(form: FormData) {
+  const { taller, c } = await citaDelTaller(form);
+  const motivo = String(form.get("motivo") ?? "").trim();
+  if (motivo.length < 5) redirect(`/taller/citas/${c.id}?e=datos_invalidos`);
+  const { error } = await db().rpc("taller_cancelar_cita", { p_workshop: taller.id, p_booking: c.id, p_reason: motivo.slice(0, 500) });
+  revalidatePath("/taller");
+  redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=cancelada"}`);
+}
