@@ -69,6 +69,7 @@ const ERRORES: Record<string, string> = {
   sin_permiso: "No tienes permiso para hacer esto.",
   precio_fuera_de_rango: "El precio debe quedar dentro del rango de mercado del catálogo.",
   ya_ofrecido: "Ese servicio ya está en tu catálogo.",
+  resena_requiere_foto: "Para calificar con 1 o 2 estrellas, agrega una foto que muestre el problema.",
   nota_requerida: "Escribe una nota que explique la decisión.",
   horario_invalido: "Revisa los horarios: abre antes de cerrar, de 1 a 20 lugares y al menos un día abierto.",
 };

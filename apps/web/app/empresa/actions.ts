@@ -90,7 +90,19 @@ export async function calificar(form: FormData) {
   const estrellas = Number(form.get("estrellas"));
   const comentario = String(form.get("comentario") ?? "").trim().slice(0, 1000);
   if (!(estrellas >= 1 && estrellas <= 5)) redirect(`/empresa/citas/${c.id}?e=datos_invalidos`);
-  const { error } = await db().rpc("calificar_cita", { p_company: empresa.id, p_booking: c.id, p_author: u.id, p_rating: estrellas, p_comment: comentario });
+  // 1 o 2 estrellas: se pide una foto que respalde la queja
+  let evidencia: string | null = null;
+  const foto = form.get("foto");
+  if (foto instanceof File && foto.size > 0) {
+    const tipos: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
+    if (!tipos[foto.type] || foto.size > 10 * 1024 * 1024) redirect(`/empresa/citas/${c.id}?e=foto_invalida`);
+    const ruta = `resenas/${c.id}/${crypto.randomUUID()}.${tipos[foto.type]}`;
+    const { error: e } = await db().storage.from("evidencias").upload(ruta, Buffer.from(await foto.arrayBuffer()), { contentType: foto.type });
+    if (e) redirect(`/empresa/citas/${c.id}?e=foto_invalida`);
+    evidencia = `evidencias/${ruta}`;
+  }
+  if (estrellas <= 2 && !evidencia) redirect(`/empresa/citas/${c.id}?e=resena_requiere_foto`);
+  const { error } = await db().rpc("calificar_cita", { p_company: empresa.id, p_booking: c.id, p_author: u.id, p_rating: estrellas, p_comment: comentario, p_evidence_url: evidencia });
   revalidatePath(`/empresa/citas/${c.id}`);
   redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=calificada"}`);
 }

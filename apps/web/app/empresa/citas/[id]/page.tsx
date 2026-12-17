@@ -129,6 +129,9 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
                 ))}
               </fieldset>
               <textarea name="comentario" rows={2} placeholder="¿Qué tal el servicio? (opcional)" className={`${input} h-auto py-3`} />
+              <label className="mt-2 block text-[13px] text-muted">Si das 1 o 2 estrellas, agrega una foto que muestre el problema:
+                <input type="file" name="foto" accept="image/*" className="mt-1 block w-full text-[14px] text-ink" />
+              </label>
               <div className="mt-2"><BotonEnvio enviando="Enviando…">Enviar calificación</BotonEnvio></div>
             </form>
           )}
