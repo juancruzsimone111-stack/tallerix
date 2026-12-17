@@ -5,6 +5,9 @@
 - Modelo: bootstrap, sin ronda. Equipo: Juanchi (sin sueldo) + 2 contrataciones activadas por ingreso.
 - Keko es cliente ancla y paga 0%; la comisión la paga el taller.
 - Identidad: Electric Indigo #4F46E5; violeta #7C3AED solo para IA.
-- Stack objetivo: Next.js en Vercel, Supabase, Stripe Connect, Claude API, Resend, Sentry, PostHog, Expo.
+- Formato (decidido 17-dic-2026): web app instalable (PWA) para clientes, conductores y empresas en Fase 0 y Fase 1, sin cambio entre fases. Talleres: portal web para computadora, tablet y celular. Sin apps nativas por ahora.
+- Avisos críticos (cita, servicio terminado, ventana de 24 h para aprobar): WhatsApp Business. Email como respaldo (Resend).
+- Stack: Next.js en Vercel (apps/web), Supabase, Stripe Connect, Claude API, Resend, Sentry, PostHog.
+- Español de México (tú). Tipografías: Caladea (títulos) y Carlito (texto).
 - Reglas: todo en español. Pagos, autorizaciones y datos sensibles siempre con autorización de Juanchi.
 - Fuente de verdad del producto: `docs/documento-producto-v1.md` y `apps/hub/index.html`.

@@ -365,12 +365,12 @@ li{margin:3px 0}
   <h2>Stack</h2>
   <table>
     <tr><th>Capa</th><th>Definido en jul-2026</th><th>Propuesta ahora (con lo conectado)</th></tr>
-    <tr><td>App móvil</td><td>React Native + Expo</td><td>Igual (Expo). Primero una web app instalable para Fase 0</td></tr>
+    <tr><td>App cliente y flota</td><td>React Native + Expo</td><td><b>Decidido (17-dic):</b> web app instalable en Fase 0 y Fase 1, sin cambio. Talleres: portal web</td></tr>
     <tr><td>Back office</td><td>Next.js + Tailwind + shadcn</td><td>Igual, desplegado en Vercel</td></tr>
     <tr><td>Backend / BD</td><td>Node/Express + Postgres en AWS RDS + Redis + SQS + ECS</td><td>Supabase (Postgres, auth, storage, colas) + funciones en Vercel. Menos infraestructura que operar</td></tr>
     <tr><td>IA</td><td>Claude API + AWS Rekognition</td><td>Claude API (texto y visión) vía AI Gateway de Vercel</td></tr>
     <tr><td>Pagos</td><td>Stripe Connect + OXXO + SPEI</td><td>Igual (Stripe conectado)</td></tr>
-    <tr><td>Avisos</td><td>FCM + Twilio + SendGrid</td><td>Resend (email) + push de Expo; WhatsApp a definir</td></tr>
+    <tr><td>Avisos</td><td>FCM + Twilio + SendGrid</td><td><b>Decidido:</b> WhatsApp Business para avisos críticos + Resend (email) de respaldo</td></tr>
     <tr><td>Observabilidad</td><td>—</td><td>Sentry (errores) + PostHog (uso y embudos)</td></tr>
     <tr><td>Gestión</td><td>—</td><td>Linear (backlog), Figma (diseño)</td></tr>
   </table>
