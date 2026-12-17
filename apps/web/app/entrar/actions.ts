@@ -21,7 +21,9 @@ export async function enviarEnlace(form: FormData) {
     options: { shouldCreateUser: true, emailRedirectTo: `${origen}/auth/confirmar` },
   });
   // Si ya se mandó un enlace hace menos de un minuto, ese sigue sirviendo: no es un error para el usuario.
-  const yaEnviado = error?.code === "over_email_send_rate_limit";
+  // Ojo: el límite por hora del servicio de correo usa el mismo código, así que se distingue por el mensaje.
+  const yaEnviado = error?.code === "over_email_send_rate_limit" && /after \d+ seconds/i.test(error.message);
+  if (error && /rate limit exceeded/i.test(error.message)) redirect("/entrar?e=limite_correos");
   if (error && !yaEnviado) {
     console.error("otp", error.status, error.code);
     redirect("/entrar?e=envio_fallido");

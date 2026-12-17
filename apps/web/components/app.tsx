@@ -51,6 +51,7 @@ const ERRORES: Record<string, string> = {
   invalid_state: "La cita no está en el estado correcto para esto.",
   evidence_required: "Sube al menos 2 fotos del trabajo terminado.",
   codigo_invalido: "El código no es válido o ya venció. Pide uno nuevo.",
+  limite_correos: "Se alcanzó el límite de correos por hora. Intenta en una hora o entra desde el navegador donde ya iniciaste sesión.",
   enlace_invalido: "El enlace ya venció o se abrió en otro navegador. Pide uno nuevo desde aquí.",
   correo_invalido: "Escribe un correo válido.",
   envio_fallido: "No pudimos enviar el correo. Espera un minuto e intenta de nuevo.",
