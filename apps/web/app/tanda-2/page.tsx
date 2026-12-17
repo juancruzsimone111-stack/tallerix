@@ -1,3 +1,5 @@
+import { requiereAdminTallerix } from "@/lib/sesion";
+export const dynamic = "force-dynamic";
 import { FlotaSolicitudMasiva } from "@/components/flota2";
 import { ClienteCalificacion, ClienteTerminado, ConductorWhatsapp, TallerAltaCatalogo, TallerAltaFiscal, TallerAltaFotos, TallerEvidencia } from "@/components/screens2";
 import { Logo, Phone } from "@/components/ui";
@@ -11,7 +13,9 @@ const pantallas = [
   { code: "Cliente · 15", label: "Calificación", el: <ClienteCalificacion /> },
 ];
 
-export default function Tanda2() {
+export default async function Tanda2() {
+  await requiereAdminTallerix(); // Galería interna de diseño: solo equipo Tallerix
+
   return (
     <main className="mx-auto max-w-[1300px] px-6 py-10" data-theme="light">
       <Logo />

@@ -12,22 +12,7 @@ export default async function Inicio() {
   if (tieneEmpresa && !tieneTaller && !u.esAdmin) redirect("/empresa");
   if (tieneTaller && !tieneEmpresa && !u.esAdmin) redirect("/taller");
 
-  if (!tieneEmpresa && !tieneTaller && !u.esAdmin) {
-    return (
-      <Pantalla titulo="¡Bienvenido!" sub={u.email}>
-        <Tarjeta>
-          <p className="text-[15px] text-ink-2">
-            Tu cuenta ya está creada, pero todavía no está vinculada a una empresa ni a un taller. En cuanto el equipo de Tallerix te dé
-            acceso, vas a ver aquí tu flota o tu agenda.
-          </p>
-        </Tarjeta>
-        <form action="/salir" method="post" className="mt-6">
-          <button className="text-[15px] font-bold text-link">Cerrar sesión</button>
-        </form>
-      </Pantalla>
-    );
-  }
-
+  if (!tieneEmpresa && !tieneTaller && !u.esAdmin) redirect("/registro");
   return (
     <Pantalla titulo="¿Con qué quieres trabajar?" sub={u.email}>
       <div className="space-y-3">

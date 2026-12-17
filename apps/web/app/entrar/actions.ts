@@ -7,6 +7,15 @@ import { authClient } from "@/lib/supabase-server";
 import { db } from "@/lib/db";
 
 const COOKIE = "tlx_correo";
+const DESTINO = "tlx_destino";
+/** Solo rutas internas (evita redirecciones a otros sitios). */
+const destinoSeguro = (d?: string | null) => (d && d.startsWith("/") && !d.startsWith("//") && !d.startsWith("/entrar") ? d : "/inicio");
+export async function destinoTrasEntrar() {
+  const store = await cookies();
+  const d = destinoSeguro(store.get(DESTINO)?.value);
+  store.delete(DESTINO);
+  return d;
+}
 
 /**
  * Manda un enlace de acceso al correo. El correo se guarda en una cookie (nunca en la URL) solo para mostrarlo en pantalla.
@@ -29,7 +38,10 @@ export async function enviarEnlace(form: FormData) {
     console.error("otp", error.status, error.code);
     redirect("/entrar?e=envio_fallido");
   }
-  (await cookies()).set(COOKIE, correo.data, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 3600, path: "/entrar" });
+  const store = await cookies();
+  store.set(COOKIE, correo.data, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 3600, path: "/entrar" });
+  const destino = String(form.get("destino") ?? "");
+  if (destino) store.set(DESTINO, destinoSeguro(destino), { httpOnly: true, secure: true, sameSite: "lax", maxAge: 3600, path: "/" });
   redirect("/entrar?paso=enviado");
 }
 
@@ -52,5 +64,5 @@ export async function verificarCodigo(form: FormData) {
     redirect("/entrar?paso=enviado&e=codigo_invalido");
   }
   store.delete({ name: COOKIE, path: "/entrar" });
-  redirect("/inicio");
+  redirect(await destinoTrasEntrar());
 }

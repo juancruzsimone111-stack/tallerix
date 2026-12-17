@@ -1,3 +1,5 @@
+import { requiereAdminTallerix } from "@/lib/sesion";
+export const dynamic = "force-dynamic";
 import { FlotaDashboard } from "@/components/flota";
 import { ClienteCita, ClienteDiagnostico, ClienteInicio, ClientePago, ClienteTalleres, TallerHoy } from "@/components/screens";
 import { Logo, Phone } from "@/components/ui";
@@ -11,7 +13,9 @@ const cliente = [
   { code: "Taller · T09", label: "Tablero del día", el: <TallerHoy /> },
 ];
 
-export default function Revision() {
+export default async function Revision() {
+  await requiereAdminTallerix(); // Galería interna de diseño: solo equipo Tallerix
+
   return (
     <main className="mx-auto max-w-[1300px] px-6 py-10" data-theme="light">
       <header className="mb-10 flex flex-wrap items-end justify-between gap-4">

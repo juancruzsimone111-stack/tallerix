@@ -18,7 +18,7 @@ export const openapi = {
       "Todos los montos son en MXN sin IVA. Las fechas van en ISO 8601 con zona horaria.",
     contact: { name: "Tallerix" },
   },
-  servers: [{ url: "https://tallerix-app.vercel.app/api/v1", description: "Ambiente actual (privado)" }],
+  servers: [{ url: "https://tallerix.mx/api/v1", description: "Ambiente actual (privado)" }],
   security: [{ llave: [] }],
   tags: [
     { name: "Catálogo" },

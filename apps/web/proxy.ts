@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PRIVADAS = ["/inicio", "/empresa", "/taller", "/perfil", "/flota", "/portal", "/admin"];
+const PRIVADAS = ["/inicio", "/empresa", "/taller", "/perfil", "/flota", "/portal", "/admin", "/disenos", "/colores", "/tanda-2", "/registro"];
 
 /** Refresca la sesión en cada visita y manda a /entrar a quien no tenga sesión en rutas privadas. */
 export async function proxy(request: NextRequest) {
@@ -19,11 +19,13 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const ruta = request.nextUrl.pathname;
   if (!data.user && PRIVADAS.some((p) => ruta === p || ruta.startsWith(p + "/"))) {
-    return NextResponse.redirect(new URL("/entrar", request.url));
+    const destino = new URL("/entrar", request.url);
+    destino.searchParams.set("destino", ruta + request.nextUrl.search);
+    return NextResponse.redirect(destino);
   }
   return response;
 }
 
 export const config = {
-  matcher: ["/", "/inicio/:path*", "/empresa/:path*", "/taller/:path*", "/perfil/:path*", "/flota/:path*", "/portal/:path*", "/admin/:path*", "/entrar"],
+  matcher: ["/", "/inicio/:path*", "/empresa/:path*", "/taller/:path*", "/perfil/:path*", "/flota/:path*", "/portal/:path*", "/admin/:path*", "/disenos", "/colores", "/tanda-2", "/registro/:path*", "/entrar"],
 };

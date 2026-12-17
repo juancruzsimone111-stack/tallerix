@@ -8,9 +8,9 @@ import { enviarEnlace, otroCorreo, verificarCodigo } from "./actions";
 
 export const metadata = { title: "Entrar · Tallerix" };
 
-export default async function Entrar({ searchParams }: { searchParams: Promise<{ paso?: string; e?: string }> }) {
+export default async function Entrar({ searchParams }: { searchParams: Promise<{ paso?: string; e?: string; destino?: string }> }) {
   if (await usuarioActual()) redirect("/inicio");
-  const { paso, e } = await searchParams;
+  const { paso, e, destino } = await searchParams;
   const correo = (await cookies()).get("tlx_correo")?.value;
   const enviado = paso === "enviado" && correo;
 
@@ -45,6 +45,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
             <h2 className="font-serif text-[24px] font-bold text-ind-d">Entra a tu cuenta</h2>
             <p className="mb-6 mt-1 text-[15px] text-ink-2">Sin contraseñas: te mandamos un código a tu correo.</p>
             <form action={enviarEnlace}>
+              <input type="hidden" name="destino" value={destino ?? ""} />
               <Campo label="Correo">
                 <input name="correo" type="email" autoComplete="email" required autoFocus className={input} placeholder="tu@empresa.com" />
               </Campo>

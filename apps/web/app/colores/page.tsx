@@ -1,3 +1,5 @@
+import { requiereAdminTallerix } from "@/lib/sesion";
+export const dynamic = "force-dynamic";
 import type { CSSProperties, ReactNode } from "react";
 import { Icon, Phone } from "@/components/ui";
 
@@ -152,7 +154,9 @@ function Inicio({ t, cta }: { t: T; cta: boolean }) {
   );
 }
 
-export default function Colores() {
+export default async function Colores() {
+  await requiereAdminTallerix(); // Galería interna de diseño: solo equipo Tallerix
+
   return (
     <main className="mx-auto max-w-[1600px] px-6 py-10">
       <h1 className="font-serif text-[36px] font-bold text-ind-d">Paleta · 4 formas de usarla</h1>

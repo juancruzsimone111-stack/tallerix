@@ -18,9 +18,12 @@ const carlito = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tallerix.mx"),
   title: "Tallerix",
+  applicationName: "Tallerix",
+  appleWebApp: { capable: true, title: "Tallerix", statusBarStyle: "default" },
   description: "El mantenimiento de tu auto. Sin sorpresas.",
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = { themeColor: "#4F46E5" };

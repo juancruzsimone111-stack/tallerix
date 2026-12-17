@@ -102,7 +102,10 @@ export async function calificar(form: FormData) {
     evidencia = `evidencias/${ruta}`;
   }
   if (estrellas <= 2 && !evidencia) redirect(`/empresa/citas/${c.id}?e=resena_requiere_foto`);
-  const { error } = await db().rpc("calificar_cita", { p_company: empresa.id, p_booking: c.id, p_author: u.id, p_rating: estrellas, p_comment: comentario, p_evidence_url: evidencia });
+  // Solo se manda la foto si existe: así funciona con la versión vieja y la nueva de la función
+  const args: Record<string, unknown> = { p_company: empresa.id, p_booking: c.id, p_author: u.id, p_rating: estrellas, p_comment: comentario };
+  if (evidencia) args.p_evidence_url = evidencia;
+  const { error } = await db().rpc("calificar_cita", args);
   revalidatePath(`/empresa/citas/${c.id}`);
   redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=calificada"}`);
 }

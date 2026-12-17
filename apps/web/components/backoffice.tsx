@@ -30,6 +30,7 @@ export const menuAdmin: ItemMenu[] = [
   { href: "/admin/recargas", label: "Recargas", icon: "wallet" },
   { href: "/admin/disputas", label: "Disputas", icon: "shield" },
   { href: "/admin/talleres", label: "Talleres", icon: "pin" },
+  { href: "/admin/contactos", label: "Contactos web", icon: "user" },
 ];
 
 /** Estructura de escritorio: menú lateral (en celular se vuelve un menú desplegable arriba). */

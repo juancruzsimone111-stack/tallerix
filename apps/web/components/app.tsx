@@ -70,6 +70,10 @@ const ERRORES: Record<string, string> = {
   precio_fuera_de_rango: "El precio debe quedar dentro del rango de mercado del catálogo.",
   ya_ofrecido: "Ese servicio ya está en tu catálogo.",
   resena_requiere_foto: "Para calificar con 1 o 2 estrellas, agrega una foto que muestre el problema.",
+  ya_tienes_empresa: "Ya administras una empresa en Tallerix.",
+  ya_tienes_taller: "Ya tienes un taller registrado.",
+  sin_servicios: "Elige al menos un servicio con su precio.",
+  registro_invalido: "Revisa los datos: nombre, dirección o razón social, y un teléfono de 10 dígitos.",
   nota_requerida: "Escribe una nota que explique la decisión.",
   horario_invalido: "Revisa los horarios: abre antes de cerrar, de 1 a 20 lugares y al menos un día abierto.",
 };

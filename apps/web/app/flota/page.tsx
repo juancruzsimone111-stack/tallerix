@@ -14,9 +14,9 @@ type Tablero = {
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-export default async function TableroFlota({ searchParams }: { searchParams: Promise<{ p?: string; e?: string }> }) {
+export default async function TableroFlota({ searchParams }: { searchParams: Promise<{ p?: string; e?: string; bienvenida?: string }> }) {
   const { u, empresa } = await requiereAdminEmpresa();
-  const { p, e } = await searchParams;
+  const { p, e, bienvenida } = await searchParams;
   const per = periodo(p);
   const [{ data: t }, { data: w }, { count: flota }] = await Promise.all([
     db().rpc("tablero_empresa", { p_company: empresa.id, p_desde: per.desde, p_hasta: per.hasta }),
@@ -30,6 +30,11 @@ export default async function TableroFlota({ searchParams }: { searchParams: Pro
     <ShellFlota empresa={empresa.nombre} esAdmin={u.esAdmin} activo="/flota" titulo="Tablero" sub={`${per.nombre} · ${per.desde} a ${per.hasta}`}
       acciones={<><SelectorPeriodo actual={per.clave} base="/flota" /><Link href="/empresa/agendar" className={btn}>Agendar servicio</Link></>}>
       <Aviso error={e} />
+      {bienvenida && (
+        <div className="mb-5 rounded-2xl border-2 border-ind bg-ind-l px-5 py-4 text-ind-d">
+          <b>¡Bienvenido a Tallerix!</b> Para empezar: 1) <a href="/flota/vehiculos" className="font-bold text-link underline">agrega tus vehículos</a>, 2) <a href="/flota/cuenta" className="font-bold text-link underline">carga saldo</a> y 3) <a href="/empresa/agendar" className="font-bold text-link underline">agenda tu primer servicio</a>.
+        </div>
+      )}
       {k.por_aprobar > 0 && (
         <Link href="/flota/citas?estado=terminada" className="mb-5 block rounded-2xl border-2 border-warn-b bg-warn-l px-5 py-4 text-warn-ink">
           <b>{k.por_aprobar} servicio{k.por_aprobar > 1 ? "s" : ""} por aprobar.</b> Revisa las fotos: si no respondes en 24 h, el pago se libera solo.
