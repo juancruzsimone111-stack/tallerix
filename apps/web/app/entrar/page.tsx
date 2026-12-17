@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Aviso, Boton, Campo, input } from "@/components/app";
 import { Icon } from "@/components/ui";
+import { BotonEnvio } from "@/components/boton-envio";
 import { usuarioActual } from "@/lib/sesion";
 import { enviarEnlace, otroCorreo } from "./actions";
 
@@ -40,7 +41,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
               <Campo label="Correo">
                 <input name="correo" type="email" autoComplete="email" required autoFocus className={input} placeholder="tu@empresa.com" />
               </Campo>
-              <Boton type="submit">Mandar enlace</Boton>
+              <BotonEnvio>Mandar enlace</BotonEnvio>
             </form>
           </>
         )}
