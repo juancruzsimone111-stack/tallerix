@@ -99,7 +99,7 @@ export function Logo({ size = "sm" }: { size?: "sm" | "lg" }) {
 /* ---------- Botones: uno primario por pantalla ---------- */
 export function Button({ children, variant = "primary", className = "" }: { children: ReactNode; variant?: "primary" | "secondary"; className?: string }) {
   const base = "w-full h-12 rounded-xl text-[16px] font-bold flex items-center justify-center gap-2";
-  const v = variant === "primary" ? "bg-ind text-white" : "bg-white text-ind border-2 border-ind";
+  const v = variant === "primary" ? "bg-ind text-white" : "bg-card text-link border-2 border-ind";
   return <button className={`${base} ${v} ${className}`}>{children}</button>;
 }
 
@@ -115,29 +115,29 @@ export function AiTag({ children }: { children: ReactNode }) {
 
 export function Tag({ children, tone = "ind" }: { children: ReactNode; tone?: "ind" | "ok" | "warn" | "err" | "gray" }) {
   const t = {
-    ind: "bg-ind-l text-ind border-ind-b",
-    ok: "bg-ok-l text-green-700 border-ok-b",
-    warn: "bg-warn-l text-yellow-700 border-warn-b",
-    err: "bg-err-l text-red-600 border-red-200",
-    gray: "bg-gray-50 text-gray-600 border-gray-200",
+    ind: "bg-ind-l text-link border-ind-b",
+    ok: "bg-ok-l text-ok-ink border-ok-b",
+    warn: "bg-warn-l text-warn-ink border-warn-b",
+    err: "bg-err-l text-err-ink border-err-b",
+    gray: "bg-surf text-muted border-line",
   }[tone];
   return <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[12px] font-bold ${t}`}>{children}</span>;
 }
 
 /* ---------- Estructura de pantalla móvil ---------- */
 export function Screen({ children }: { children: ReactNode }) {
-  return <div className="flex h-full flex-col bg-surf">{children}</div>;
+  return <div className="flex h-full flex-col bg-surf text-ink">{children}</div>;
 }
 
 export function TopBar({ title, back = true, right }: { title?: string; back?: boolean; right?: ReactNode }) {
   return (
     <div className="flex h-12 items-center gap-2 px-4">
       {back && (
-        <span className="-ml-1 grid h-9 w-9 place-items-center rounded-full text-gray-700" aria-label="Atrás">
+        <span className="-ml-1 grid h-9 w-9 place-items-center rounded-full text-ink-2" aria-label="Atrás">
           <Icon name="back" size={22} />
         </span>
       )}
-      {title && <span className="text-[15px] font-bold text-gray-900">{title}</span>}
+      {title && <span className="text-[15px] font-bold text-ink">{title}</span>}
       <div className="ml-auto">{right}</div>
     </div>
   );
@@ -148,7 +148,7 @@ export function Body({ children, className = "" }: { children: ReactNode; classN
 }
 
 export function Footer({ children }: { children: ReactNode }) {
-  return <div className="border-t border-line bg-white px-5 pb-6 pt-3">{children}</div>;
+  return <div className="border-t border-line bg-card px-5 pb-6 pt-3">{children}</div>;
 }
 
 export function H1({ children }: { children: ReactNode }) {
@@ -156,14 +156,14 @@ export function H1({ children }: { children: ReactNode }) {
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-white p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</div>;
 }
 
 export function BottomNav({ active, items }: { active: string; items: { id: string; label: string; icon: string }[] }) {
   return (
-    <nav className="grid border-t border-line bg-white pb-5 pt-2" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+    <nav className="grid border-t border-line bg-card pb-5 pt-2" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
       {items.map((it) => (
-        <div key={it.id} className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${it.id === active ? "text-ind" : "text-gray-400"}`}>
+        <div key={it.id} className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${it.id === active ? "text-link" : "text-faint"}`}>
           <Icon name={it.icon} size={22} />
           {it.label}
         </div>
@@ -195,8 +195,8 @@ export function Phone({ children, label, code, top }: { children: ReactNode; lab
         <div className="h-full w-full overflow-hidden rounded-[34px] bg-surf pt-8" style={top ? { background: top } : undefined}>{children}</div>
       </div>
       <figcaption className="text-center">
-        <div className="text-[12px] font-bold text-ind">{code}</div>
-        <div className="text-[15px] font-bold text-gray-800">{label}</div>
+        <div className="text-[12px] font-bold text-[#4F46E5]">{code}</div>
+        <div className="text-[15px] font-bold text-[#111827]">{label}</div>
       </figcaption>
     </figure>
   );
@@ -221,7 +221,7 @@ export function FakeQr({ seed = 7, size = 168 }: { seed?: number; size?: number 
       if (on) cells.push(<rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} />);
     }
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} className="fill-ind-d" shapeRendering="crispEdges" aria-label="Código QR de check-in">
+    <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} className="fill-[#1E1B4B]" shapeRendering="crispEdges" aria-label="Código QR de check-in">
       {cells}
     </svg>
   );

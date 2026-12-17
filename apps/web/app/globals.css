@@ -1,32 +1,81 @@
 @import "tailwindcss";
 
+/* Modo claro (Opción B) — valores por defecto */
 @theme {
-  --color-ind: #4f46e5;
-  --color-ind-d: #1e1b4b;
+  --color-ind: #4f46e5; /* acción: botones */
+  --color-ind-d: #1e1b4b; /* titulares */
   --color-ind-m: #6366f1;
-  --color-ind-l: #eef2ff;
+  --color-ind-l: #eef2ff; /* fondo suave de acción */
   --color-ind-b: #c7d2fe;
-  --color-vio: #7c3aed;
+  --color-link: #4f46e5; /* texto de acción */
+  --color-band: #4f46e5; /* banda de cabecera */
+  --color-band-card: #6366f1;
+  --color-band-muted: #c7d2fe;
+  --color-vio: #7c3aed; /* solo IA */
   --color-vio-l: #f5f3ff;
   --color-vio-b: #ddd6fe;
-  --color-surf: #f4f4ff;
+  --color-surf: #f4f4ff; /* fondo de pantalla */
+  --color-card: #ffffff;
   --color-line: #e0e0ff;
+  --color-ink: #111827;
+  --color-ink-2: #374151;
+  --color-muted: #6b7280;
+  --color-faint: #9ca3af;
   --color-ok: #22c55e;
   --color-ok-l: #f0fdf4;
   --color-ok-b: #86efac;
+  --color-ok-ink: #15803d;
   --color-warn: #eab308;
   --color-warn-l: #fffbeb;
   --color-warn-b: #fde68a;
+  --color-warn-ink: #a16207;
   --color-err: #ef4444;
   --color-err-l: #fef2f2;
+  --color-err-b: #fecaca;
+  --color-err-ink: #dc2626;
   --font-serif: var(--font-caladea), Cambria, Georgia, serif;
   --font-sans: var(--font-carlito), Calibri, "Segoe UI", system-ui, sans-serif;
+}
+
+/* Modo oscuro (Opción C) */
+@layer base {
+  [data-theme="dark"] {
+    --color-ind: #6366f1;
+    --color-ind-d: #ffffff;
+    --color-ind-l: #312c85;
+    --color-ind-b: #4b45a8;
+    --color-link: #a5b4fc;
+    --color-band: #2b2770;
+    --color-band-card: #3a3590;
+    --color-band-muted: #c7d2fe;
+    --color-vio: #c4b5fd;
+    --color-vio-l: #3b2a86;
+    --color-vio-b: #5b4bb5;
+    --color-surf: #1e1b4b;
+    --color-card: #2b2770;
+    --color-line: #3a3590;
+    --color-ink: #ffffff;
+    --color-ink-2: #e0e7ff;
+    --color-muted: #c7d2fe;
+    --color-faint: #8b8bc8;
+    --color-ok: #4ade80;
+    --color-ok-l: #163d2a;
+    --color-ok-b: #1f6b43;
+    --color-ok-ink: #86efac;
+    --color-warn-l: #3b3320;
+    --color-warn-b: #6b5a1e;
+    --color-warn-ink: #fde68a;
+    --color-err-l: #4a1d2e;
+    --color-err-b: #7f1d1d;
+    --color-err-ink: #fca5a5;
+    color-scheme: dark;
+  }
 }
 
 html,
 body {
   background: #e9e9f5;
-  color: #111827;
+  color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
