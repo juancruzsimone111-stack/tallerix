@@ -12,12 +12,13 @@ export async function GET() {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
       });
       db = r.ok ? "ok" : `error_${r.status}`;
-    } catch { db = "sin_conexion"; }
+    } catch (e) { db = "sin_conexion: " + (e instanceof Error ? `${e.message} ${(e as { cause?: { message?: string } }).cause?.message ?? ""}` : "desconocido"); }
   }
   return NextResponse.json({
     supabase_url: Boolean(process.env.SUPABASE_URL),
     supabase_key: tipo,
     supabase_key_largo: key.length,
+    espacios_extra: key !== key.trim(),
     cron_secret: Boolean(process.env.CRON_SECRET),
     db,
   });
