@@ -14,7 +14,7 @@ export const hoyCdmx = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).
 
 /* ---------- Estados de cita ---------- */
 const ESTADOS: Record<string, [string, "ind" | "ok" | "warn" | "err" | "gray"]> = {
-  pendiente_pago: ["Pendiente de pago", "gray"],
+  pendiente_pago: ["Falta pagar", "warn"],
   confirmada: ["Confirmada", "ind"],
   en_taller: ["En el taller", "ind"],
   en_proceso: ["En proceso", "warn"],
@@ -74,6 +74,9 @@ const ERRORES: Record<string, string> = {
   ya_tienes_taller: "Ya tienes un taller registrado.",
   sin_servicios: "Elige al menos un servicio con su precio.",
   registro_invalido: "Revisa los datos: nombre, dirección o razón social, y un teléfono de 10 dígitos.",
+  descripcion_corta: "Cuéntanos un poco más: qué notas, cuándo pasa y desde cuándo.",
+  ia_no_disponible: "El asistente no respondió. Elige el servicio de la lista mientras tanto.",
+  pago_no_disponible: "El pago con tarjeta se activa muy pronto. Te avisaremos por correo.",
   nota_requerida: "Escribe una nota que explique la decisión.",
   horario_invalido: "Revisa los horarios: abre antes de cerrar, de 1 a 20 lugares y al menos un día abierto.",
 };
@@ -93,6 +96,7 @@ const OKS: Record<string, string> = {
   centro_borrado: "Borramos el centro de costo.",
   empresa_guardada: "Guardamos los datos de la empresa.",
   guardado: "Guardamos los cambios.",
+  pagada: "¡Pago recibido! Tu cita quedó confirmada y el dinero protegido hasta que apruebes.",
   servicio_agregado: "Agregamos el servicio a tu catálogo.",
   respuesta: "Publicamos tu respuesta.",
   acreditada: "Recarga acreditada al saldo de la empresa.",
@@ -118,6 +122,12 @@ export const navEmpresa: Nav[] = [
   { href: "/empresa", label: "Inicio", icon: "home" },
   { href: "/empresa/citas", label: "Citas", icon: "calendar" },
   { href: "/empresa/vehiculos", label: "Vehículos", icon: "car" },
+  { href: "/perfil", label: "Perfil", icon: "user" },
+];
+export const navParticular: Nav[] = [
+  { href: "/mi", label: "Inicio", icon: "home" },
+  { href: "/mi/citas", label: "Citas", icon: "calendar" },
+  { href: "/mi/autos", label: "Mis autos", icon: "car" },
   { href: "/perfil", label: "Perfil", icon: "user" },
 ];
 export const navTaller: Nav[] = [

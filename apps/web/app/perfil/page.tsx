@@ -1,11 +1,11 @@
-import { Aviso, Boton, Campo, Pantalla, Tarjeta, Titulo, input, navEmpresa, navTaller } from "@/components/app";
+import { Aviso, Boton, Campo, Pantalla, Tarjeta, Titulo, input, navEmpresa, navParticular, navTaller } from "@/components/app";
 import { requiereUsuario } from "@/lib/sesion";
 import { guardarPerfil } from "./actions";
 
 export default async function Perfil({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
   const u = await requiereUsuario();
   const { ok, e } = await searchParams;
-  const nav = u.empresas.length ? navEmpresa : u.talleres.length ? navTaller : undefined;
+  const nav = u.empresas.length ? navEmpresa : u.talleres.length ? navTaller : u.autosPropios ? navParticular : undefined;
   return (
     <Pantalla titulo="Perfil" sub={u.email} nav={nav} activo="/perfil">
       <Aviso error={e} ok={ok ? "Listo, guardamos tus cambios." : undefined} />

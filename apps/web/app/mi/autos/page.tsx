@@ -1,0 +1,44 @@
+import { Aviso, Boton, Campo, Pantalla, Tarjeta, Titulo, input, navParticular } from "@/components/app";
+import { db } from "@/lib/db";
+import { requiereParticular } from "@/lib/sesion";
+import { agregarAuto, quitarAuto } from "../actions";
+
+export default async function MisAutos({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
+  const u = await requiereParticular();
+  const { ok, e } = await searchParams;
+  const { data: autos } = await db().from("vehicles").select("id, brand, model, year, plate, mileage_km")
+    .eq("owner_profile_id", u.id).is("company_id", null).is("archived_at", null).order("created_at");
+  const anio = new Date().getFullYear();
+
+  return (
+    <Pantalla titulo="Mis autos" nav={navParticular} activo="/mi/autos">
+      <Aviso error={e} ok={ok} />
+      <div className="space-y-2">
+        {(autos ?? []).map((a) => (
+          <Tarjeta key={a.id}>
+            <b className="block text-[16px]">{a.brand} {a.model} {a.year}</b>
+            <span className="text-[13px] text-muted">{a.plate ?? "Sin placas"}{a.mileage_km ? ` · ${Number(a.mileage_km).toLocaleString("es-MX")} km` : ""}</span>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <a href={`/mi/diagnostico?auto=${a.id}`} className="flex h-10 items-center justify-center rounded-xl bg-ind text-[14px] font-bold text-white">Agendar</a>
+              {(autos ?? []).length > 1 && (
+                <form action={quitarAuto}><input type="hidden" name="id" value={a.id} /><button className="h-10 w-full rounded-xl border border-line text-[14px] font-bold text-muted">Quitar</button></form>
+              )}
+            </div>
+          </Tarjeta>
+        ))}
+      </div>
+
+      <Titulo>Agregar otro auto</Titulo>
+      <form action={agregarAuto}>
+        <div className="grid grid-cols-2 gap-3">
+          <Campo label="Marca"><input name="marca" required className={input} /></Campo>
+          <Campo label="Modelo"><input name="modelo" required className={input} /></Campo>
+          <Campo label="Año"><input name="anio" type="number" required min={1980} max={anio + 1} className={input} /></Campo>
+          <Campo label="Kilometraje"><input name="km" type="number" min={0} className={input} /></Campo>
+        </div>
+        <Campo label="Placas (opcional)"><input name="placas" maxLength={12} className={`${input} uppercase`} /></Campo>
+        <Boton type="submit" variante="secundario">Agregar auto</Boton>
+      </form>
+    </Pantalla>
+  );
+}

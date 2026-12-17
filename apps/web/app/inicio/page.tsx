@@ -9,13 +9,19 @@ export default async function Inicio() {
   const u = await requiereUsuario();
   const tieneEmpresa = u.empresas.length > 0;
   const tieneTaller = u.talleres.length > 0;
-  if (tieneEmpresa && !tieneTaller && !u.esAdmin) redirect("/empresa");
-  if (tieneTaller && !tieneEmpresa && !u.esAdmin) redirect("/taller");
-
-  if (!tieneEmpresa && !tieneTaller && !u.esAdmin) redirect("/registro");
+  const tieneAutos = u.autosPropios > 0;
+  const total = Number(tieneEmpresa) + Number(tieneTaller) + Number(tieneAutos);
+  if (!u.esAdmin && total === 1) redirect(tieneEmpresa ? "/empresa" : tieneTaller ? "/taller" : "/mi");
+  if (!u.esAdmin && total === 0) redirect("/registro");
   return (
     <Pantalla titulo="¿Con qué quieres trabajar?" sub={u.email}>
       <div className="space-y-3">
+        <Tarjeta>
+          <Link href={tieneAutos ? "/mi" : "/registro/particular"} className="flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-ind-l text-link"><Icon name="user" /></span>
+            <span><b className="block text-[16px]">Mi auto</b><span className="text-[13px] text-muted">{tieneAutos ? "Cliente particular" : "Registra tu auto para agendar como particular"}</span></span>
+          </Link>
+        </Tarjeta>
         {u.empresas.map((e) => (
           <Tarjeta key={e.id}>
             <Link href="/empresa" className="flex items-center gap-3">

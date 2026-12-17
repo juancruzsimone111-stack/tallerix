@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PRIVADAS = ["/inicio", "/empresa", "/taller", "/perfil", "/flota", "/portal", "/admin", "/disenos", "/colores", "/tanda-2", "/registro"];
+const PRIVADAS = ["/inicio", "/mi", "/empresa", "/taller", "/perfil", "/flota", "/portal", "/admin", "/disenos", "/colores", "/tanda-2", "/registro"];
 
 /** Refresca la sesión en cada visita y manda a /entrar a quien no tenga sesión en rutas privadas. */
 export async function proxy(request: NextRequest) {
@@ -27,5 +27,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/inicio/:path*", "/empresa/:path*", "/taller/:path*", "/perfil/:path*", "/flota/:path*", "/portal/:path*", "/admin/:path*", "/disenos", "/colores", "/tanda-2", "/registro/:path*", "/entrar"],
+  matcher: ["/", "/inicio/:path*", "/mi/:path*", "/empresa/:path*", "/taller/:path*", "/perfil/:path*", "/flota/:path*", "/portal/:path*", "/admin/:path*", "/disenos", "/colores", "/tanda-2", "/registro/:path*", "/entrar"],
 };

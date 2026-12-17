@@ -4,7 +4,7 @@ const config: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async headers() {
     // La web pública (/, /talleres, /flotas, /docs) se indexa; la app y los paneles no.
-    const privadas = ["inicio", "entrar", "perfil", "empresa", "taller", "flota", "portal", "admin", "registro", "auth", "api", "disenos", "colores", "tanda-2"];
+    const privadas = ["inicio", "mi", "entrar", "perfil", "empresa", "taller", "flota", "portal", "admin", "registro", "auth", "api", "disenos", "colores", "tanda-2"];
     return privadas.map((r) => ({ source: `/${r}/:path*`, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }))
       .concat(privadas.map((r) => ({ source: `/${r}`, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] })));
   },
