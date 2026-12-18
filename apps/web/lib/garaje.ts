@@ -16,4 +16,10 @@ export function proximaVerificacion(placa: string | null, hoy = new Date()) {
   return { ...v, enCurso: v.inicio <= hoy, digito };
 }
 
-export const fechaCorta = (d: Date | string) => new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City" }).format(typeof d === "string" ? new Date(d + "T12:00:00") : d);
+/** Fecha corta en español. Acepta Date, "AAAA-MM-DD" o un timestamp completo; si no hay fecha, devuelve "—". */
+export const fechaCorta = (d: Date | string | null | undefined) => {
+  if (!d) return "—";
+  const f = typeof d === "string" ? new Date(d.length <= 10 ? d + "T12:00:00" : d) : d;
+  if (Number.isNaN(f.getTime())) return "—";
+  return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City" }).format(f);
+};
