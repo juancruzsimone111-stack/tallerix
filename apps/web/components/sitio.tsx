@@ -11,11 +11,11 @@ export function SitioHeader() {
         <Link href="/" aria-label="Tallerix inicio" className="text-ink"><Logotipo alto={26} /></Link>
         <nav className="hidden items-center gap-6 text-[15px] font-medium text-muted md:flex">
           <Link href="/#como-funciona" className="hover:text-ink">Cómo funciona</Link>
+          <Link href="/#empieza" className="hover:text-ink">Empieza aquí</Link>
           <Link href="/#flotas" className="hover:text-ink">Flotas</Link>
           <Link href="/#talleres" className="hover:text-ink">Talleres</Link>
           <Link href="/#preguntas" className="hover:text-ink">Preguntas</Link>
-          <Link href="/contacto" className="hover:text-ink">Contacto</Link>
-        </nav>
+          </nav>
         <div className="flex items-center gap-2">
           <Link href="/inicio" className="rounded-full px-4 py-2 text-[15px] font-semibold text-ink hover:bg-ind-l">Entrar</Link>
           <Link href="/registro" className="hidden rounded-full bg-ind px-4 py-2 text-[15px] font-semibold text-white sm:inline-block">Crear cuenta</Link>
@@ -27,7 +27,7 @@ export function SitioHeader() {
 
 export function SitioFooter() {
   return (
-    <footer className="border-t border-line bg-card">
+    <footer className="border-t border-line bg-surf">
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 text-[14px] sm:grid-cols-4">
         <div>
           <Logotipo alto={22} className="text-ink" />
@@ -45,6 +45,7 @@ export function SitioFooter() {
         <div>
           <p className="mb-2 font-bold">Cuenta</p>
           <ul className="space-y-1.5 text-muted">
+            <li><Link href="/registro/particular" className="hover:text-ink">Registrar mi auto</Link></li>
             <li><Link href="/registro/empresa" className="hover:text-ink">Registrar mi empresa</Link></li>
             <li><Link href="/registro/taller" className="hover:text-ink">Registrar mi taller</Link></li>
             <li><Link href="/inicio" className="hover:text-ink">Entrar</Link></li>
