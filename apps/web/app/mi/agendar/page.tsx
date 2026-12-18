@@ -10,7 +10,7 @@ export default async function AgendarParticular({ searchParams }: { searchParams
   const u = await requiereParticular();
   const q = await searchParams;
   const hoy = hoyCdmx();
-  const fecha = q.fecha && /^\d{4}-\d{2}-\d{2}$/.test(q.fecha) && q.fecha >= hoy ? q.fecha : hoy;
+  let fecha = q.fecha && /^\d{4}-\d{2}-\d{2}$/.test(q.fecha) && q.fecha >= hoy ? q.fecha : hoy;
   if (!q.servicio || !/^[0-9a-f-]{36}$/i.test(q.servicio)) redirect("/mi/diagnostico");
 
   const [{ data: s }, { data: autos }] = await Promise.all([
@@ -21,9 +21,18 @@ export default async function AgendarParticular({ searchParams }: { searchParams
   if (!serv || serv.workshops.status !== "activo") redirect("/mi/diagnostico");
   const auto = (autos ?? []).find((a) => a.id === q.auto) ?? autos?.[0];
 
-  const { data: h } = await db().rpc("horarios_disponibles", { p_workshop_service: serv.id, p_fecha: fecha });
   const ahora = Date.now() + 60 * 60 * 1000; // al menos 1 h de anticipación
-  const horarios = ((h ?? []) as { inicio: string; libres: number }[]).filter((x) => x.libres > 0 && new Date(x.inicio).getTime() > ahora);
+  const libresDe = async (f: string) => {
+    const { data: h } = await db().rpc("horarios_disponibles", { p_workshop_service: serv.id, p_fecha: f });
+    return ((h ?? []) as { inicio: string; libres: number }[]).filter((x) => x.libres > 0 && new Date(x.inicio).getTime() > ahora);
+  };
+  let horarios = await libresDe(fecha);
+  // Sin día elegido: si hoy ya no hay horarios, mostramos el primer día con lugar (hasta 7 días)
+  for (let i = 1; !q.fecha && !horarios.length && i <= 7; i++) {
+    const f = new Date(`${hoy}T12:00:00Z`); f.setUTCDate(f.getUTCDate() + i);
+    fecha = f.toISOString().slice(0, 10);
+    horarios = await libresDe(fecha);
+  }
 
   return (
     <Pantalla titulo="Elige tu horario" sub={serv.workshops.name} nav={navParticular} activo="/mi" atras={`/mi/talleres?servicio=${serv.service_catalog.code}&auto=${auto?.id ?? ""}`}>

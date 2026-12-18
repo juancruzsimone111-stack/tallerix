@@ -32,7 +32,10 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
   const c = await cita(id, { cliente: u.id });
   if (!c) notFound();
   const esAdmin = true; // el particular decide sobre sus propias citas
-  const { data: apartado } = await db().from("bookings").select("slot_hold_until").eq("id", c.id).maybeSingle();
+  const [{ data: apartado }, { data: pago }] = await Promise.all([
+    db().from("bookings").select("slot_hold_until").eq("id", c.id).maybeSingle(),
+    db().from("payments").select("status").eq("booking_id", c.id).maybeSingle(),
+  ]);
   const seg = await seguimiento(c.id);
   const [evidencia, { data: resena }, { data: garantia }, { data: penal }, { data: disputa }] = await Promise.all([
     ["terminada", "aprobada", "en_disputa"].includes(c.status) ? fotos(c.id) : Promise.resolve([]),
@@ -84,7 +87,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
         </>
       )}
 
-      {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="cliente" reagendar={`/mi/diagnostico?auto=${c.vehicle_id}`} />}
+      {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="cliente" sinPago={pago?.status === "fallido" || pago?.status === "pendiente"} reagendar={`/mi/diagnostico?auto=${c.vehicle_id}`} />}
 
       {c.status === "confirmada" && (
         <>

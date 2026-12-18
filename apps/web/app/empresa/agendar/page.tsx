@@ -10,7 +10,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
   const q = await searchParams;
   const visibles = await vehiculosVisibles(empresa, u.id);
   const hoy = hoyCdmx();
-  const fecha = q.fecha && /^\d{4}-\d{2}-\d{2}$/.test(q.fecha) && q.fecha >= hoy ? q.fecha : hoy;
+  let fecha = q.fecha && /^\d{4}-\d{2}-\d{2}$/.test(q.fecha) && q.fecha >= hoy ? q.fecha : hoy;
 
   const [{ data: vehiculos }, { data: serviciosRaw }, { data: w }] = await Promise.all([
     db().from("vehicles").select("id, fleet_code, brand, model, plate").eq("company_id", empresa.id).is("archived_at", null).order("fleet_code"),
@@ -25,8 +25,13 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
 
   let horarios: { inicio: string; libres: number }[] = [];
   if (elegido && vehiculoOk) {
-    const { data } = await db().rpc("horarios_disponibles", { p_workshop_service: elegido.id, p_fecha: fecha });
-    horarios = ((data ?? []) as { inicio: string; libres: number }[]).filter((h) => h.libres > 0);
+    const ahora = Date.now() + 60 * 60 * 1000;
+    for (let i = 0; i <= (q.fecha ? 0 : 7); i++) {
+      if (i > 0) { const f = new Date(`${hoy}T12:00:00Z`); f.setUTCDate(f.getUTCDate() + i); fecha = f.toISOString().slice(0, 10); }
+      const { data } = await db().rpc("horarios_disponibles", { p_workshop_service: elegido.id, p_fecha: fecha });
+      horarios = ((data ?? []) as { inicio: string; libres: number }[]).filter((h) => h.libres > 0 && new Date(h.inicio).getTime() > ahora);
+      if (horarios.length) break;
+    }
   }
 
   return (

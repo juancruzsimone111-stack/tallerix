@@ -41,11 +41,13 @@ export function motivoDe(form: FormData): string | null {
 /* ---------- Qué pasó con una cita cancelada: quién, por qué y qué pasa con el dinero ---------- */
 type Pen = { target: string; amount: number | string };
 
-export function CancelacionInfo({ c, penal, vista, reagendar }: {
+export function CancelacionInfo({ c, penal, vista, reagendar, sinPago }: {
   c: { status: string; price: number; cancelled_by: string | null; cancel_reason: string | null; cancelled_at: string | null };
   penal: Pen[] | null;
   vista: Rol;
   reagendar?: string;
+  /** La cita se canceló antes de pagarse: no hubo cobro ni devolución. */
+  sinPago?: boolean;
 }) {
   if (c.status !== "cancelada") return null;
   const quien = c.cancelled_by;
@@ -59,7 +61,8 @@ export function CancelacionInfo({ c, penal, vista, reagendar }: {
     : vista === "empresa" ? "Tu empresa canceló la cita" : "Cancelaste esta cita";
 
   let dinero: React.ReactNode = null;
-  if (quien === "sistema") dinero = <>No se completó el pago, así que no se cobró nada.</>;
+  if (sinPago && quien !== "taller") dinero = <>No se había pagado, así que no se cobró nada.</>;
+  else if (quien === "sistema") dinero = <>No se completó el pago, así que no se cobró nada.</>;
   else if (quien === "taller") {
     dinero = vista === "taller"
       ? (pTaller ? <>Por cancelar con menos de 24 h se te descuentan <b>{pesos(pTaller.amount)}</b> (10%) del siguiente pago.</> : <>Sin penalización: cancelaste con más de 24 h.</>)
