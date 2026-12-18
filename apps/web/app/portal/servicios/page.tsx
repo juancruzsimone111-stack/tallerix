@@ -28,7 +28,7 @@ export default async function Servicios({ searchParams }: { searchParams: Promis
         <Panel titulo={`Tus servicios (${lista.length})`}>
           {!lista.length ? <p className="py-6 text-center text-[14px] text-muted">Aún no agregas servicios.</p> : (
             <>
-              <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_120px_100px_80px_96px] gap-3 border-b border-line pb-2 text-[12px] font-semibold uppercase tracking-wide text-muted lg:grid">
+              <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_104px_80px_56px_92px] gap-3 border-b border-line pb-2 text-[12px] font-semibold uppercase tracking-wide text-muted lg:grid">
                 <span>Servicio</span><span>Referencia de mercado</span><span>Tu precio</span><span>Minutos</span><span>Activo</span><span />
               </div>
               <ul className="divide-y divide-line">
