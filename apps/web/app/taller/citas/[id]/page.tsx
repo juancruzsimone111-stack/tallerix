@@ -4,7 +4,7 @@ import { SubirFotos } from "@/components/subir-fotos";
 import { cita, esTarde, fotos, seguimiento } from "@/lib/citas";
 import { Adicionales } from "@/components/seguimiento";
 import { requiereTaller } from "@/lib/sesion";
-import { cancelarTaller, marcarTarea, proponerExtra, subirFotos, terminar } from "../../actions";
+import { cancelarTaller, marcarTarea, proponerExtra, terminar } from "../../actions";
 
 const OK: Record<string, string> = {
   llegada: "Vehículo recibido. El servicio quedó en proceso.",
@@ -52,7 +52,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
           </div>
 
           <Titulo>Trabajo adicional</Titulo>
-          <Adicionales adicionales={adicionales} citaId={c.id} puedeDecidir={false} />
+          <Adicionales adicionales={adicionales} citaId={c.id} puedeDecidir={false} vista="taller" />
           {!pendienteExtra && (
             <details className="mt-2 rounded-xl border border-dashed border-line bg-card p-4">
               <summary className="cursor-pointer text-[15px] font-semibold">+ Reportar trabajo adicional</summary>
@@ -67,10 +67,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
           )}
 
           <Titulo>Fotos del trabajo terminado ({despues}/2 mínimo)</Titulo>
-          <form action={subirFotos}>
-            <input type="hidden" name="cita" value={c.id} />
-            <SubirFotos />
-          </form>
+          <SubirFotos citaId={c.id} />
           <form action={terminar} className="mt-6">
             <input type="hidden" name="cita" value={c.id} />
             <Boton type="submit" disabled={despues < 2 || pendienteExtra}>Marcar como terminado</Boton>

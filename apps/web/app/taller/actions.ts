@@ -84,3 +84,41 @@ export async function proponerExtra(form: FormData) {
   revalidatePath(`/taller/citas/${c.id}`);
   redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=extra"}`);
 }
+
+/** Paso 1 de la subida directa: URLs firmadas para subir cada foto a Storage sin pasar por el servidor (sin límite de 4 MB). */
+export async function prepararFotos(citaId: string, tipos: string[]) {
+  const { taller } = await requiereTaller();
+  const c = await cita(citaId, { taller: taller.id });
+  if (!c || c.status !== "en_proceso") return { error: "invalid_state" as const };
+  const lista = tipos.slice(0, 6);
+  if (!lista.length || lista.some((t) => !TIPOS[t])) return { error: "foto_invalida" as const };
+  const urls = [];
+  for (const t of lista) {
+    const ruta = `${taller.id}/${c.id}/${randomUUID()}.${TIPOS[t]}`;
+    const { data, error } = await db().storage.from("evidencias").createSignedUploadUrl(ruta);
+    if (error || !data) return { error: "foto_invalida" as const };
+    urls.push({ ruta, url: data.signedUrl });
+  }
+  return { urls };
+}
+
+/** Paso 2: registra las fotos ya subidas (se verifica que existan y se calcula su huella en el servidor). */
+export async function registrarFotos(citaId: string, rutas: string[]) {
+  const { u, taller } = await requiereTaller();
+  const c = await cita(citaId, { taller: taller.id });
+  if (!c || c.status !== "en_proceso") return { error: "invalid_state" as const };
+  let n = 0;
+  for (const ruta of rutas.slice(0, 6)) {
+    if (!ruta.startsWith(`${taller.id}/${c.id}/`)) continue;
+    const { data } = await db().storage.from("evidencias").download(ruta);
+    if (!data) continue;
+    const bytes = Buffer.from(await data.arrayBuffer());
+    await db().from("evidence").insert({
+      booking_id: c.id, workshop_id: taller.id, kind: "despues", url: `evidencias/${ruta}`,
+      sha256: createHash("sha256").update(bytes).digest("hex"), uploaded_by: u.id,
+    });
+    n++;
+  }
+  revalidatePath(`/taller/citas/${c.id}`);
+  return n ? { n } : { error: "foto_invalida" as const };
+}

@@ -1,6 +1,6 @@
 /** Envío de correos transaccionales con Resend (API REST). Si falta la llave, no envía y no rompe el flujo. */
 export async function enviarCorreo(m: { para: string | string[]; asunto: string; html: string; responderA?: string }) {
-  const llave = process.env.RESEND_API_KEY;
+  const llave = process.env.RESEND_API_KEY?.replace(/\s+/g, "");
   if (!llave) return { ok: false, motivo: "sin_llave" as const };
   try {
     const r = await fetch("https://api.resend.com/emails", {
