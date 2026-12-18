@@ -88,6 +88,9 @@ const ERRORES: Record<string, string> = {
   campo_rfc: "Revisa el RFC.",
   campo_servicios: "Marca al menos un servicio y ponle precio.",
   campo_datos: "Revisa los datos marcados.",
+  pago_fallido: "No pudimos abrir el pago. Intenta de nuevo en un momento.",
+  pago_no_confirmado: "El pago no se completó. Tu horario sigue apartado unos minutos.",
+  apartado_vencido: "Se venció el apartado antes de que se completara el pago. Te devolvimos el dinero; agenda de nuevo.",
   nota_requerida: "Escribe una nota que explique la decisión.",
   horario_invalido: "Revisa los horarios: abre antes de cerrar, de 1 a 20 lugares y al menos un día abierto.",
 };

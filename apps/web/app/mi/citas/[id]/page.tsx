@@ -7,8 +7,9 @@ import { Refrescar } from "@/components/refrescar";
 import { Adicionales, Checklist, SelectorEtiquetas } from "@/components/seguimiento";
 import { db } from "@/lib/db";
 import { requiereParticular } from "@/lib/sesion";
-import { aprobarParticular as aprobar, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, simularPago, resolverExtraParticular as resolverExtra, simularPagoExtra } from "../../actions";
+import { aprobarParticular as aprobar, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, simularPago, pagarConTarjeta, resolverExtraParticular as resolverExtra, simularPagoExtra } from "../../actions";
 import { Cuenta } from "./cuenta";
+import { modoStripe, stripe } from "@/lib/stripe";
 
 const OK: Record<string, string> = {
   agendada: "Listo. Tu cita quedó confirmada y el pago está protegido.",
@@ -58,7 +59,13 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           <Tarjeta>
             {apartado?.slot_hold_until && <Cuenta hasta={apartado.slot_hold_until} />}
             <p className="mt-2 text-[14px] text-ink-2">Pagas <b>{pesos(c.price)}</b> con tarjeta. Tallerix guarda el dinero y se lo libera al taller solo cuando apruebes el servicio.</p>
-            {u.esAdmin ? (
+            {stripe() && (modoStripe() === "real" || u.esAdmin) ? (
+              <form action={pagarConTarjeta} className="mt-3">
+                <input type="hidden" name="cita" value={c.id} />
+                <BotonEnvio enviando="Abriendo pago seguro…">Pagar {pesos(c.price)} con tarjeta</BotonEnvio>
+                {modoStripe() === "prueba" && <p className="mt-1 text-center text-[12px] text-muted">Modo prueba de Stripe: usa la tarjeta 4242 4242 4242 4242, cualquier fecha futura y CVC.</p>}
+              </form>
+            ) : u.esAdmin ? (
               <form action={simularPago} className="mt-3">
                 <input type="hidden" name="cita" value={c.id} />
                 <BotonEnvio enviando="Procesando…">Simular pago (modo prueba)</BotonEnvio>

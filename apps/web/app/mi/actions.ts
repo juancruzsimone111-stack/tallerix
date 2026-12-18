@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { clasificar } from "@/lib/ia";
 import { requiereParticular, requiereUsuario } from "@/lib/sesion";
 import { avisarCliente } from "@/lib/avisos";
+import { SITIO, modoStripe, stripe } from "@/lib/stripe";
 
 
 const ETIQ = ["puntual", "prolijo", "rapido", "amable", "buen_precio", "explico_bien"];
@@ -217,4 +218,33 @@ export async function guardarDatosAuto(form: FormData) {
   await db().from("vehicles").update({ mileage_km: Number.isFinite(km) && km >= 0 ? Math.round(km) : null, plate: placas || null }).eq("id", id);
   revalidatePath(`/mi/autos/${id}`);
   volver(`/mi/autos/${id}`, { ok: "guardado" });
+}
+
+/** Cobro con tarjeta vía Stripe Checkout. El dinero queda en la cuenta de Tallerix (retenido) hasta que el cliente aprueba. */
+export async function pagarConTarjeta(form: FormData) {
+  const { u, c } = await miCita(form);
+  const s = stripe();
+  if (!s || (modoStripe() === "prueba" && !u.esAdmin)) volver(`/mi/citas/${c.id}`, { e: "pago_no_disponible" });
+  if (c.status !== "pendiente_pago") volver(`/mi/citas/${c.id}`, { e: "invalid_state" });
+  // El apartado cubre la ventana de Checkout (mínimo 30 minutos en Stripe)
+  await db().from("bookings").update({ slot_hold_until: new Date(Date.now() + 32 * 60 * 1000).toISOString() }).eq("id", c.id).eq("status", "pendiente_pago");
+  let url: string | null = null;
+  try {
+    const sesion = await s!.checkout.sessions.create({
+      mode: "payment",
+      locale: "es-419",
+      customer_email: u.email ?? undefined,
+      line_items: [{ quantity: 1, price_data: { currency: "mxn", unit_amount: Math.round(Number(c.price) * 100), product_data: { name: `${c.servicio} · ${c.taller}`, description: "Precio cerrado. Tallerix retiene el pago hasta que apruebes el servicio." } } }],
+      payment_intent_data: { metadata: { booking: c.id }, transfer_group: c.id, statement_descriptor_suffix: "SERVICIO" },
+      metadata: { booking: c.id },
+      expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+      success_url: `${SITIO}/mi/citas/${c.id}/pago?s={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${SITIO}/mi/citas/${c.id}`,
+    }, { idempotencyKey: `checkout-${c.id}-${Math.floor(Date.now() / 60000)}` });
+    url = sesion.url;
+  } catch (e) {
+    console.error("stripe checkout", e instanceof Error ? e.message : e);
+  }
+  if (!url) volver(`/mi/citas/${c.id}`, { e: "pago_fallido" });
+  redirect(url!);
 }
