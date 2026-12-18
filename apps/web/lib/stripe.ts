@@ -6,7 +6,9 @@ export function stripe() {
   return k ? new Stripe(k) : null;
 }
 
-/** "real" con llave sk_live; "prueba" con sk_test (solo el equipo de Tallerix ve el botón de pago en prueba). */
-export const modoStripe = () => (process.env.STRIPE_SECRET_KEY?.trim().startsWith("sk_live") ? "real" : "prueba");
+/** "real" solo con llave sk_live Y el interruptor STRIPE_COBRO_ACTIVO=si (decisión de Juanchi). Si no, "prueba":
+ *  únicamente el equipo de Tallerix ve el botón de pago. */
+export const modoStripe = () =>
+  process.env.STRIPE_SECRET_KEY?.trim().startsWith("sk_live") && process.env.STRIPE_COBRO_ACTIVO === "si" ? "real" : "prueba";
 
 export const SITIO = process.env.SITIO_URL ?? "https://tallerix.mx";
