@@ -89,7 +89,6 @@ body {
   background: var(--color-surf);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "tnum";
 }
 
 /* Números verificables: precios, folios, códigos */
