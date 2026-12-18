@@ -15,12 +15,23 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const s = stripe();
   const sid = new URL(req.url).searchParams.get("s") ?? "";
   if (!c || !s || !sid.startsWith("cs_")) return ir("e=pago_no_confirmado");
-  if (c.status !== "pendiente_pago" && c.status !== "cancelada") return ir("ok=pagada");
+  const extra = new URL(req.url).searchParams.get("extra");
+  if (!extra && c.status !== "pendiente_pago" && c.status !== "cancelada") return ir("ok=pagada");
 
   const sesion = await s.checkout.sessions.retrieve(sid).catch(() => null);
   if (!sesion || sesion.metadata?.booking !== id || sesion.payment_status !== "paid") return ir("e=pago_no_confirmado");
   const pi = typeof sesion.payment_intent === "string" ? sesion.payment_intent : sesion.payment_intent?.id ?? sid;
 
+  if (extra) {
+    if (sesion.metadata?.extra !== extra) return ir("e=pago_no_confirmado");
+    const { error: ex } = await db().rpc("confirmar_pago_extra", { p_extra: extra, p_provider_ref: pi });
+    if (ex && !/invalid_state/.test(ex.message)) {
+      console.error("confirmar_pago_extra", ex.message);
+      await s.refunds.create({ payment_intent: pi, metadata: { booking: id, extra, motivo: "no_aplicado" } }, { idempotencyKey: `refund-${pi}` }).catch(() => null);
+      return ir("e=pago_no_confirmado");
+    }
+    return ir("ok=extra_aprobado");
+  }
   const { error } = await db().rpc("confirmar_pago_cita", { p_booking: id, p_provider_ref: pi });
   if (error) {
     // El apartado venció mientras pagaba: se devuelve el dinero completo

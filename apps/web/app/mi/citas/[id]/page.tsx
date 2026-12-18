@@ -7,7 +7,7 @@ import { Refrescar } from "@/components/refrescar";
 import { Adicionales, Checklist, SelectorEtiquetas } from "@/components/seguimiento";
 import { db } from "@/lib/db";
 import { requiereParticular } from "@/lib/sesion";
-import { aprobarParticular as aprobar, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, simularPago, pagarConTarjeta, resolverExtraParticular as resolverExtra, simularPagoExtra } from "../../actions";
+import { aprobarParticular as aprobar, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, simularPago, pagarConTarjeta, resolverExtraParticular as resolverExtra, simularPagoExtra, pagarExtraConTarjeta } from "../../actions";
 import { Cuenta } from "./cuenta";
 import { modoStripe, stripe } from "@/lib/stripe";
 
@@ -128,7 +128,9 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           {seg.adicionales.filter((a) => a.status === "por_pagar").map((a) => (
             <div key={a.id} className="mt-2 rounded-xl border border-line bg-card p-4">
               <p className="text-[14px]">Aprobaste el adicional. Falta pagar <b className="cifra">{pesos(a.price)}</b> para que el taller lo haga.</p>
-              {u.esAdmin ? (
+              {stripe() && (modoStripe() === "real" || u.esAdmin) ? (
+                <form action={pagarExtraConTarjeta} className="mt-3"><input type="hidden" name="cita" value={c.id} /><input type="hidden" name="extra" value={a.id} /><BotonEnvio enviando="Abriendo pago seguro…">Pagar {pesos(a.price)} con tarjeta</BotonEnvio></form>
+              ) : u.esAdmin ? (
                 <form action={simularPagoExtra} className="mt-3"><input type="hidden" name="cita" value={c.id} /><input type="hidden" name="extra" value={a.id} /><BotonEnvio enviando="Procesando…">Simular pago (modo prueba)</BotonEnvio></form>
               ) : <p className="mt-2 text-[13px] text-muted">El pago con tarjeta se activa muy pronto.</p>}
             </div>

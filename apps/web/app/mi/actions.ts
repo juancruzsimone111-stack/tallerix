@@ -248,3 +248,29 @@ export async function pagarConTarjeta(form: FormData) {
   if (!url) volver(`/mi/citas/${c.id}`, { e: "pago_fallido" });
   redirect(url!);
 }
+
+/** Cobro del trabajo adicional aprobado (Stripe Checkout). */
+export async function pagarExtraConTarjeta(form: FormData) {
+  const { u, c } = await miCita(form);
+  const s = stripe();
+  if (!s || (modoStripe() === "prueba" && !u.esAdmin)) volver(`/mi/citas/${c.id}`, { e: "pago_no_disponible" });
+  const { data: x } = await db().from("booking_extras").select("id, description, price, status").eq("id", String(form.get("extra"))).eq("booking_id", c.id).maybeSingle();
+  if (!x || x.status !== "por_pagar") volver(`/mi/citas/${c.id}`, { e: "invalid_state" });
+  let url: string | null = null;
+  try {
+    const sesion = await s!.checkout.sessions.create({
+      mode: "payment", locale: "es-419", customer_email: u.email ?? undefined,
+      line_items: [{ quantity: 1, price_data: { currency: "mxn", unit_amount: Math.round(Number(x!.price) * 100), product_data: { name: `Adicional: ${x!.description}`.slice(0, 120), description: `${c.servicio} · ${c.taller}` } } }],
+      payment_intent_data: { metadata: { booking: c.id, extra: x!.id }, transfer_group: c.id },
+      metadata: { booking: c.id, extra: x!.id },
+      expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+      success_url: `${SITIO}/mi/citas/${c.id}/pago?s={CHECKOUT_SESSION_ID}&extra=${x!.id}`,
+      cancel_url: `${SITIO}/mi/citas/${c.id}`,
+    }, { idempotencyKey: `checkout-extra-${x!.id}-${Math.floor(Date.now() / 60000)}` });
+    url = sesion.url;
+  } catch (e) {
+    console.error("stripe checkout extra", e instanceof Error ? e.message : e);
+  }
+  if (!url) volver(`/mi/citas/${c.id}`, { e: "pago_fallido" });
+  redirect(url!);
+}
