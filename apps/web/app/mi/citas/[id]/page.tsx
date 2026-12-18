@@ -60,7 +60,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           <Tarjeta>
             {apartado?.slot_hold_until && <Cuenta hasta={apartado.slot_hold_until} />}
             <p className="mt-2 text-[14px] text-ink-2">Pagas <b>{pesos(c.price)}</b> con tarjeta. Tallerix guarda el dinero y se lo libera al taller solo cuando apruebes el servicio.</p>
-            {stripe() && (modoStripe() === "real" || u.esAdmin) ? (
+            {stripe() && modoStripe() === "real" ? (
               <form action={pagarConTarjeta} className="mt-3">
                 <input type="hidden" name="cita" value={c.id} />
                 <BotonEnvio enviando="Abriendo pago seguro…">Pagar {pesos(c.price)} con tarjeta</BotonEnvio>
@@ -69,8 +69,8 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
             ) : u.esAdmin ? (
               <form action={simularPago} className="mt-3">
                 <input type="hidden" name="cita" value={c.id} />
-                <BotonEnvio enviando="Procesando…">Simular pago (modo prueba)</BotonEnvio>
-                <p className="mt-1 text-center text-[12px] text-muted">Solo visible para el equipo Tallerix mientras activamos tarjetas.</p>
+                <BotonEnvio enviando="Procesando…">Simular pago (demo, sin cobro)</BotonEnvio>
+                <p className="mt-1 text-center text-[12px] text-muted">Modo demo: no se cobra nada. Solo lo ve el equipo Tallerix.</p>
               </form>
             ) : (
               <p className="mt-3 rounded-xl border border-ind-b bg-ind-l px-4 py-3 text-[14px] text-link">El pago con tarjeta se activa muy pronto. Te avisaremos por correo para completar tu cita.</p>
@@ -123,10 +123,10 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           {seg.adicionales.filter((a) => a.status === "por_pagar").map((a) => (
             <div key={a.id} className="mt-2 rounded-xl border border-line bg-card p-4">
               <p className="text-[14px]">Aprobaste el adicional. Falta pagar <b className="cifra">{pesos(a.price)}</b> para que el taller lo haga.</p>
-              {stripe() && (modoStripe() === "real" || u.esAdmin) ? (
+              {stripe() && modoStripe() === "real" ? (
                 <form action={pagarExtraConTarjeta} className="mt-3"><input type="hidden" name="cita" value={c.id} /><input type="hidden" name="extra" value={a.id} /><BotonEnvio enviando="Abriendo pago seguro…">Pagar {pesos(a.price)} con tarjeta</BotonEnvio></form>
               ) : u.esAdmin ? (
-                <form action={simularPagoExtra} className="mt-3"><input type="hidden" name="cita" value={c.id} /><input type="hidden" name="extra" value={a.id} /><BotonEnvio enviando="Procesando…">Simular pago (modo prueba)</BotonEnvio></form>
+                <form action={simularPagoExtra} className="mt-3"><input type="hidden" name="cita" value={c.id} /><input type="hidden" name="extra" value={a.id} /><BotonEnvio enviando="Procesando…">Simular pago (demo, sin cobro)</BotonEnvio></form>
               ) : <p className="mt-2 text-[13px] text-muted">El pago con tarjeta se activa muy pronto.</p>}
             </div>
           ))}
