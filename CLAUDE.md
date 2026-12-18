@@ -12,4 +12,4 @@
 - Español de México (tú). Tipografías: Schibsted Grotesk (todo) e IBM Plex Mono (precios, folios, códigos).
 - Reglas: todo en español. Pagos, autorizaciones y datos sensibles siempre con autorización de Juanchi.
 - Fuente de verdad del producto: `docs/documento-producto-v1.md` y `apps/hub/index.html`.
-- Decisiones 17-dic-2026: cada taller pone su precio y ve una referencia de mercado (barato/en rango/caro); en la búsqueda aparecen todos los talleres activos ordenados por score; OTP de 5 dígitos; apartado de horario de 15 min.
+- Decisiones 17-dic-2026: cada taller pone su precio y ve una referencia de mercado (barato/en rango/caro); en la búsqueda aparecen todos los talleres activos ordenados por score; OTP de 6 dígitos (Supabase no permite 5; decidido 17-dic); apartado de horario de 15 min.

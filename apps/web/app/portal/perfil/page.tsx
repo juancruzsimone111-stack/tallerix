@@ -32,7 +32,7 @@ export default async function PerfilTaller({ searchParams }: { searchParams: Pro
             <dt className="text-muted">Estado</dt><dd className="font-bold capitalize">{t?.status}</dd>
             <dt className="text-muted">Nivel</dt><dd className="font-bold">{nivel}</dd>
             <dt className="text-muted">Comisión</dt><dd className="font-bold">{t?.intro_zero_fee_until && t.intro_zero_fee_until >= new Date().toISOString().slice(0, 10) ? `0% hasta ${t.intro_zero_fee_until}` : comision}</dd>
-            <dt className="text-muted">Calificación</dt><dd className="font-bold">{t?.score ? `${t.score} ★` : "—"}</dd>
+            <dt className="text-muted">Score</dt><dd className="cifra font-medium">{t?.score ? `${Math.round(Number(t.score))}/100 · ${t.tier}` : "—"}</dd>
             <dt className="text-muted">Cuenta de cobro</dt><dd className="font-bold">{t?.stripe_account_id ? "Conectada" : "Pendiente de alta"}</dd>
           </dl>
           <p className="mt-3 text-[13px] text-muted">Subes de nivel con buena calificación, cero cancelaciones y fotos claras. La cuenta de cobro se conecta con Stripe al salir de la etapa de prueba.</p>

@@ -24,7 +24,7 @@ CIFRAS DEL PROYECTO
 
 › Búsqueda: aparecen todos los talleres activos; el orden lo define el ranking por score (el tier Estándar 0–69 también aparece, al final).
 
-› Código de acceso por correo (OTP): 5 dígitos. Apartado del horario mientras se paga: 15 minutos.
+› Código de acceso por correo (OTP): 6 dígitos (mínimo que permite Supabase). Apartado del horario mientras se paga: 15 minutos.
 
 › Idioma: español de México, de tú (se elimina el voseo de v1).
 
@@ -249,7 +249,7 @@ Esta sección detalla el flujo completo de cada tipo de usuario. Los flujos est�
 
 ### Paso 1 — Registro y alta de vehículo
 
-El usuario descarga la app y crea su cuenta: email/Google/Apple, código código de 5 dígitos, y alta de al menos un vehículo. El vehículo se da de alta escaneando el VIN con la cámara (la IA detecta automáticamente marca, modelo y año) o ingresando los datos manualmente. Se pueden agregar hasta 10 vehículos por cuenta.
+El usuario descarga la app y crea su cuenta: email/Google/Apple, código código de 6 dígitos, y alta de al menos un vehículo. El vehículo se da de alta escaneando el VIN con la cámara (la IA detecta automáticamente marca, modelo y año) o ingresando los datos manualmente. Se pueden agregar hasta 10 vehículos por cuenta.
 
 ### Paso 2 — Solicitar un servicio
 
@@ -339,7 +339,7 @@ Indicador de progreso de 3 pasos (primer punto activo en indigo). Título "Tu em
 
 ### Pantalla 03 — Código OTP
 
-Indicador de progreso en paso 2. Título "Código de verificación". El email del usuario aparece en indigo (confirmación visual de a dónde fue el código). Cinco campos de dígito individuales: el primero activo en fondo indigoL con borde doble indigo, los demás en estado normal con borde gris. Countdown "¿No llegó? Reenviar (0:42)" en indigo. Botón "Verificar".
+Indicador de progreso en paso 2. Título "Código de verificación". El email del usuario aparece en indigo (confirmación visual de a dónde fue el código). Seis campos de dígito individuales: el primero activo en fondo indigoL con borde doble indigo, los demás en estado normal con borde gris. Countdown "¿No llegó? Reenviar (0:42)" en indigo. Botón "Verificar".
 
 ### Pantalla 04 — Alta de vehículo
 

@@ -45,7 +45,7 @@ export default async function Talleres({ searchParams }: { searchParams: Promise
                   <b className="cifra text-[22px] text-ind-d">{pesos(f.price)}</b>
                 </div>
                 <div className="mt-2 flex items-center gap-3 text-[13px] text-ink-2">
-                  <span className="text-warn-ink">★ {f.workshops.score ? Number(f.workshops.score).toFixed(1) : "Nuevo"}</span>
+                  <span className="cifra rounded-full border border-line px-2 py-0.5 text-[12px]">{f.workshops.score ? `Score ${Math.round(Number(f.workshops.score))}` : "Nuevo"}</span>
                   <span>~{f.duration_min} min</span>
                   <span>Garantía 15 días</span>
                   {i === 0 && <span className="ml-auto rounded-full bg-ind-l px-2 py-0.5 font-bold text-link">{orden === "precio" ? "Mejor precio" : "Mejor calificado"}</span>}

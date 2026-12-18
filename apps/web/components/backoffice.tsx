@@ -23,6 +23,7 @@ export const menuPortal: ItemMenu[] = [
   { href: "/portal/horarios", label: "Horarios", icon: "clock" },
   { href: "/portal/cobros", label: "Cobros", icon: "wallet" },
   { href: "/portal/resenas", label: "Reseñas", icon: "star" },
+  { href: "/portal/score", label: "Score y ranking", icon: "grafica" },
   { href: "/portal/perfil", label: "Perfil del taller", icon: "shield" },
 ];
 

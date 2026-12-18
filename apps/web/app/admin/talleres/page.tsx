@@ -18,7 +18,7 @@ export default async function Talleres({ searchParams }: { searchParams: Promise
           <tr key={t.id}>
             <td className={td}><b className="block">{t.name}{t.is_demo ? " · demo" : ""}</b><span className="text-[13px] text-muted">{t.address}</span></td>
             <td className={td}>{t.profiles?.email ?? "Sin asignar"}</td>
-            <td className={td}>{t.score ? `${t.score} ★` : "—"}</td>
+            <td className={td}>{t.score ? `${Math.round(Number(t.score))}/100 · ${t.tier}` : "—"}</td>
             <td className={td}>
               <form action={cambiarTaller} className="flex flex-wrap gap-2">
                 <input type="hidden" name="id" value={t.id} />
