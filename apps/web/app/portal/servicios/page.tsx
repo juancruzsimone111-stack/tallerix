@@ -37,10 +37,10 @@ export default async function Servicios({ searchParams }: { searchParams: Promis
                   const k = r ? referenciaPrecio(Number(s.price), r) : null;
                   return (
                     <li key={s.id}>
-                      <form action={guardarServicio} className="grid grid-cols-2 items-center gap-3 py-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_120px_100px_80px_96px]">
+                      <form action={guardarServicio} className="grid grid-cols-2 items-center gap-3 py-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_104px_80px_56px_92px]">
                         <input type="hidden" name="id" value={s.id} />
                         <div className="col-span-2 min-w-0 lg:col-span-1">
-                          <b className="block truncate text-[15px]">{s.service_catalog?.name}</b>
+                          <b className="block text-[15px] leading-snug">{s.service_catalog?.name}</b>
                           <span className="text-[12px] text-muted">{s.service_catalog?.category}</span>
                         </div>
                         <div className="col-span-2 min-w-0 lg:col-span-1">
