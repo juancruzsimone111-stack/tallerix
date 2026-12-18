@@ -40,7 +40,7 @@ export default async function Servicios({ searchParams }: { searchParams: Promis
               <td className={td} colSpan={4}>
                 <form action={guardarServicio} className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="id" value={s.id} />
-                  <input name="precio" type="number" step="1" min={s.service_catalog?.price_min} max={s.service_catalog?.price_max} defaultValue={s.price} className={`${campo} w-28`} aria-label="Precio" />
+                  <input name="precio" type="number" step="1" min={1} defaultValue={s.price} className={`${campo} w-28`} aria-label="Precio" />
                   <input name="duracion" type="number" min={15} max={600} step={5} defaultValue={s.duration_min} className={`${campo} w-24`} aria-label="Duración" />
                   <label className="flex items-center gap-2 px-2 text-[14px]"><input type="checkbox" name="activo" defaultChecked={s.active} className="h-5 w-5 accent-[var(--color-ind)]" />Activo</label>
                   <button className={btn2}>Guardar</button>
@@ -56,7 +56,7 @@ export default async function Servicios({ searchParams }: { searchParams: Promis
                 {faltan.map((c) => <option key={c.id} value={c.id}>{c.name} ({pesos(c.price_min)}–{pesos(c.price_max)})</option>)}
               </select>
               <input name="precio" type="number" required min={1} placeholder="Tu precio" className={campo} />
-              <p className="text-[13px] text-muted">Debe quedar dentro del rango de mercado que aparece junto al servicio.</p>
+              <p className="text-[13px] text-muted">Tú pones el precio. Te mostramos si quedas barato, en rango o caro vs el mercado.</p>
               <BotonEnvio enviando="Agregando…">Agregar servicio</BotonEnvio>
             </form>
           )}

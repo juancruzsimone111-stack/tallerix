@@ -22,7 +22,7 @@ export async function guardarServicio(form: FormData) {
   const { data: s } = await db().from("workshop_services").select("id, service_catalog(price_min, price_max)").eq("id", d.data.id).eq("workshop_id", taller.id).maybeSingle();
   if (!s) volver("/portal/servicios", { e: "datos_invalidos" });
   const cat = (s as unknown as { service_catalog: { price_min: number; price_max: number } }).service_catalog;
-  if (d.data.precio < Number(cat.price_min) || d.data.precio > Number(cat.price_max)) volver("/portal/servicios", { e: "precio_fuera_de_rango" });
+  if (d.data.precio <= 0 || d.data.precio > 200000) volver("/portal/servicios", { e: "precio_fuera_de_rango" });
   await db().from("workshop_services").update({ price: d.data.precio, duration_min: d.data.duracion, active: d.data.activo === "on" }).eq("id", d.data.id);
   revalidatePath("/portal/servicios");
   volver("/portal/servicios", { ok: "guardado" });
@@ -34,7 +34,7 @@ export async function agregarServicio(form: FormData) {
   if (!d.success) volver("/portal/servicios", { e: "datos_invalidos" });
   const { data: cat } = await db().from("service_catalog").select("price_min, price_max, base_duration_min").eq("id", d.data.catalogo).maybeSingle();
   if (!cat) volver("/portal/servicios", { e: "datos_invalidos" });
-  if (d.data.precio < Number(cat.price_min) || d.data.precio > Number(cat.price_max)) volver("/portal/servicios", { e: "precio_fuera_de_rango" });
+  if (d.data.precio <= 0 || d.data.precio > 200000) volver("/portal/servicios", { e: "precio_fuera_de_rango" });
   const { error } = await db().from("workshop_services").insert({ workshop_id: taller.id, catalog_id: d.data.catalogo, price: d.data.precio, duration_min: cat.base_duration_min, active: true });
   if (error) volver("/portal/servicios", { e: "ya_ofrecido" });
   revalidatePath("/portal/servicios");
