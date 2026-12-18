@@ -53,6 +53,8 @@ export async function registrarTaller(form: FormData) {
     const id = k.slice(2);
     return { catalogo: id, precio: Number(form.get(`p_${id}`)) };
   }).filter((s) => /^[0-9a-f-]{36}$/.test(s.catalogo) && s.precio > 0);
+  const sinPrecio = [...form.keys()].filter((k) => k.startsWith("s_")).some((k) => !(Number(form.get(`p_${k.slice(2)}`)) > 0));
+  if (sinPrecio) volver("/registro/taller", form, "servicio_sin_precio");
   if (!servicios.length) volver("/registro/taller", form, "servicios");
   await db().from("profiles").update({ full_name: d.data.nombre }).eq("id", u.id);
   const { error } = await db().rpc("registrar_taller", { p_profile: u.id, p_nombre: d.data.taller, p_direccion: d.data.direccion, p_rfc: d.data.rfc, p_telefono: d.data.telefono, p_servicios: servicios });

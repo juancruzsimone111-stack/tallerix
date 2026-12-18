@@ -34,17 +34,17 @@ export default async function RegistroTaller({ searchParams }: { searchParams: P
 
           <section className="rounded-xl border border-line bg-card p-6 sm:p-8">
             <h2 className="text-[18px] font-bold">Servicios y precios</h2>
-            <p className="mb-4 mt-1 text-[14px] text-muted">Marca lo que haces y pon tu precio cerrado. Debe quedar dentro del rango de mercado. Lo puedes cambiar después.</p>
+            <p className="mb-4 mt-1 text-[14px] text-muted">Marca lo que haces y pon tu precio cerrado. El precio es libre: tú lo decides. La IA de Tallerix te muestra un precio sugerido según el mercado y te asesora, pero no te obliga. Lo puedes cambiar cuando quieras.</p>
             <div className="divide-y divide-line">
               {(catalogo ?? []).map((c) => (
                 <div key={c.id} className="grid grid-cols-[auto_1fr_130px] items-center gap-3 py-3">
                   <input type="checkbox" name={`s_${c.id}`} id={`s_${c.id}`} className="h-5 w-5 accent-[var(--color-ind)]" />
                   <label htmlFor={`s_${c.id}`} className="cursor-pointer">
                     <b className="block text-[15px]">{c.name}</b>
-                    <span className="text-[13px] text-muted">{c.category} · referencia {pesos(c.price_min)} – {pesos(c.price_max)}</span>
+                    <span className="text-[13px] text-muted">{c.category} · sugerido {pesos(c.price_min)} – {pesos(c.price_max)}</span>
                   </label>
                   <input name={`p_${c.id}`} type="number" min={1} step={10} inputMode="numeric"
-                    defaultValue={Math.round((Number(c.price_min) + Number(c.price_max)) / 20) * 10} aria-label={`Precio de ${c.name}`} className={`${campo} h-10`} />
+                    placeholder={pesos(Math.round((Number(c.price_min) + Number(c.price_max)) / 20) * 10)} aria-label={`Precio de ${c.name}`} className={`${campo} h-10`} />
                 </div>
               ))}
             </div>

@@ -12,13 +12,15 @@ const fila = (a: string, b: string) => `<tr><td style="padding:6px 0;color:#5B64
  * Avisos al cliente (correo; WhatsApp cuando esté conectado). Nunca rompe el flujo: si algo falla, solo se registra.
  * Particular → su correo. Empresa → administradores y el conductor asignado.
  */
+const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch] as string);
+
 export async function avisarCliente(bookingId: string, evento: Evento, extra?: { descripcion?: string; precio?: number }) {
   try {
     const { data: b } = await db().from("bookings")
-      .select("id, scheduled_at, price, qr_code, company_id, customer_profile_id, vehicle_id, workshops(name, address), workshop_services(service_catalog(name)), vehicles(brand, model, driver_profile_id)")
+      .select("id, scheduled_at, price, qr_code, cancel_reason, company_id, customer_profile_id, vehicle_id, workshops(name, address), workshop_services(service_catalog(name)), vehicles(brand, model, driver_profile_id)")
       .eq("id", bookingId).maybeSingle();
     if (!b) return;
-    const r = b as unknown as { id: string; scheduled_at: string; price: number; qr_code: string; company_id: string | null; customer_profile_id: string | null;
+    const r = b as unknown as { id: string; scheduled_at: string; price: number; qr_code: string; cancel_reason: string | null; company_id: string | null; customer_profile_id: string | null;
       workshops: { name: string; address: string } | null; workshop_services: { service_catalog: { name: string } | null } | null; vehicles: { brand: string; model: string; driver_profile_id: string | null } | null };
     const ids = new Set<string>();
     let base = "https://tallerix.mx/mi/citas/";
@@ -44,7 +46,7 @@ export async function avisarCliente(bookingId: string, evento: Evento, extra?: {
       terminada: [`Tu auto está listo · revisa y aprueba`, `<p>${taller} terminó <b>${servicio}</b> y subió las fotos del trabajo. Tienes <b>24 horas</b> para aprobar o reportar un problema; si no respondes, el pago se libera solo.</p>${boton(link, "Revisar y aprobar")}`],
       extra: [`El taller propone un trabajo adicional`, `<p>${taller} encontró algo más en tu ${auto}:</p>${tabla(fila(escapar(extra?.descripcion ?? "Trabajo adicional"), pesos(extra?.precio ?? 0)))}<p>No se hace ni se cobra nada sin tu aprobación. Si no lo apruebas, terminan el servicio original al precio acordado.</p>${boton(link, "Responder")}`],
       aprobada: [`Servicio aprobado · garantía activa`, `<p>Aprobaste <b>${servicio}</b>. Tu garantía de 15 días ya está activa.</p>${boton(link, "Ver detalle")}`],
-      cancelada_taller: [`El taller canceló tu cita`, `<p>${taller} canceló tu cita de <b>${servicio}</b>. Te devolvemos el 100% de lo pagado.</p>${boton("https://tallerix.mx/inicio", "Agendar en otro taller")}`],
+      cancelada_taller: [`El taller canceló tu cita`, `<p>${taller} canceló tu cita de <b>${servicio}</b>.</p>${r.cancel_reason ? `<p><b>Motivo:</b> ${esc(r.cancel_reason)}</p>` : ""}<p>Te devolvemos el 100% de lo pagado.</p>${boton(base + r.id, "Ver detalle y agendar de nuevo")}`],
     };
     const [asunto, cuerpo] = m[evento];
     await enviarCorreo({ para, asunto, html: plantilla(asunto, cuerpo) });

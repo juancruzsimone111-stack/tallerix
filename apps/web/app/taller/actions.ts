@@ -1,4 +1,5 @@
 "use server";
+import { motivoDe } from "@/components/transparencia";
 
 import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -61,9 +62,10 @@ export async function terminar(form: FormData) {
 
 export async function cancelarTaller(form: FormData) {
   const { taller, c } = await citaDelTaller(form);
-  const motivo = String(form.get("motivo") ?? "").trim();
-  if (motivo.length < 5) redirect(`/taller/citas/${c.id}?e=datos_invalidos`);
-  const { error } = await db().rpc("taller_cancelar_cita", { p_workshop: taller.id, p_booking: c.id, p_reason: motivo.slice(0, 500) });
+  const motivo = motivoDe(form);
+  if (!motivo) redirect(`/taller/citas/${c.id}?e=motivo_requerido`);
+  const { error } = await db().rpc("taller_cancelar_cita", { p_workshop: taller.id, p_booking: c.id, p_reason: motivo });
+  if (!error) await avisarCliente(c.id, "cancelada_taller");
   revalidatePath("/taller");
   redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=cancelada"}`);
 }
@@ -121,4 +123,13 @@ export async function registrarFotos(citaId: string, rutas: string[]) {
   }
   revalidatePath(`/taller/citas/${c.id}`);
   return n ? { n } : { error: "foto_invalida" as const };
+}
+
+export async function responderDisputa(form: FormData) {
+  const { taller, c } = await citaDelTaller(form);
+  const respuesta = String(form.get("respuesta") ?? "").trim();
+  if (respuesta.length < 10) redirect(`/taller/citas/${c.id}?e=respuesta_corta`);
+  const { error } = await db().rpc("taller_responder_disputa", { p_workshop: taller.id, p_booking: c.id, p_respuesta: respuesta.slice(0, 2000) });
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=respuesta"}`);
 }

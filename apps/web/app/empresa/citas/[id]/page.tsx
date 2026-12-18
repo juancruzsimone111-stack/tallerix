@@ -6,6 +6,7 @@ import { CodigoQR } from "@/components/qr";
 import { Refrescar } from "@/components/refrescar";
 import { Adicionales, Checklist, SelectorEtiquetas } from "@/components/seguimiento";
 import { db } from "@/lib/db";
+import { CamposMotivo, CancelacionInfo, DisputaInfo, type Disputa } from "@/components/transparencia";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
 import { aprobar, calificar, cancelar, disputar, reclamarGarantia, resolverExtra } from "../../actions";
 
@@ -34,7 +35,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
     db().from("reviews").select("rating, comment, workshop_reply, tags").eq("booking_id", c.id).maybeSingle(),
     db().from("warranties").select("expires_at, claimed_at, status, claim_reason").eq("booking_id", c.id).maybeSingle(),
     db().from("penalties").select("target, amount, reason").eq("booking_id", c.id),
-    db().from("disputes").select("reason, status, resolution, created_at").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db().from("disputes").select("reason, status, resolution, created_at, workshop_response, workshop_responded_at").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const tarde = esTarde(c.scheduled_at);
   const garantiaVigente = garantia && !garantia.claimed_at && new Date(garantia.expires_at) > new Date();
@@ -49,15 +50,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
         <p className="text-[13px] text-muted">{c.direccion}</p>
       </Tarjeta>
 
-      {c.status === "cancelada" && (penal ?? []).length > 0 && (
-        <Tarjeta className="mt-3 border-warn-b">
-          {(penal ?? []).map((p, i) => (
-            <p key={i} className="text-[14px] text-warn-ink">
-              {p.target === "taller" ? <>El taller canceló con menos de 24 h. Recibiste <b>{pesos(Number(p.amount) / 2)}</b> de saldo a favor.</> : <>Cancelación con menos de 24 h: se cobró <b>{pesos(p.amount)}</b> (10%).</>}
-            </p>
-          ))}
-        </Tarjeta>
-      )}
+      {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="empresa" reagendar={"/empresa/agendar"} />}
 
       {c.status === "confirmada" && (
         <>
@@ -75,6 +68,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
                   Faltan menos de 24 h: cancelar ahora cuesta <b>{pesos(Math.round(c.price * 10) / 100)}</b> (10% del servicio).
                 </p>
               )}
+              <CamposMotivo rol="empresa" />
               <Boton type="submit" variante="peligro">Cancelar cita</Boton>
             </form>
           )}
@@ -125,9 +119,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
         ) : <p className="mt-4 text-[14px] text-muted">Un administrador de tu empresa revisará y aprobará el servicio.</p>
       )}
 
-      {c.status === "en_disputa" && disputa && (
-        <Tarjeta className="mt-4 border-err-b"><p className="text-[14px] text-err-ink"><b>Disputa en revisión.</b> Motivo: {disputa.reason}</p></Tarjeta>
-      )}
+      <DisputaInfo d={disputa as Disputa} vista="empresa" citaId={c.id} />
 
       {c.status === "aprobada" && (
         <>

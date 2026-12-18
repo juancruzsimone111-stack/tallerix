@@ -4,7 +4,9 @@ import { SubirFotos } from "@/components/subir-fotos";
 import { cita, esTarde, fotos, seguimiento } from "@/lib/citas";
 import { Adicionales } from "@/components/seguimiento";
 import { requiereTaller } from "@/lib/sesion";
-import { cancelarTaller, marcarTarea, proponerExtra, terminar } from "../../actions";
+import { cancelarTaller, marcarTarea, proponerExtra, responderDisputa, terminar } from "../../actions";
+import { db } from "@/lib/db";
+import { CamposMotivo, CancelacionInfo, DisputaInfo, type Disputa } from "@/components/transparencia";
 
 const OK: Record<string, string> = {
   llegada: "Vehículo recibido. El servicio quedó en proceso.",
@@ -12,6 +14,7 @@ const OK: Record<string, string> = {
   terminada: "Servicio terminado. El cliente tiene 24 h para aprobar; si no responde, se aprueba solo.",
   cancelada: "La cita se canceló y se avisó al cliente.",
   extra: "Enviamos el adicional al cliente. Espera su aprobación antes de hacerlo.",
+  respuesta: "Tu respuesta quedó guardada. El cliente y Tallerix ya la ven.",
 };
 
 export default async function CitaTaller({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; e?: string }> }) {
@@ -25,6 +28,10 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
   const tarde = esTarde(c.scheduled_at);
   const { tareas, adicionales } = await seguimiento(c.id);
   const pendienteExtra = adicionales.some((a) => a.status === "propuesto" || a.status === "por_pagar");
+  const [{ data: disputa }, { data: penal }] = await Promise.all([
+    db().from("disputes").select("reason, status, resolution, created_at, workshop_response, workshop_responded_at").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    c.status === "cancelada" ? db().from("penalties").select("target, amount").eq("booking_id", c.id) : Promise.resolve({ data: [] as { target: string; amount: number }[] }),
+  ]);
 
   return (
     <Pantalla titulo={c.servicio} sub={c.vehiculo} nav={navTaller} activo="/taller" atras="/taller">
@@ -101,11 +108,13 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
                 Faltan menos de 24 h: cancelar genera una penalización de <b>{pesos(Math.round(c.price * 10) / 100)}</b> (10%) que se descuenta de tu siguiente pago. La mitad se le abona al cliente.
               </p>
             )}
-            <input name="motivo" required minLength={5} placeholder="Motivo de la cancelación" className={input} />
+            <CamposMotivo rol="taller" />
             <Boton type="submit" variante="peligro" className="mt-2">Cancelar cita</Boton>
           </form>
         </>
       )}
+      {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="taller" />}
+      <DisputaInfo d={disputa as Disputa} vista="taller" responder={responderDisputa} citaId={c.id} />
     </Pantalla>
   );
 }

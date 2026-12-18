@@ -66,6 +66,7 @@ const dbErrors: Record<string, [number, string]> = {
   dispute_window_closed: [409, "La ventana de 24 horas para disputar ya cerró o la cita no está terminada."],
   invalid_state: [409, "La cita no está en el estado correcto para esta acción."],
   evidence_required: [409, "Se necesitan al menos 2 fotos de evidencia validadas."],
+  motivo_requerido: [422, "Falta el motivo de la cancelación: manda `reason` con al menos 3 caracteres."],
 };
 
 export function dbFail(message: string) {

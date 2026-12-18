@@ -1,4 +1,5 @@
 "use server";
+import { motivoDe } from "@/components/transparencia";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -116,7 +117,9 @@ export async function simularPago(form: FormData) {
 
 export async function cancelarParticular(form: FormData) {
   const { u, c } = await miCita(form);
-  const { error } = await db().rpc("cancelar_cita_particular", { p_profile: u.id, p_booking: c.id });
+  const motivo = motivoDe(form);
+  if (!motivo && c.status === "confirmada") volver(`/mi/citas/${c.id}`, { e: "motivo_requerido" });
+  const { error } = await db().rpc("cancelar_cita_particular", { p_profile: u.id, p_booking: c.id, p_reason: motivo });
   revalidatePath("/mi");
   volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "cancelada" });
 }

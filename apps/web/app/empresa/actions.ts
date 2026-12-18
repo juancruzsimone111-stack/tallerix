@@ -1,4 +1,5 @@
 "use server";
+import { motivoDe } from "@/components/transparencia";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -47,7 +48,9 @@ async function citaPropia(form: FormData, soloAdmin = true) {
 
 export async function cancelar(form: FormData) {
   const { empresa, c } = await citaPropia(form);
-  const { error } = await db().rpc("api_cancelar_cita", { p_company: empresa.id, p_booking: c.id });
+  const motivo = motivoDe(form);
+  if (!motivo) redirect(`/empresa/citas/${c.id}?e=motivo_requerido`);
+  const { error } = await db().rpc("api_cancelar_cita", { p_company: empresa.id, p_booking: c.id, p_reason: motivo });
   revalidatePath("/empresa");
   redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=cancelada"}`);
 }

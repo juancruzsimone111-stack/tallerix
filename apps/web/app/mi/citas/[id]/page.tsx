@@ -6,6 +6,7 @@ import { CodigoQR } from "@/components/qr";
 import { Refrescar } from "@/components/refrescar";
 import { Adicionales, Checklist, SelectorEtiquetas } from "@/components/seguimiento";
 import { db } from "@/lib/db";
+import { CamposMotivo, CancelacionInfo, DisputaInfo, type Disputa } from "@/components/transparencia";
 import { requiereParticular } from "@/lib/sesion";
 import { aprobarParticular as aprobar, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, simularPago, pagarConTarjeta, resolverExtraParticular as resolverExtra, simularPagoExtra, pagarExtraConTarjeta } from "../../actions";
 import { Cuenta } from "./cuenta";
@@ -38,7 +39,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
     db().from("reviews").select("rating, comment, workshop_reply, tags").eq("booking_id", c.id).maybeSingle(),
     db().from("warranties").select("expires_at, claimed_at, status, claim_reason").eq("booking_id", c.id).maybeSingle(),
     db().from("penalties").select("target, amount, reason").eq("booking_id", c.id),
-    db().from("disputes").select("reason, status, resolution, created_at").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db().from("disputes").select("reason, status, resolution, created_at, workshop_response, workshop_responded_at").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const tarde = esTarde(c.scheduled_at);
   const garantiaVigente = garantia && !garantia.claimed_at && new Date(garantia.expires_at) > new Date();
@@ -77,20 +78,13 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           </Tarjeta>
           <form action={cancelar} className="mt-4">
             <input type="hidden" name="cita" value={c.id} />
+            <input type="hidden" name="motivo_opcion" value="Cambio de horario o taller" />
             <Boton type="submit" variante="secundario">Cambiar de horario o taller</Boton>
           </form>
         </>
       )}
 
-      {c.status === "cancelada" && (penal ?? []).length > 0 && (
-        <Tarjeta className="mt-3 border-warn-b">
-          {(penal ?? []).map((p, i) => (
-            <p key={i} className="text-[14px] text-warn-ink">
-              {p.target === "taller" ? <>El taller canceló con menos de 24 h. Te devolvemos el 100% y Tallerix te da <b>{pesos(Number(p.amount) / 2)}</b> de compensación.</> : <>Cancelación con menos de 24 h: se cobró <b>{pesos(p.amount)}</b> (10%).</>}
-            </p>
-          ))}
-        </Tarjeta>
-      )}
+      {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="cliente" reagendar={`/mi/diagnostico?auto=${c.vehicle_id}`} />}
 
       {c.status === "confirmada" && (
         <>
@@ -108,6 +102,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
                   Faltan menos de 24 h: cancelar ahora cuesta <b>{pesos(Math.round(c.price * 10) / 100)}</b> (10% del servicio).
                 </p>
               )}
+              <CamposMotivo rol="cliente" />
               <Boton type="submit" variante="peligro">Cancelar cita</Boton>
             </form>
           )}
@@ -167,9 +162,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
         ) : null
       )}
 
-      {c.status === "en_disputa" && disputa && (
-        <Tarjeta className="mt-4 border-err-b"><p className="text-[14px] text-err-ink"><b>Disputa en revisión.</b> Motivo: {disputa.reason}</p></Tarjeta>
-      )}
+      <DisputaInfo d={disputa as Disputa} vista="cliente" citaId={c.id} />
 
       {c.status === "aprobada" && (
         <>

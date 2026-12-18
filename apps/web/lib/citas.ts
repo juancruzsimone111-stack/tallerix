@@ -15,10 +15,14 @@ export type Cita = {
   taller: string;
   direccion: string;
   vehiculo: string;
+  vehicle_id: string | null;
+  cancelled_by: "cliente" | "empresa" | "taller" | "sistema" | "tallerix" | null;
+  cancel_reason: string | null;
+  cancelled_at: string | null;
 };
 
 const SELECT =
-  "id, status, scheduled_at, price, qr_code, approval_deadline, checkin_at, completed_at, company_id, workshop_id," +
+  "id, status, scheduled_at, price, qr_code, approval_deadline, checkin_at, completed_at, company_id, workshop_id, vehicle_id, cancelled_by, cancel_reason, cancelled_at," +
   " workshops(name, address), workshop_services(service_catalog(name)), vehicles(fleet_code, brand, model, plate)";
 
 type Fila = Omit<Cita, "servicio" | "taller" | "direccion" | "vehiculo"> & {
@@ -30,7 +34,8 @@ type Fila = Omit<Cita, "servicio" | "taller" | "direccion" | "vehiculo"> & {
 const plana = (f: Fila): Cita => ({
   id: f.id, status: f.status, scheduled_at: f.scheduled_at, price: Number(f.price), qr_code: f.qr_code,
   approval_deadline: f.approval_deadline, checkin_at: f.checkin_at, completed_at: f.completed_at,
-  company_id: f.company_id, workshop_id: f.workshop_id,
+  company_id: f.company_id, workshop_id: f.workshop_id, vehicle_id: f.vehicle_id,
+  cancelled_by: f.cancelled_by, cancel_reason: f.cancel_reason, cancelled_at: f.cancelled_at,
   servicio: f.workshop_services?.service_catalog?.name ?? "Servicio",
   taller: f.workshops?.name ?? "", direccion: f.workshops?.address ?? "",
   vehiculo: f.vehicles ? `${f.vehicles.fleet_code ? `Unidad ${f.vehicles.fleet_code} · ` : ""}${f.vehicles.brand} ${f.vehicles.model}${f.vehicles.plate ? ` · ${f.vehicles.plate}` : ""}` : "",
