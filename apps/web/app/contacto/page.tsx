@@ -18,21 +18,26 @@ const ERR: Record<string, string> = {
 
 export default async function Contacto({ searchParams }: { searchParams: Promise<{ enviado?: string; e?: string; tipo?: string }> }) {
   const q = await searchParams;
-  const tipo = ["flota", "taller", "conductor", "prensa", "otro"].includes(q.tipo ?? "") ? q.tipo : "flota";
+  const tipo = ["flota", "taller", "conductor", "otro"].includes(q.tipo ?? "") ? q.tipo : "flota";
   return (
     <div className="min-h-dvh bg-surf text-ink">
       <SitioHeader />
       <main className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <h1 className="tracking-[-0.02em] text-[40px] font-semibold leading-tight text-ind-d">Hablemos</h1>
+          <h1 className="tracking-[-0.02em] text-[40px] font-semibold leading-tight text-ink">Hablemos</h1>
           <p className="mt-3 text-[17px] text-ink-2">Cuéntanos de tu flota, tu taller o tu duda. Te respondemos en menos de un día hábil.</p>
-          <div className="mt-8 space-y-4">
+          <p className="mt-8 mb-3 text-[14px] font-bold text-ink-2">Soy…</p>
+          <div className="space-y-3">
             {[
-              ["Empresas con flota", "Demostración del tablero, cuenta corriente e integración por API."],
-              ["Talleres", "Cómo sumarte a la red, comisiones y requisitos."],
-              ["Particulares", "Dudas sobre una cita, un pago o la garantía."],
-            ].map(([t, d]) => (
-              <div key={t} className="rounded-2xl border border-line bg-card p-5"><b className="text-[16px]">{t}</b><p className="text-[14px] text-muted">{d}</p></div>
+              ["flota", "Empresa con flota", "Demostración, cuenta corriente, aprobación de citas e integración por API."],
+              ["taller", "Taller", "Cómo sumarte, requisitos, comisión y pagos."],
+              ["conductor", "Particular o conductor", "Dudas sobre una cita, un pago, un reporte o la garantía."],
+              ["otro", "Prensa, alianzas u otro", "Cualquier otro tema."],
+            ].map(([v, t, d]) => (
+              <Link key={v} href={`/contacto?tipo=${v}`} scroll={false} aria-current={v === tipo ? "true" : undefined}
+                className={`block rounded-2xl border-2 p-5 ${v === tipo ? "border-ink bg-card" : "border-line bg-card hover:border-ink"}`}>
+                <b className="text-[16px]">{v === tipo ? "✓ " : ""}{t}</b><p className="text-[14px] text-muted">{d}</p>
+              </Link>
             ))}
           </div>
           <p className="mt-8 text-[15px]">También puedes escribir a <a href="mailto:hola@tallerix.mx" className="font-bold text-link">hola@tallerix.mx</a>.</p>
@@ -42,26 +47,17 @@ export default async function Contacto({ searchParams }: { searchParams: Promise
           {q.enviado ? (
             <div className="py-10 text-center">
               <p className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ok-l text-[28px] text-ok-ink">✓</p>
-              <h2 className="mt-4 tracking-[-0.02em] text-[28px] font-semibold text-ind-d">Mensaje enviado.</h2>
+              <h2 className="mt-4 tracking-[-0.02em] text-[28px] font-semibold text-ink">Mensaje enviado.</h2>
               <p className="mt-2 text-ink-2">Te respondemos pronto al correo que nos dejaste.</p>
               <Link href="/" className="mt-6 inline-block font-bold text-link">Volver al inicio</Link>
             </div>
           ) : (
             <form action={enviarContacto} className="grid gap-4 sm:grid-cols-2">
               {q.e && <p role="alert" className="rounded-xl border border-err-b bg-err-l px-4 py-3 text-[14px] font-bold text-err-ink sm:col-span-2">{ERR[q.e] ?? ERR.contacto_invalido}</p>}
-              <fieldset className="sm:col-span-2">
-                <legend className="mb-2 text-[14px] font-bold text-ink-2">Soy…</legend>
-                <div className="flex flex-wrap gap-2">
-                  {[["flota", "Empresa con flota"], ["taller", "Taller"], ["conductor", "Particular"], ["prensa", "Prensa o alianzas"], ["otro", "Otro"]].map(([v, l]) => (
-                    <label key={v} className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-[15px] font-bold has-[:checked]:border-ind has-[:checked]:bg-ind-l has-[:checked]:text-link">
-                      <input type="radio" name="tipo" value={v} defaultChecked={v === tipo} className="sr-only" />{l}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <input type="hidden" name="tipo" value={tipo} />
               <label className="block"><span className="mb-1.5 block text-[14px] font-bold text-ink-2">Nombre *</span><input name="nombre" required minLength={2} autoComplete="name" className={campo} /></label>
               <label className="block"><span className="mb-1.5 block text-[14px] font-bold text-ink-2">Correo *</span><input name="correo" type="email" required autoComplete="email" className={campo} /></label>
-              <label className="block"><span className="mb-1.5 block text-[14px] font-bold text-ink-2">Teléfono o WhatsApp</span><input name="telefono" type="tel" autoComplete="tel" className={campo} /></label>
+              <label className="block"><span className="mb-1.5 block text-[14px] font-bold text-ink-2">Teléfono</span><input name="telefono" type="tel" autoComplete="tel" className={campo} /></label>
               <label className="block"><span className="mb-1.5 block text-[14px] font-bold text-ink-2">Empresa o taller</span><input name="empresa" autoComplete="organization" className={campo} /></label>
               <label className="block sm:col-span-2"><span className="mb-1.5 block text-[14px] font-bold text-ink-2">Tamaño de la flota (si aplica)</span>
                 <select name="flota" className={campo} defaultValue="">

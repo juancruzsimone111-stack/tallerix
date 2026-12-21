@@ -2,23 +2,40 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./ui";
 import { Logotipo } from "./marca";
+import { usuarioActual } from "@/lib/sesion";
 
-/** Encabezado y pie de la web pública (tallerix.mx). */
-export function SitioHeader() {
+const SECCIONES = [["/#como-funciona", "Cómo funciona"], ["/#empieza", "Empieza aquí"], ["/#flotas", "Flotas"], ["/#talleres", "Talleres"], ["/#preguntas", "Preguntas"], ["/videos", "Videos"]];
+
+/** Encabezado de la web pública (tallerix.mx). Con sesión: "Mi cuenta" y "Cerrar sesión". */
+export async function SitioHeader() {
+  const conSesion = !!(await usuarioActual());
+  const acciones = conSesion ? (
+    <>
+      <Link href="/inicio" className="rounded-full bg-ind px-4 py-2 text-[15px] font-semibold text-white">Mi cuenta</Link>
+      <form action="/salir" method="post"><button className="rounded-full px-3 py-2 text-[15px] font-semibold text-ink hover:bg-ind-l">Cerrar sesión</button></form>
+    </>
+  ) : (
+    <>
+      <Link href="/entrar" className="rounded-full px-3 py-2 text-[15px] font-semibold text-ink hover:bg-ind-l">Entrar</Link>
+      <Link href="/entrar?destino=/registro" className="rounded-full bg-ind px-4 py-2 text-[15px] font-semibold text-white">Crear cuenta</Link>
+    </>
+  );
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surf/90 text-ink backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
-        <Link href="/" aria-label="Tallerix inicio" className="text-ink"><Logotipo alto={26} /></Link>
-        <nav className="hidden items-center gap-6 text-[15px] font-medium text-muted md:flex">
-          <Link href="/#como-funciona" className="hover:text-ink">Cómo funciona</Link>
-          <Link href="/#empieza" className="hover:text-ink">Empieza aquí</Link>
-          <Link href="/#flotas" className="hover:text-ink">Flotas</Link>
-          <Link href="/#talleres" className="hover:text-ink">Talleres</Link>
-          <Link href="/#preguntas" className="hover:text-ink">Preguntas</Link>
-          </nav>
-        <div className="flex items-center gap-2">
-          <Link href="/inicio" className="rounded-full px-4 py-2 text-[15px] font-semibold text-ink hover:bg-ind-l">Entrar</Link>
-          <Link href="/registro" className="hidden rounded-full bg-ind px-4 py-2 text-[15px] font-semibold text-white sm:inline-block">Crear cuenta</Link>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
+        <Link href="/" aria-label="Tallerix inicio" className="shrink-0 text-ink"><Logotipo alto={26} /></Link>
+        <nav className="hidden items-center gap-6 text-[15px] font-medium text-muted lg:flex">
+          {SECCIONES.map(([h, t]) => <Link key={h} href={h} className="hover:text-ink">{t}</Link>)}
+        </nav>
+        <div className="flex items-center gap-1.5">
+          {acciones}
+          <details className="relative lg:hidden">
+            <summary aria-label="Secciones" className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-full hover:bg-ind-l"><Icon name="menu" size={22} /></summary>
+            <nav className="absolute right-0 top-12 w-56 rounded-xl border border-line bg-card p-2 shadow-lg">
+              {SECCIONES.map(([h, t]) => <Link key={h} href={h} className="block rounded-lg px-3 py-2.5 text-[15px] font-medium hover:bg-ind-l">{t}</Link>)}
+              <Link href="/contacto" className="block rounded-lg px-3 py-2.5 text-[15px] font-medium hover:bg-ind-l">Contacto</Link>
+            </nav>
+          </details>
         </div>
       </div>
     </header>
@@ -48,7 +65,7 @@ export function SitioFooter() {
             <li><Link href="/registro/particular" className="hover:text-ink">Registrar mi auto</Link></li>
             <li><Link href="/registro/empresa" className="hover:text-ink">Registrar mi empresa</Link></li>
             <li><Link href="/registro/taller" className="hover:text-ink">Registrar mi taller</Link></li>
-            <li><Link href="/inicio" className="hover:text-ink">Entrar</Link></li>
+            <li><Link href="/entrar" className="hover:text-ink">Entrar</Link></li>
           </ul>
         </div>
         <div>
@@ -57,6 +74,7 @@ export function SitioFooter() {
             <li><a href="mailto:hola@tallerix.mx" className="hover:text-ink">hola@tallerix.mx</a></li>
             <li><Link href="/contacto" className="hover:text-ink">Escríbenos</Link></li>
             <li><Link href="/privacidad" className="hover:text-ink">Aviso de privacidad</Link></li>
+            <li><Link href="/terminos" className="hover:text-ink">Términos y condiciones</Link></li>
           </ul>
         </div>
       </div>

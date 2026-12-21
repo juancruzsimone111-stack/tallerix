@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pesos } from "@/components/app";
+import { Icon } from "@/components/ui";
 import { Empieza } from "@/components/empieza";
 import { Logotipo } from "@/components/marca";
 import { SitioFooter, SitioHeader } from "@/components/sitio";
 import { db } from "@/lib/db";
 
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Tallerix · Mantenimiento vehicular con precio cerrado en CDMX",
@@ -23,15 +23,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://tallerix.mx" },
 };
 
+// Cortas y al punto (W-03b). El detalle vive en /ayuda.
 const PREGUNTAS: [string, string][] = [
-  ["¿Cuánto cuesta usar Tallerix?", "Para clientes y empresas no hay costo de uso: pagas el precio del servicio que ves al agendar. La comisión la paga el taller, solo cuando el trabajo se aprueba."],
-  ["¿Qué pasa con mi dinero mientras reparan el auto?", "Queda protegido. El pago se aparta al agendar y se libera al taller solo cuando apruebas el trabajo. Si no respondes en 24 horas después de que el taller termina, se aprueba solo."],
-  ["¿Y si el trabajo no quedó bien?", "Puedes reportar un problema dentro de las 24 horas y el pago se detiene hasta que el equipo de Tallerix lo revise con las fotos del servicio. Además, cada servicio aprobado tiene 15 días de garantía."],
-  ["¿Puedo cancelar una cita?", "Sí. Con 24 horas o más de anticipación no se cobra nada. Con menos, se cobra el 10% del servicio, que se reparte entre el taller afectado y Tallerix. Si el taller cancela tarde, te devolvemos todo y te compensamos."],
-  ["¿Cómo elijo el taller?", "Ves el precio, el score del taller y la ubicación antes de agendar. Todos los talleres son verificados por nuestro equipo; los mejor calificados aparecen primero."],
-  ["¿Necesito descargar una app?", "No. Tallerix funciona desde el navegador del celular o la computadora, y la puedes instalar en tu pantalla de inicio como una app."],
-  ["Tengo una flota, ¿cómo pago?", "Cargas saldo a una cuenta corriente por transferencia SPEI y cada servicio se descuenta al aprobarlo. Recibes una sola factura mensual con todo lo consumido."],
-  ["Tengo un taller, ¿qué necesito para sumarme?", "Registrarte con tus datos, los servicios que haces con tu precio y tus horarios. Revisamos tu taller y te activamos en 1 a 2 días hábiles. Los primeros 90 días no pagas comisión."],
+  ["¿Cuánto cuesta usar Tallerix?", "Nada para clientes y empresas: pagas el precio del servicio. La comisión la paga el taller."],
+  ["¿Qué pasa con mi dinero?", "Queda retenido desde que agendas y el taller lo recibe cuando apruebas el trabajo."],
+  ["¿Y si el trabajo no quedó bien?", "Abres un reporte con fotos o video antes de aprobar y el pago se detiene. Además tienes 15 días de garantía."],
+  ["¿Puedo cambiar o cancelar?", "Sin costo hasta 24 horas antes. Con menos de 24 horas se cobra el 10% del servicio."],
+  ["¿Necesito descargar una app?", "No. Funciona en el navegador y la puedes instalar en tu pantalla de inicio."],
+  ["Tengo una flota, ¿cómo pago?", "Con saldo en cuenta corriente (SPEI) o tarjeta corporativa. Tú apruebas cada cita."],
+  ["Tengo un taller, ¿cómo me sumo?", "Te registras con RFC, constancia, ubicación y fotos. Te activamos en 1 a 2 días y los primeros 30 días no pagas comisión."],
 ];
 
 export default async function Home() {
@@ -56,10 +56,10 @@ export default async function Home() {
           <h1 className="mt-4 text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[68px]">
             Precio cerrado.<br />Pagas cuando<br />apruebas.
           </h1>
-          <p className="mt-6 max-w-md text-[18px] leading-relaxed text-ink-2">Mantenimiento en talleres verificados, con el dinero retenido hasta que el trabajo quedó bien.</p>
+          <p className="mt-6 max-w-md text-[18px] leading-relaxed text-ink-2">Mantenimiento en talleres verificados. Precio y tiempo a la vista antes de ir, y el dinero retenido hasta que el trabajo quedó bien.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/registro/particular" className="rounded-full bg-ind px-6 py-3.5 text-[16px] font-semibold text-white">Agendar un servicio</Link>
-            <Link href="#empieza" className="rounded-full border border-ink px-6 py-3.5 text-[16px] font-semibold">Cómo empezar</Link>
+            <Link href="/videos" className="inline-flex items-center gap-2 rounded-full border border-ink px-6 py-3.5 text-[16px] font-semibold"><span aria-hidden>▶</span> Ver cómo funciona</Link>
           </div>
           <p className="mt-5 text-[14px] text-muted">
             ¿Flota o taller? <Link href="/registro/empresa" className="font-semibold text-ink underline underline-offset-4">Empresas</Link> · <Link href="/registro/taller" className="font-semibold text-ink underline underline-offset-4">Talleres</Link>
@@ -76,7 +76,7 @@ export default async function Home() {
               <div className="flex justify-between"><span>Balatas delanteras</span><span className="cifra">$520.00</span></div>
               <div className="flex justify-between"><span>Mano de obra</span><span className="cifra">$330.00</span></div>
               <div className="flex justify-between text-muted"><span>Revisión de discos</span><span className="cifra">incluida</span></div>
-              <div className="flex justify-between text-muted"><span>Taller Narvarte · Score 92</span><span className="cifra">LUN 21 · 08:00</span></div>
+              <div className="flex justify-between gap-3 text-muted"><span className="whitespace-nowrap">Taller Narvarte · 4.8 ★</span><span className="cifra whitespace-nowrap">LUN 21 · 08:00</span></div>
             </div>
             <div className="perforado" />
             <div className="flex items-end justify-between px-6 py-5"><span className="font-semibold">Precio cerrado</span><span className="cifra text-[34px] font-medium leading-none">$850.00</span></div>
@@ -88,7 +88,7 @@ export default async function Home() {
       {/* Tres sellos */}
       <section className="border-y border-line">
         <div className="mx-auto grid max-w-6xl sm:grid-cols-3">
-          {[["$0", "extra sin tu aprobación"], ["24 h", "para revisar y aprobar"], ["15 días", "de garantía en cada servicio"]].map(([n, t], i) => (
+          {[["$0", "extra sin tu aprobación"], ["360°", "fotos, tiempos y estado en vivo"], ["15 días", "de garantía en cada servicio"]].map(([n, t], i) => (
             <div key={t} className={`px-5 py-8 ${i ? "border-t border-line sm:border-l sm:border-t-0" : ""}`}>
               <p className="cifra text-[36px] font-medium leading-none">{n}</p>
               <p className="mt-2 text-[15px] text-muted">{t}</p>
@@ -136,7 +136,7 @@ export default async function Home() {
             <p className="cifra text-[12px] uppercase tracking-[0.1em] text-tinta-muted">Para flotas</p>
             <h2 className="mt-3 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[44px]">Todas tus unidades. Un solo tablero.</h2>
             <ul className="mt-8 space-y-3 text-[16px]">
-              {["Saldo por SPEI, descuento al aprobar", "Conductores ven solo sus unidades", "Una factura al mes", "API para tu sistema"].map((t) => (
+              {["Tú apruebas cada cita antes de que se agende", "Saldo por SPEI o tarjeta corporativa", "Conductores entran con código y ven solo sus unidades", "Órdenes de trabajo, Excel y API"].map((t) => (
                 <li key={t} className="flex items-center gap-3"><span className="h-1.5 w-1.5 bg-senal" />{t}</li>
               ))}
             </ul>
@@ -152,21 +152,40 @@ export default async function Home() {
       </section>
 
       {/* Talleres */}
-      <section id="talleres" className="scroll-mt-20">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-2 lg:items-center">
-          <div className="order-2 border border-line bg-card lg:order-1">
-            {[["Tu precio", "$850", "En rango"], ["Comisión primeros 90 días", "0%", ""], ["Cobro", "al aprobar", "asegurado"], ["Tu score", "92", "Élite · 6%"]].map(([k, v, n], i) => (
-              <div key={k} className={`flex items-center justify-between px-6 py-5 ${i ? "border-t border-line" : ""}`}>
-                <span className="text-[15px] text-muted">{k}</span>
-                <span className="text-right"><span className="cifra text-[22px] font-medium">{v}</span>{n && <span className="ml-3 text-[13px] text-muted">{n}</span>}</span>
+      <section id="talleres" className="scroll-mt-20 border-t border-line">
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+            <div>
+              <p className="cifra text-[12px] uppercase tracking-[0.1em] text-muted">Para talleres</p>
+              <h2 className="mt-3 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[44px]">Más autos. Cobro asegurado. Agenda llena.</h2>
+              <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ink-2">Tú pones el precio, la duración y el cupo de cada servicio. Tallerix trae clientes particulares y flotas, retiene el pago y te lo libera al aprobar.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/registro/taller" className="rounded-full bg-ind px-6 py-3.5 text-[16px] font-semibold text-white">Registrar mi taller</Link>
+                <Link href="/contacto?tipo=taller" className="rounded-full border border-ink px-6 py-3.5 text-[16px] font-semibold">Tengo dudas</Link>
+              </div>
+            </div>
+            <div className="border border-line bg-card">
+              {[["Comisión los primeros 30 días", "0%", ""], ["Tu precio", "$850", "En rango"], ["Cobro", "al aprobar", "asegurado"], ["Tu calificación", "4.8", "★ en tu zona"]].map(([k, v, n], i) => (
+                <div key={k} className={`flex items-center justify-between px-6 py-5 ${i ? "border-t border-line" : ""}`}>
+                  <span className="text-[15px] text-muted">{k}</span>
+                  <span className="text-right"><span className="cifra text-[22px] font-medium">{v}</span>{n && <span className="ml-3 text-[13px] text-muted">{n}</span>}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["calendar", "Agenda ordenada", "Turnos alineados a la duración de cada servicio, con cupo diario y días cerrados."],
+              ["wallet", "Cobro sin perseguir", "El dinero ya está retenido. Ves cuándo se libera y cuándo llega a tu cuenta."],
+              ["equipo", "Clientes y flotas", "Particulares y empresas con unidades que vuelven cada mes."],
+              ["grafica", "Tu lugar en la zona", "Tu calificación, tu posición y consejos para subir."],
+            ].map(([ic, t, d]) => (
+              <div key={t} className="bg-card p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-ind-l text-ink"><Icon name={ic} size={22} /></span>
+                <h3 className="mt-4 text-[17px] font-semibold">{t}</h3>
+                <p className="mt-1 text-[14.5px] leading-relaxed text-muted">{d}</p>
               </div>
             ))}
-          </div>
-          <div className="order-1 lg:order-2">
-            <p className="cifra text-[12px] uppercase tracking-[0.1em] text-muted">Para talleres</p>
-            <h2 className="mt-3 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[44px]">Más autos. Cobro asegurado.</h2>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ink-2">Tú pones el precio. Nosotros traemos al cliente, retenemos el pago y te lo liberamos al aprobar.</p>
-            <Link href="/registro/taller" className="mt-8 inline-block rounded-full bg-ind px-6 py-3.5 text-[16px] font-semibold text-white">Registrar mi taller</Link>
           </div>
         </div>
       </section>
@@ -176,7 +195,7 @@ export default async function Home() {
         <section className="border-t border-line">
           <div className="mx-auto max-w-6xl px-5 py-20">
             <p className="cifra text-[12px] uppercase tracking-[0.1em] text-muted">Precios de referencia</p>
-            <h2 className="mt-3 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[44px]">Sabes cuánto antes de ir.</h2>
+            <h2 className="mt-3 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[44px]">Precio, tiempo y taller a la vista. Antes de salir de casa.</h2>
             <div className="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
               {catalogo.map((c) => (
                 <div key={c.name} className="flex items-center justify-between gap-4 bg-card px-6 py-5">
@@ -185,7 +204,7 @@ export default async function Home() {
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[13px] text-muted">Cada taller pone su precio; al agendar ves el precio final, cerrado.</p>
+            <p className="mt-3 text-[13px] text-muted">Rangos de mercado en CDMX. Cada taller pone su precio; al agendar ves el precio final, cuánto tarda y las fotos del taller.</p>
           </div>
         </section>
       )}

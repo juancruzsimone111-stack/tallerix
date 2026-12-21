@@ -105,3 +105,6 @@ body {
     transition: none !important;
   }
 }
+
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { [class*="animate-"] { animation: none !important; } }

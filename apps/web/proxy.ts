@@ -12,7 +12,12 @@ export async function proxy(request: NextRequest) {
       setAll: (lista) => {
         lista.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        lista.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        // Sin "mantener sesión": las cookies de sesión duran hasta cerrar el navegador.
+        const corta = request.cookies.get("tlx_corta")?.value === "1";
+        lista.forEach(({ name, value, options }) => {
+          const o = corta && value ? { ...options, maxAge: undefined, expires: undefined } : options;
+          response.cookies.set(name, value, o);
+        });
       },
     },
   });
@@ -22,6 +27,10 @@ export async function proxy(request: NextRequest) {
     const destino = new URL("/entrar", request.url);
     destino.searchParams.set("destino", ruta + request.nextUrl.search);
     return NextResponse.redirect(destino);
+  }
+  // Recordar la última pantalla privada para volver ahí al entrar de nuevo.
+  if (data.user && PRIVADAS.some((p) => ruta === p || ruta.startsWith(p + "/")) && request.method === "GET" && ruta !== "/inicio") {
+    response.cookies.set("tlx_ultima", ruta + request.nextUrl.search, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 30, path: "/" });
   }
   return response;
 }

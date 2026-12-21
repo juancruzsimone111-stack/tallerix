@@ -54,6 +54,8 @@ const ERRORES: Record<string, string> = {
   codigo_invalido: "El código no es válido o ya venció. Pide uno nuevo.",
   codigo_usado: "Ese código de invitación ya se usó. Pide uno nuevo a tu gestor de flota.",
   codigo_vencido: "Ese código venció (dura 24 horas). Pide uno nuevo a tu gestor de flota.",
+  terminos_requeridos: "Para entrar, acepta los términos y el aviso de privacidad.",
+  espera_reenvio: "Espera un minuto antes de pedir otro código.",
   rfc_requerido: "El RFC es obligatorio.",
   ubicacion_requerida: "Confirma la ubicación del taller en el mapa.",
   campo_csf: "Sube tu constancia de situación fiscal.",
@@ -128,6 +130,7 @@ const OKS: Record<string, string> = {
   acreditada: "Recarga acreditada al saldo de la empresa.",
   rechazada: "Recarga rechazada.",
   resuelta: "Disputa resuelta y dinero movido.",
+  reenviado: "Te mandamos un código nuevo. El anterior ya no sirve.",
 };
 export const mensajeOk = (codigo?: string) => (codigo ? OKS[codigo] ?? null : null);
 
