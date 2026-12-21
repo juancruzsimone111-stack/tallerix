@@ -35,7 +35,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
             </p>
             <form action={verificarCodigo} className="mb-4">
               <Campo label="Código">
-                <input name="codigo" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus
+                <input name="codigo" inputMode="numeric" autoComplete="one-time-code" maxLength={8} required autoFocus
                   className={`${input} cifra text-center font-bold tracking-[0.4em] text-[22px]`} placeholder="000000" />
               </Campo>
               <BotonEnvio enviando="Entrando…">Entrar</BotonEnvio>
