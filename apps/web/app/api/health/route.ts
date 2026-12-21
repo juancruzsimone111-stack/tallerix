@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { generateText } from "ai";
 export const dynamic = "force-dynamic";
 
 /** Chequeo de configuración. Nunca devuelve valores secretos, solo si existen y su tipo. */
-export async function GET() {
+export async function GET(req: Request) {
   const raw = process.env.SUPABASE_SECRET_KEY ?? "";
   const key = raw.replace(/\s+/g, "");
   const tipo = key.startsWith("sb_secret_") ? "secret" : key.startsWith("sb_publishable_") ? "publishable" : key ? "otro" : "falta";
@@ -35,14 +36,14 @@ export async function GET() {
       facturapi = r.ok ? "ok" : `error_${r.status}`;
     } catch { facturapi = "sin_conexion"; }
   }
-  // IA (AI Gateway): consulta de saldo, sin generar texto
-  const gk = (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || "").trim();
-  let ia = gk ? "sin_probar" : "falta";
-  if (gk) {
+  // IA (AI Gateway): solo con ?ia=1 hace una llamada mínima con el modelo del clasificador
+  const modelo = process.env.TALLERIX_MODELO_CLASIFICADOR ?? "anthropic/claude-haiku-5.5";
+  let ia = "sin_probar";
+  if (new URL(req.url).searchParams.get("ia") === "1") {
     try {
-      const r = await fetch("https://ai-gateway.vercel.sh/v1/credits", { headers: { Authorization: `Bearer ${gk}` } });
-      ia = r.ok ? "ok" : `error_${r.status}`;
-    } catch { ia = "sin_conexion"; }
+      const r = await generateText({ model: modelo, prompt: "Responde solo: ok", maxOutputTokens: 5 });
+      ia = r.text ? "ok" : "sin_respuesta";
+    } catch (e) { ia = "error: " + String((e as Error)?.name ?? "desconocido").slice(0, 60); }
   }
   const pk = (process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "").trim();
   return NextResponse.json({
@@ -51,6 +52,7 @@ export async function GET() {
     correo_remitente: Boolean(process.env.CORREO_REMITENTE),
     facturapi,
     ia,
+    modelo_ia: modelo,
     stripe_key: stipo,
     stripe_key_ascii: /^[\x21-\x7e]*$/.test(skey),
     stripe,
