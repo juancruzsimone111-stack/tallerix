@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateText } from "ai";
+import * as Sentry from "@sentry/nextjs";
 export const dynamic = "force-dynamic";
 
 /** Chequeo de configuración. Nunca devuelve valores secretos, solo si existen y su tipo. */
@@ -45,6 +46,12 @@ export async function GET(req: Request) {
       ia = r.text ? "ok" : "sin_respuesta";
     } catch (e) { ia = "error: " + String((e as Error)?.name ?? "") + " · " + String((e as Error)?.message ?? "").replace(/(sk|vck|Bearer)[\w\- ]+/g, "***").slice(0, 220); }
   }
+  // Sentry: con ?sentry=1 manda un mensaje de prueba
+  let sentry = (process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN) ? "configurado" : "falta";
+  if (sentry === "configurado" && new URL(req.url).searchParams.get("sentry") === "1") {
+    Sentry.captureMessage("Prueba de conexión desde /api/health", "info");
+    sentry = (await Sentry.flush(3000)) ? "enviado" : "sin_confirmar";
+  }
   const pk = (process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "").trim();
   return NextResponse.json({
     stripe_publicable: pk.startsWith("pk_test_") ? "prueba" : pk.startsWith("pk_live_") ? "real" : pk ? "otro" : "falta",
@@ -52,6 +59,8 @@ export async function GET(req: Request) {
     correo_remitente: Boolean(process.env.CORREO_REMITENTE),
     facturapi,
     ia,
+    sentry,
+    posthog: process.env.NEXT_PUBLIC_POSTHOG_KEY ? "configurado" : "falta",
     modelo_ia: modelo,
     stripe_key: stipo,
     stripe_key_ascii: /^[\x21-\x7e]*$/.test(skey),
