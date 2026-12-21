@@ -16,5 +16,5 @@ export const tipoDeRuta = (r: string): "foto" | "video" => (/\.(mp4|mov|webm)$/i
 export async function urlsFirmadas(bucket: "medios" | "documentos" | "evidencias", rutas: string[]) {
   if (!rutas.length) return {} as Record<string, string>;
   const { data } = await db().storage.from(bucket).createSignedUrls(rutas, 3600);
-  return Object.fromEntries((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path ?? "", d.signedUrl]));
+  return Object.fromEntries((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path ?? "", d.signedUrl as string])) as Record<string, string>;
 }

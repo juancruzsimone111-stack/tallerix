@@ -32,12 +32,22 @@ export const menuPortal: ItemMenu[] = [
   { href: "/ayuda", label: "Ayuda e instructivos", icon: "documento" },
 ];
 
-export const menuAdmin: ItemMenu[] = [
-  { href: "/admin", label: "Pendientes", icon: "alert" },
-  { href: "/admin/recargas", label: "Recargas", icon: "wallet" },
-  { href: "/admin/disputas", label: "Disputas", icon: "shield" },
-  { href: "/admin/talleres", label: "Talleres", icon: "pin" },
-  { href: "/admin/contactos", label: "Contactos web", icon: "user" },
+export const menuAdmin: (ItemMenu & { area: string })[] = [
+  { href: "/admin", label: "Inicio", icon: "home", area: "inicio" },
+  { href: "/admin/metricas", label: "Métricas", icon: "grafica", area: "metricas" },
+  { href: "/admin/citas", label: "Citas", icon: "calendar", area: "citas" },
+  { href: "/admin/disputas", label: "Disputas", icon: "alert", area: "disputas" },
+  { href: "/admin/garantias", label: "Garantías", icon: "shield", area: "garantias" },
+  { href: "/admin/talleres", label: "Talleres", icon: "llave", area: "talleres" },
+  { href: "/admin/empresas", label: "Empresas", icon: "truck", area: "empresas" },
+  { href: "/admin/usuarios", label: "Usuarios", icon: "user", area: "usuarios" },
+  { href: "/admin/recargas", label: "Recargas", icon: "wallet", area: "recargas" },
+  { href: "/admin/pagos", label: "Dinero en custodia", icon: "card", area: "pagos" },
+  { href: "/admin/facturacion", label: "Facturación", icon: "documento", area: "facturacion" },
+  { href: "/admin/contactos", label: "Contactos y reclamos", icon: "campana", area: "contactos" },
+  { href: "/admin/ia", label: "Monitor de IA", icon: "asistente", area: "ia" },
+  { href: "/admin/ayuda", label: "Instructivos y FAQ", icon: "lista", area: "ayuda" },
+  { href: "/admin/equipo", label: "Equipo Tallerix", icon: "equipo", area: "equipo" },
 ];
 
 /** Estructura de escritorio: menú lateral (en celular se vuelve un menú desplegable arriba). */

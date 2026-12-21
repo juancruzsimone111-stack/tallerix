@@ -10,7 +10,7 @@ export default async function CobrosPortal() {
   const { u, taller } = await requiereTaller();
   const { cobros, neto, comision, retenido, deudas } = await cobrosDelTaller(taller.id);
   const pendiente = deudas.reduce((t, d) => t + Number(d.remaining), 0);
-  const { data: facturas } = await db().from("workshop_invoices").select("id, period, total, pdf_url, xml_url, status").eq("workshop_id", taller.id).order("period", { ascending: false }).limit(24).then((r) => r, () => ({ data: [] as { id: string; period: string; total: number; pdf_url: string | null; xml_url: string | null; status: string }[] }));
+  const { data: facturas } = await db().from("workshop_invoices").select("id, period, kind, total, facturapi_id, status").eq("workshop_id", taller.id).order("period", { ascending: false }).limit(24).then((r) => r, () => ({ data: [] as { id: string; period: string; kind: string; total: number; facturapi_id: string | null; status: string }[] }));
 
   return (
     <ShellPortal taller={taller.nombre} esAdmin={u.esAdmin} activo="/portal/cobros" titulo="Cobros" sub="Pagos liberados, comisiones y descuentos"
@@ -39,7 +39,7 @@ export default async function CobrosPortal() {
         <Panel titulo="Facturas de Tallerix (comisiones y penalizaciones)">
           {!(facturas ?? []).length ? <p className="text-[14px] text-muted">Tallerix te emite un CFDI mensual por las comisiones cobradas y, si las hubo, por penalizaciones. Aparecerán aquí con su PDF y XML. Tú facturas cada servicio a tu cliente.</p> : (
             <ul className="divide-y divide-line text-[14px]">
-              {(facturas ?? []).map((f) => <li key={f.id} className="flex justify-between py-2.5"><span>{f.period} · {f.status}</span><span className="flex gap-3"><b className="cifra">{pesos(f.total)}</b>{f.pdf_url && <a href={f.pdf_url} className="font-bold text-link">PDF</a>}{f.xml_url && <a href={f.xml_url} className="font-bold text-link">XML</a>}</span></li>)}
+              {(facturas ?? []).map((f) => <li key={f.id} className="flex justify-between py-2.5"><span>{f.period} · {f.kind === "comision" ? "Comisiones" : "Penalizaciones"}</span><span className="flex gap-3"><b className="cifra">{pesos(f.total)}</b>{f.facturapi_id && <><a href={`/admin/facturacion/descarga?id=${f.facturapi_id}&f=pdf`} className="font-bold text-link">PDF</a><a href={`/admin/facturacion/descarga?id=${f.facturapi_id}&f=xml`} className="font-bold text-link">XML</a></>}</span></li>)}
             </ul>
           )}
         </Panel>
