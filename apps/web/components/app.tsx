@@ -144,7 +144,7 @@ export const navEmpresa: Nav[] = [
 export const navParticular: Nav[] = [
   { href: "/mi", label: "Inicio", icon: "home" },
   { href: "/mi/citas", label: "Citas", icon: "calendar" },
-  { href: "/mi/autos", label: "Garaje", icon: "garaje" },
+  { href: "/mi/autos", label: "Vehículos", icon: "car" },
   { href: "/perfil", label: "Perfil", icon: "user" },
 ];
 export const navTaller: Nav[] = [
@@ -154,8 +154,19 @@ export const navTaller: Nav[] = [
 ];
 
 /** Pantalla de la app: banda índigo arriba (modo claro B / índigo profundo en oscuro C) y menú abajo. */
-export function Pantalla({ titulo, sub, nav, activo, atras, children }: {
-  titulo: string; sub?: string; nav?: Nav[]; activo?: string; atras?: string; children: ReactNode;
+type ItemMenu = { href: string; label: string };
+/** Menú de cuenta según el espacio (particular, empresa o taller). */
+function menuDe(nav?: Nav[]): ItemMenu[] {
+  const base = nav?.[0]?.href ?? "";
+  const comunes = [{ href: "/perfil", label: "Mi perfil y avisos" }, { href: "/ayuda", label: "Ayuda e instructivos" }, { href: "/inicio", label: "Menú principal" }];
+  if (base.startsWith("/mi")) return [{ href: "/mi/autos", label: "Mis vehículos" }, { href: "/mi/autos?nuevo=1", label: "Agregar otro vehículo" }, { href: "/mi/citas?ver=todas", label: "Historial de citas" }, ...comunes];
+  if (base.startsWith("/empresa")) return [{ href: "/empresa/pendientes", label: "Pendientes de aprobar" }, { href: "/empresa/vehiculos", label: "Vehículos de la flota" }, { href: "/flota", label: "Back office (computadora)" }, ...comunes];
+  if (base.startsWith("/taller")) return [{ href: "/taller/cobros", label: "Cobros" }, { href: "/portal", label: "Back office (computadora)" }, ...comunes];
+  return comunes;
+}
+
+export function Pantalla({ titulo, sub, nav, activo, atras, alertas, children }: {
+  titulo: string; sub?: string; nav?: Nav[]; activo?: string; atras?: string; alertas?: { n: number; href: string }; children: ReactNode;
 }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surf text-ink md:my-4 md:min-h-[calc(100dvh-2rem)] md:overflow-hidden md:rounded-3xl md:border md:border-line">
@@ -167,11 +178,29 @@ export function Pantalla({ titulo, sub, nav, activo, atras, children }: {
             </Link>
           )}
           <Logotipo alto={20} />
+          <span className="flex-1" />
+          {alertas && (
+            <Link href={alertas.href} aria-label={`${alertas.n} pendientes`} className="relative grid h-9 w-9 place-items-center rounded-full">
+              <Icon name="bell" size={22} />
+              {alertas.n > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-senal px-1 text-[11px] font-bold text-white">{alertas.n}</span>}
+            </Link>
+          )}
+          {nav && (
+            <details className="relative">
+              <summary aria-label="Menú" className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-full [&::-webkit-details-marker]:hidden">
+                <Icon name="menu" size={22} />
+              </summary>
+              <div className="absolute right-0 z-30 mt-2 w-60 overflow-hidden rounded-xl border border-line bg-card py-1 text-ink shadow-lg">
+                {menuDe(nav).map((m) => <Link key={m.href} href={m.href} className="block px-4 py-2.5 text-[15px] hover:bg-surf">{m.label}</Link>)}
+                <form action="/salir" method="post" className="border-t border-line"><button className="w-full px-4 py-2.5 text-left text-[15px] text-err-ink hover:bg-surf">Cerrar sesión</button></form>
+              </div>
+            </details>
+          )}
         </div>
         <h1 className="mt-4 text-[28px] font-semibold leading-[1.1] tracking-[-0.02em]">{titulo}</h1>
         {sub && <p className="mt-1 text-[14px] text-band-muted">{sub}</p>}
       </header>
-      <main className="flex-1 px-5 py-5">{children}</main>
+      <main className="flex-1 px-5 pb-8 pt-5">{children}</main>
       {nav && (
         <nav className="sticky bottom-0 grid border-t border-line bg-card pb-[max(env(safe-area-inset-bottom),12px)] pt-2" style={{ gridTemplateColumns: `repeat(${nav.length}, 1fr)` }}>
           {nav.map((n) => (

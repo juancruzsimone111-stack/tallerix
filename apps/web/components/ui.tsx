@@ -69,6 +69,9 @@ const paths: Record<string, ReactNode> = {
   buscar: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
   asistente: <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z" />,
   salir: <path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10" />,
+  truck: <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01" />,
+  bell: <path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   garaje: <path d="M3 10l9-6 9 6v10H3zM7 20v-6h10v6M7 17h10" />,
   verificacion: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>,
   car: (
