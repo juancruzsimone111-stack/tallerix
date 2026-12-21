@@ -15,17 +15,21 @@ export const menuFlota: ItemMenu[] = [
   { href: "/flota/centros", label: "Centros de costo", icon: "pin" },
   { href: "/flota/facturas", label: "Facturas", icon: "card" },
   { href: "/flota/configuracion", label: "Configuración", icon: "shield" },
+  { href: "/ayuda", label: "Ayuda e instructivos", icon: "documento" },
 ];
 
 export const menuPortal: ItemMenu[] = [
   { href: "/portal", label: "Tablero", icon: "home" },
+  { href: "/portal/casos", label: "Casos abiertos", icon: "bell" },
   { href: "/portal/agenda", label: "Agenda", icon: "calendar" },
-  { href: "/portal/servicios", label: "Servicios y precios", icon: "card" },
+  { href: "/portal/servicios", label: "Servicios y repuestos", icon: "card" },
   { href: "/portal/horarios", label: "Horarios", icon: "clock" },
   { href: "/portal/cobros", label: "Cobros", icon: "wallet" },
   { href: "/portal/resenas", label: "Reseñas", icon: "star" },
-  { href: "/portal/score", label: "Score y ranking", icon: "grafica" },
-  { href: "/portal/perfil", label: "Perfil del taller", icon: "shield" },
+  { href: "/portal/score", label: "Puntuación y ranking", icon: "grafica" },
+  { href: "/portal/perfil", label: "Talleres y perfil", icon: "shield" },
+  { href: "/portal/equipo", label: "Equipo y roles", icon: "equipo" },
+  { href: "/ayuda", label: "Ayuda e instructivos", icon: "documento" },
 ];
 
 export const menuAdmin: ItemMenu[] = [

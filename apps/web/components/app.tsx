@@ -58,6 +58,7 @@ const ERRORES: Record<string, string> = {
   confirmar_borrado: "Para borrar tu cuenta escribe BORRAR en mayúsculas.",
   cuenta_con_citas: "Tienes citas abiertas. Termínalas o cancélalas antes de borrar tu cuenta.",
   archivo_invalido: "No pudimos leer el archivo. Usa la plantilla de Excel (.xlsx, máximo 2,000 filas).",
+  extra_sin_servicio: "Elige el trabajo de tu catálogo. Si no lo tienes, agrégalo primero en Servicios y precios.",
   terminos_requeridos: "Para entrar, acepta los términos y el aviso de privacidad.",
   espera_reenvio: "Espera un minuto antes de pedir otro código.",
   rfc_requerido: "El RFC es obligatorio.",

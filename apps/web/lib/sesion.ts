@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { authClient } from "./supabase-server";
 import { db } from "./db";
@@ -67,7 +68,9 @@ export async function requiereEmpresa() {
 
 export async function requiereTaller() {
   const u = await requiereUsuario();
-  const taller = u.talleres[0];
+  // Redes de talleres: se trabaja con la sucursal elegida (cookie), o la primera
+  const elegido = (await cookies()).get("tlx_taller")?.value;
+  const taller = u.talleres.find((t) => t.id === elegido) ?? u.talleres[0];
   if (!taller) redirect("/inicio");
   return { u, taller };
 }

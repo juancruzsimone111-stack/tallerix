@@ -7,6 +7,8 @@ import { db } from "./db";
  */
 export type Cobro = {
   id: string;
+  cita: string | null;
+  orden: string | null;
   fecha: string | null;
   servicio: string;
   tipo: "servicio" | "disputa_parcial" | "compensacion";
@@ -17,8 +19,8 @@ export type Cobro = {
 };
 
 type Fila = {
-  id: string; released_at: string | null; amount: number; status: string;
-  bookings: { status: string; scheduled_at: string; cancelled_at: string | null; workshop_services: { service_catalog: { name: string } | null } | null } | null;
+  id: string; released_at: string | null; amount: number; status: string; booking_id: string;
+  bookings: { status: string; work_order: string | null; scheduled_at: string; cancelled_at: string | null; workshop_services: { service_catalog: { name: string } | null } | null } | null;
   payment_splits: { recipient: string; amount: number; rate: number }[];
 };
 
@@ -31,9 +33,9 @@ export const TIPO_COBRO: Record<Cobro["tipo"], string> = {
 export async function cobrosDelTaller(tallerId: string, limite = 200) {
   const [{ data }, { data: retenidos }, { data: deudas }] = await Promise.all([
     db().from("payments")
-      .select("id, released_at, amount, status, bookings!inner(workshop_id, status, scheduled_at, cancelled_at, workshop_services(service_catalog(name))), payment_splits(recipient, amount, rate)")
+      .select("id, booking_id, released_at, amount, status, bookings!inner(workshop_id, work_order, status, scheduled_at, cancelled_at, workshop_services(service_catalog(name))), payment_splits(recipient, amount, rate)")
       .eq("bookings.workshop_id", tallerId).in("status", ["liberado", "reembolso_parcial"]).limit(limite),
-    db().from("payments").select("amount, bookings!inner(workshop_id)").eq("bookings.workshop_id", tallerId).eq("status", "retenido"),
+    db().from("payments").select("amount, booking_id, bookings!inner(workshop_id, work_order, status, approval_deadline, workshop_services(service_catalog(name)))").eq("bookings.workshop_id", tallerId).eq("status", "retenido"),
     db().from("workshop_deductions").select("id, reason, amount, remaining, created_at").eq("workshop_id", tallerId).order("created_at", { ascending: false }),
   ]);
   const suma = (f: Fila, cond: (s: Fila["payment_splits"][number]) => boolean) => f.payment_splits.filter(cond).reduce((t, s) => t + Number(s.amount), 0);
@@ -42,7 +44,7 @@ export async function cobrosDelTaller(tallerId: string, limite = 200) {
       const cancelada = f.bookings?.status === "cancelada";
       const tipo: Cobro["tipo"] = cancelada ? "compensacion" : f.status === "reembolso_parcial" ? "disputa_parcial" : "servicio";
       return {
-        id: f.id,
+        id: f.id, cita: f.booking_id ?? null, orden: f.bookings?.work_order ?? null,
         fecha: f.released_at ?? f.bookings?.cancelled_at ?? f.bookings?.scheduled_at ?? null,
         servicio: f.bookings?.workshop_services?.service_catalog?.name ?? "Servicio",
         tipo,
@@ -60,6 +62,10 @@ export async function cobrosDelTaller(tallerId: string, limite = 200) {
     neto: cobros.reduce((t, c) => t + c.neto, 0),
     comision: cobros.reduce((t, c) => t + c.comision, 0),
     retenido: (retenidos ?? []).reduce((t, p) => t + Number(p.amount), 0),
+    // Pagos retenidos que esperan algo (aprobación del cliente o una disputa) — van primero
+    enEspera: ((retenidos ?? []) as unknown as { amount: number; booking_id: string; bookings: { work_order: string | null; status: string; approval_deadline: string | null; workshop_services: { service_catalog: { name: string } | null } | null } }[])
+      .filter((p) => ["terminada", "en_disputa"].includes(p.bookings.status))
+      .map((p) => ({ cita: p.booking_id, orden: p.bookings.work_order, servicio: p.bookings.workshop_services?.service_catalog?.name ?? "Servicio", monto: Number(p.amount), estado: p.bookings.status, limite: p.bookings.approval_deadline })),
     deudas: deudas ?? [],
   };
 }

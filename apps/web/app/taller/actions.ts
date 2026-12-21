@@ -8,7 +8,9 @@ import { codigoDeError } from "@/components/app";
 import { cita } from "@/lib/citas";
 import { db } from "@/lib/db";
 import { requiereTaller } from "@/lib/sesion";
-import { avisarCliente } from "@/lib/avisos";
+import { avisarCliente, avisarGestores } from "@/lib/avisos";
+import { guardarMedia } from "@/lib/media";
+import { rutasDe } from "@/lib/archivos";
 
 const TIPOS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 
@@ -77,12 +79,26 @@ export async function marcarTarea(form: FormData) {
   redirect(`/taller/citas/${c.id}${error ? `?e=${codigoDeError(error.message)}` : ""}`);
 }
 
+/** El adicional sale de los servicios del taller (precio ya cargado) y lleva foto obligatoria de lo encontrado. */
 export async function proponerExtra(form: FormData) {
-  const { taller, c } = await citaDelTaller(form);
-  const desc = String(form.get("descripcion") ?? "").trim();
-  const precio = Number(String(form.get("precio") ?? "").replace(/[^\d.]/g, ""));
-  const { error } = await db().rpc("taller_proponer_extra", { p_workshop: taller.id, p_booking: c.id, p_desc: desc.slice(0, 300), p_precio: precio });
-  if (!error) await avisarCliente(c.id, "extra", { descripcion: desc, precio });
+  const { u, taller, c } = await citaDelTaller(form);
+  const servicio = String(form.get("servicio_taller") ?? "");
+  const { data: s } = await db().from("workshop_services").select("id, price, service_catalog(name)").eq("id", servicio).eq("workshop_id", taller.id).eq("active", true).maybeSingle();
+  if (!s) redirect(`/taller/citas/${c.id}?e=extra_sin_servicio`);
+  const fotos = rutasDe(form.get("medios"), u.id);
+  if (!fotos.length) redirect(`/taller/citas/${c.id}?e=evidencia_requerida`);
+  const nota = String(form.get("descripcion") ?? "").trim();
+  const nombre = (s as unknown as { service_catalog: { name: string } | null }).service_catalog?.name ?? "Trabajo adicional";
+  const desc = (nota ? `${nombre} — ${nota}` : nombre).slice(0, 300);
+  const precio = Number(s.price);
+  const { data: x, error } = await db().rpc("taller_proponer_extra", { p_workshop: taller.id, p_booking: c.id, p_desc: desc, p_precio: precio });
+  if (!error) {
+    const id = (x as { id?: string } | null)?.id ?? (await db().from("booking_extras").select("id").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle()).data?.id;
+    if (id) await db().from("booking_extras").update({ evidence_url: `medios/${fotos[0]}` }).eq("id", id);
+    await guardarMedia({ cita: c.id, sujeto: "adicional", sujetoId: id ?? null, usuario: u.id, rol: "taller", valor: form.get("medios") });
+    await avisarCliente(c.id, "extra", { descripcion: desc, precio });
+    if (c.company_id) await avisarGestores(c.company_id, c.id);
+  }
   revalidatePath(`/taller/citas/${c.id}`);
   redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=extra"}`);
 }
@@ -127,9 +143,21 @@ export async function registrarFotos(citaId: string, rutas: string[]) {
 
 export async function responderDisputa(form: FormData) {
   const { taller, c } = await citaDelTaller(form);
+  const { u } = await requiereTaller();
   const respuesta = String(form.get("respuesta") ?? "").trim();
   if (respuesta.length < 10) redirect(`/taller/citas/${c.id}?e=respuesta_corta`);
   const { error } = await db().rpc("taller_responder_disputa", { p_workshop: taller.id, p_booking: c.id, p_respuesta: respuesta.slice(0, 2000) });
+  if (!error) await guardarMedia({ cita: c.id, sujeto: "respuesta_taller", usuario: u.id, rol: "taller", valor: form.get("medios") });
   revalidatePath(`/taller/citas/${c.id}`);
   redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=respuesta"}`);
+}
+
+/** Video y comentario del trabajo terminado (además de las fotos). */
+export async function guardarReporteTaller(form: FormData) {
+  const { u, c } = await citaDelTaller(form);
+  const n = await guardarMedia({ cita: c.id, sujeto: "reporte", usuario: u.id, rol: "taller", valor: form.get("medios") });
+  const nota = String(form.get("nota") ?? "").trim().slice(0, 1000);
+  if (nota) await db().from("bookings").update({ workshop_notes: nota }).eq("id", c.id);
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}?${n || nota ? "ok=fotos" : "e=evidencia_requerida"}`);
 }

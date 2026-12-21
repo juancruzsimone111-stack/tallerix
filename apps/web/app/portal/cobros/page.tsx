@@ -1,5 +1,7 @@
 import { fechaHora, pesos } from "@/components/app";
-import { Kpi, Panel, Tabla, td } from "@/components/backoffice";
+import { Kpi, Panel, Tabla, btn2, td } from "@/components/backoffice";
+import { DIAS_DEPOSITO, masDiasHabiles } from "@/lib/dinero";
+import { db } from "@/lib/db";
 import { TIPO_COBRO, cobrosDelTaller } from "@/lib/cobros";
 import { requiereTaller } from "@/lib/sesion";
 import { ShellPortal } from "../shell";
@@ -8,9 +10,11 @@ export default async function CobrosPortal() {
   const { u, taller } = await requiereTaller();
   const { cobros, neto, comision, retenido, deudas } = await cobrosDelTaller(taller.id);
   const pendiente = deudas.reduce((t, d) => t + Number(d.remaining), 0);
+  const { data: facturas } = await db().from("workshop_invoices").select("id, period, total, pdf_url, xml_url, status").eq("workshop_id", taller.id).order("period", { ascending: false }).limit(24).then((r) => r, () => ({ data: [] as { id: string; period: string; total: number; pdf_url: string | null; xml_url: string | null; status: string }[] }));
 
   return (
-    <ShellPortal taller={taller.nombre} esAdmin={u.esAdmin} activo="/portal/cobros" titulo="Cobros" sub="Pagos liberados, comisiones y descuentos">
+    <ShellPortal taller={taller.nombre} esAdmin={u.esAdmin} activo="/portal/cobros" titulo="Cobros" sub="Pagos liberados, comisiones y descuentos"
+      acciones={<a href="/portal/cobros/excel" className={btn2}>Exportar a Excel</a>}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Neto liberado" valor={pesos(neto)} tono="ok" />
         <Kpi label="Comisiones Tallerix" valor={pesos(comision)} />
@@ -18,10 +22,12 @@ export default async function CobrosPortal() {
         <Kpi label="Descuentos pendientes" valor={pesos(pendiente)} tono={pendiente ? "warn" : undefined} />
       </div>
       <div className="mt-5 space-y-4">
-        <Tabla columnas={["Fecha", "Servicio", "Precio", "Comisión", "Descuento", "Neto para ti"]} vacio={!cobros.length}>
+        <Tabla columnas={["Liberado", "Depósito", "Orden", "Servicio", "Cobro al cliente", "Comisión", "Descuento", "Neto para ti"]} vacio={!cobros.length}>
           {cobros.map((p) => (
             <tr key={p.id}>
-              <td className={td}>{p.fecha ? fechaHora(p.fecha) : "—"}</td>
+              <td className={`${td} whitespace-nowrap`}>{p.fecha ? fechaHora(p.fecha) : "—"}</td>
+              <td className={`${td} whitespace-nowrap`}>{p.fecha ? fechaHora(masDiasHabiles(p.fecha, DIAS_DEPOSITO).toISOString()).replace(/ \d\d:\d\d$/, "") : "—"}</td>
+              <td className={`${td} cifra`}>{p.cita ? <a href={`/taller/citas/${p.cita}`} className="font-bold text-link">{p.orden ?? "Ver"}</a> : "—"}</td>
               <td className={td}>{p.servicio}{p.tipo !== "servicio" && <span className="block text-[12px] text-warn-ink">{TIPO_COBRO[p.tipo]}</span>}</td>
               <td className={td}>{pesos(p.precio)}</td>
               <td className={td}>{p.comision > 0 ? pesos(p.comision) : "—"}</td>
@@ -30,6 +36,13 @@ export default async function CobrosPortal() {
             </tr>
           ))}
         </Tabla>
+        <Panel titulo="Facturas de Tallerix (comisiones y penalizaciones)">
+          {!(facturas ?? []).length ? <p className="text-[14px] text-muted">Tallerix te emite un CFDI mensual por las comisiones cobradas y, si las hubo, por penalizaciones. Aparecerán aquí con su PDF y XML. Tú facturas cada servicio a tu cliente.</p> : (
+            <ul className="divide-y divide-line text-[14px]">
+              {(facturas ?? []).map((f) => <li key={f.id} className="flex justify-between py-2.5"><span>{f.period} · {f.status}</span><span className="flex gap-3"><b className="cifra">{pesos(f.total)}</b>{f.pdf_url && <a href={f.pdf_url} className="font-bold text-link">PDF</a>}{f.xml_url && <a href={f.xml_url} className="font-bold text-link">XML</a>}</span></li>)}
+            </ul>
+          )}
+        </Panel>
         {deudas.length > 0 && (
           <Panel titulo="Historial de descuentos">
             <ul className="divide-y divide-line text-[14px]">

@@ -12,7 +12,8 @@ export function LectorQR({ inputName = "codigo" }: { inputName?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const contenedor = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setSoporta(typeof window !== "undefined" && "BarcodeDetector" in window && !!navigator.mediaDevices); }, []);
+  // Cámara disponible: con BarcodeDetector (Chrome/Android) o, si no existe (Safari/iPhone), con jsQR leyendo cuadros del video
+  useEffect(() => { setSoporta(typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia); }, []);
 
   useEffect(() => {
     if (!abierto) return;
@@ -24,11 +25,19 @@ export function LectorQR({ inputName = "codigo" }: { inputName?: string }) {
         if (!video.current) return;
         video.current.srcObject = stream;
         await video.current.play();
-        const Ctor = (window as unknown as { BarcodeDetector: new (o: { formats: string[] }) => Detector }).BarcodeDetector;
-        const det = new Ctor({ formats: ["qr_code"] });
+        const Ctor = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => Detector }).BarcodeDetector;
+        const det = Ctor ? new Ctor({ formats: ["qr_code"] }) : null;
+        const jsQR = det ? null : (await import("jsqr")).default;
+        const lienzo = document.createElement("canvas");
+        const ctx = lienzo.getContext("2d", { willReadFrequently: true });
         while (activo && video.current) {
-          const r = await det.detect(video.current).catch(() => []);
-          const v = r[0]?.rawValue;
+          let v: string | undefined;
+          if (det) v = (await det.detect(video.current).catch(() => []))[0]?.rawValue;
+          else if (jsQR && ctx && video.current.videoWidth) {
+            lienzo.width = video.current.videoWidth; lienzo.height = video.current.videoHeight;
+            ctx.drawImage(video.current, 0, 0);
+            v = jsQR(ctx.getImageData(0, 0, lienzo.width, lienzo.height).data, lienzo.width, lienzo.height)?.data;
+          }
           if (v) {
             const codigo = v.replace(/^TLX:/, "").trim().toUpperCase();
             const form = contenedor.current?.closest("form");
