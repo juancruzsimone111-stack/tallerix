@@ -1,58 +1,107 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Pantalla, Tarjeta, Vacio, navParticular, pesos } from "@/components/app";
+import { Pantalla, Tarjeta, Vacio, hoyCdmx, navParticular, pesos } from "@/components/app";
+import { MiUbicacion } from "@/components/mi-ubicacion";
+import { proximoDiaLibre } from "@/lib/agenda";
+import { urlsFirmadas } from "@/lib/archivos";
 import { db } from "@/lib/db";
+import { distanciaKm, enlaceComoLlegar } from "@/lib/mapas";
 import { requiereParticular } from "@/lib/sesion";
 
-type Fila = { id: string; price: number; duration_min: number; workshops: { id: string; name: string; address: string; score: number | null; tier: string } };
+type Fila = { id: string; price: number; duration_min: number; workshops: { id: string; name: string; address: string; score: number | null; tier: string; lat: number | null; lng: number | null; phone: string | null; description: string | null } };
+const ORDENES = [["recomendados", "Recomendados"], ["proxima", "Fecha más próxima"], ["precio", "Menor precio"], ["cerca", "Más cerca"]] as const;
+const duracion = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
 
-export default async function Talleres({ searchParams }: { searchParams: Promise<{ servicio?: string; auto?: string; orden?: string }> }) {
+export default async function Talleres({ searchParams }: { searchParams: Promise<{ servicio?: string; auto?: string; orden?: string; lat?: string; lng?: string }> }) {
   await requiereParticular();
   const q = await searchParams;
   if (!q.servicio) redirect(`/mi/diagnostico${q.auto ? `?auto=${q.auto}` : ""}`);
   const { data: serv } = await db().from("service_catalog").select("id, name, description").eq("code", q.servicio).maybeSingle();
   if (!serv) redirect("/mi/diagnostico");
 
-  const { data } = await db().from("workshop_services").select("id, price, duration_min, workshops!inner(id, name, address, score, tier, status)")
+  const { data } = await db().from("workshop_services").select("id, price, duration_min, workshops!inner(id, name, address, score, tier, status, lat, lng, phone, description)")
     .eq("catalog_id", serv.id).eq("active", true).eq("workshops.status", "activo");
-  const orden = q.orden === "precio" ? "precio" : "calificacion";
-  const filas = ((data ?? []) as unknown as Fila[]).sort((a, b) =>
-    orden === "precio" ? a.price - b.price : Number(b.workshops.score ?? 0) - Number(a.workshops.score ?? 0) || a.price - b.price);
-  const base = `/mi/talleres?servicio=${q.servicio}&auto=${q.auto ?? ""}`;
+  const yo: [number, number] | null = q.lat && q.lng && !Number.isNaN(+q.lat) && !Number.isNaN(+q.lng) ? [+q.lat, +q.lng] : null;
+  const orden = (ORDENES.find(([k]) => k === q.orden)?.[0] ?? (yo ? "cerca" : "recomendados")) as (typeof ORDENES)[number][0];
+  const hoy = hoyCdmx();
+  const base = (data ?? []) as unknown as Fila[];
+  const [proximos, { data: fotosRaw }] = await Promise.all([
+    Promise.all(base.map((f) => proximoDiaLibre(f.id, hoy, 14))),
+    db().from("workshop_photos").select("workshop_id, kind, path").in("workshop_id", base.map((f) => f.workshops.id).concat("00000000-0000-0000-0000-000000000000")).order("created_at"),
+  ]);
+  const firmadas = await urlsFirmadas("medios", (fotosRaw ?? []).map((p) => p.path.replace(/^medios\//, "")));
+  const fotos = (id: string): string[] => (fotosRaw ?? []).filter((p) => p.workshop_id === id).map((p) => firmadas[p.path.replace(/^medios\//, "")]).filter((u): u is string => !!u);
+  const filas = base.map((f, i) => ({
+    ...f, proximo: proximos[i]?.horarios[0]?.inicio ?? null,
+    km: yo && f.workshops.lat && f.workshops.lng ? distanciaKm(yo, [f.workshops.lat, f.workshops.lng]) : null,
+  }));
+  filas.sort((a, b) =>
+    orden === "precio" ? a.price - b.price
+    : orden === "cerca" ? (a.km ?? 1e9) - (b.km ?? 1e9)
+    : orden === "proxima" ? (a.proximo ?? "9").localeCompare(b.proximo ?? "9")
+    : Number(b.workshops.score ?? 0) - Number(a.workshops.score ?? 0) || a.price - b.price);
+  const qs = (o: string) => `/mi/talleres?${new URLSearchParams({ servicio: q.servicio!, auto: q.auto ?? "", orden: o, ...(yo ? { lat: q.lat!, lng: q.lng! } : {}) })}`;
+  const cuando = (iso: string) => new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso)).replace(/\./g, "");
+  const estrellas = (s: number | null) => (s ? (Number(s) / 20).toFixed(1) : null);
 
   return (
-    <Pantalla titulo={serv.name} sub={`${filas.length} ${filas.length === 1 ? "taller" : "talleres"} con precio cerrado`} nav={navParticular} activo="/mi" atras={`/mi/diagnostico?auto=${q.auto ?? ""}`}>
+    <Pantalla titulo={serv.name} sub={`${filas.length} ${filas.length === 1 ? "taller" : "talleres"} con precio y tiempo cerrados`} nav={navParticular} activo="/mi" atras={`/mi/diagnostico?auto=${q.auto ?? ""}`}>
       {serv.description && <p className="mb-4 text-[14px] text-ink-2">{serv.description}</p>}
-      <div className="mb-3 flex gap-2 text-[13px] font-bold">
-        {(["calificacion", "precio"] as const).map((o) => (
-          <Link key={o} href={`${base}&orden=${o}`} className={`rounded-full px-3 py-1.5 ${orden === o ? "bg-ind text-white" : "border border-line bg-card text-ink-2"}`}>
-            {o === "precio" ? "Menor precio" : "Recomendados"}
-          </Link>
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px] font-bold">
+        {ORDENES.filter(([k]) => k !== "cerca" || yo).map(([k, t]) => (
+          <Link key={k} href={qs(k)} className={`rounded-full px-3 py-1.5 ${orden === k ? "bg-ind text-white" : "border border-line bg-card text-ink-2"}`}>{t}</Link>
         ))}
+        {!yo && <MiUbicacion />}
       </div>
       {filas.length === 0 ? (
         <Vacio>Todavía no hay talleres con este servicio. Te avisamos en cuanto haya uno cerca.</Vacio>
       ) : (
-        <div className="space-y-2">
-          {filas.map((f, i) => (
-            <Link key={f.id} href={`/mi/agendar?servicio=${f.id}&auto=${q.auto ?? ""}`} className="block">
-              <Tarjeta className={i === 0 ? "border-2 border-ind" : ""}>
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <b className="block text-[16px]">{f.workshops.name}</b>
-                    <span className="block text-[13px] text-muted">{f.workshops.address}</span>
+        <div className="space-y-3">
+          {filas.map((f, i) => {
+            const fs = fotos(f.workshops.id);
+            const ag = `/mi/agendar?servicio=${f.id}&auto=${q.auto ?? ""}${f.proximo ? `&fecha=${f.proximo.slice(0, 10)}` : ""}`;
+            return (
+              <Tarjeta key={f.id} className={i === 0 ? "border-2 border-ind" : ""}>
+                <div className="flex gap-3">
+                  {fs[0] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={fs[0]} alt="" className="h-20 w-20 shrink-0 rounded-xl border border-line object-cover" />
+                  ) : <span className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-surf text-[11px] text-muted">Sin foto</span>}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <b className="block text-[16px] leading-tight">{f.workshops.name}</b>
+                      <b className="cifra whitespace-nowrap text-[20px]">{pesos(f.price)}</b>
+                    </div>
+                    <span className="block truncate text-[13px] text-muted">{f.workshops.address}</span>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] text-ink-2">
+                      <span>{estrellas(f.workshops.score) ? `★ ${estrellas(f.workshops.score)}` : "Nuevo"}</span>
+                      <span>{duracion(f.duration_min)}</span>
+                      {f.km !== null && <span>{f.km < 1 ? `${Math.round(f.km * 1000)} m` : `${f.km.toFixed(1)} km`}</span>}
+                    </div>
                   </div>
-                  <b className="cifra text-[22px] text-ind-d">{pesos(f.price)}</b>
                 </div>
-                <div className="mt-2 flex items-center gap-3 text-[13px] text-ink-2">
-                  <span className="cifra rounded-full border border-line px-2 py-0.5 text-[12px]">{f.workshops.score ? `Score ${Math.round(Number(f.workshops.score))}` : "Nuevo"}</span>
-                  <span>~{f.duration_min} min</span>
-                  <span>Garantía 15 días</span>
-                  {i === 0 && <span className="ml-auto rounded-full bg-ind-l px-2 py-0.5 font-bold text-link">{orden === "precio" ? "Mejor precio" : "Mejor calificado"}</span>}
-                </div>
+                <p className="mt-2 text-[13px]">{f.proximo ? <>Próximo lugar: <b>{cuando(f.proximo)}</b></> : <span className="text-muted">Sin lugar en las próximas 2 semanas</span>}</p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer list-none text-[14px] font-semibold text-link">Ver más del taller</summary>
+                  <div className="mt-2 space-y-2 text-[14px] text-ink-2">
+                    {f.workshops.description && <p>{f.workshops.description}</p>}
+                    {fs.length > 1 && (
+                      <div className="grid grid-cols-3 gap-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {fs.slice(0, 6).map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="" className="aspect-square w-full rounded-lg border border-line object-cover" /></a>)}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                      <a href={enlaceComoLlegar(f.workshops.lat, f.workshops.lng, f.workshops.address)} target="_blank" rel="noreferrer" className="rounded-full border border-line px-3 py-1.5 text-[13px] font-semibold">📍 Ver en el mapa</a>
+                      {f.workshops.phone && <a href={`tel:${f.workshops.phone}`} className="rounded-full border border-line px-3 py-1.5 text-[13px] font-semibold">Llamar</a>}
+                    </div>
+                    <p className="text-[12.5px] text-muted">Garantía de 15 días · pago protegido hasta que apruebes.</p>
+                  </div>
+                </details>
+                <Link href={ag} className="mt-3 flex h-11 items-center justify-center rounded-full bg-ind text-[15px] font-semibold text-white">Elegir este taller</Link>
               </Tarjeta>
-            </Link>
-          ))}
+            );
+          })}
         </div>
       )}
     </Pantalla>

@@ -9,8 +9,8 @@ export const pesos = (n: number | string) =>
 
 const TZ = "America/Mexico_City";
 export const fechaHora = (iso: string) =>
-  new Intl.DateTimeFormat("es-MX", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
-export const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  new Intl.DateTimeFormat("es-MX", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso)).replace(/\.(?=\s|,|$)/g, "");
+export const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 export const hoyCdmx = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
 
 /* ---------- Estados de cita ---------- */
@@ -19,7 +19,7 @@ const ESTADOS: Record<string, [string, "ind" | "ok" | "warn" | "err" | "gray"]> 
   confirmada: ["Confirmada", "ind"],
   en_taller: ["En el taller", "ind"],
   en_proceso: ["En proceso", "warn"],
-  terminada: ["Terminada · por aprobar", "warn"],
+  terminada: ["Por aprobar", "warn"],
   aprobada: ["Aprobada", "ok"],
   en_disputa: ["En disputa", "err"],
   cancelada: ["Cancelada", "gray"],
@@ -54,6 +54,9 @@ const ERRORES: Record<string, string> = {
   codigo_invalido: "El código no es válido o ya venció. Pide uno nuevo.",
   codigo_usado: "Ese código de invitación ya se usó. Pide uno nuevo a tu gestor de flota.",
   codigo_vencido: "Ese código venció (dura 24 horas). Pide uno nuevo a tu gestor de flota.",
+  evidencia_requerida: "Agrega al menos una foto o un video que muestre el problema.",
+  confirmar_borrado: "Para borrar tu cuenta escribe BORRAR en mayúsculas.",
+  cuenta_con_citas: "Tienes citas abiertas. Termínalas o cancélalas antes de borrar tu cuenta.",
   terminos_requeridos: "Para entrar, acepta los términos y el aviso de privacidad.",
   espera_reenvio: "Espera un minuto antes de pedir otro código.",
   rfc_requerido: "El RFC es obligatorio.",

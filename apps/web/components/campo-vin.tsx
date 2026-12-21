@@ -25,7 +25,7 @@ export function CampoVin({ className = "" }: { className?: string }) {
   return (
     <label className="mb-4 block">
       <span className="mb-1.5 block text-[14px] font-semibold text-ink-2">VIN o número de serie (opcional)</span>
-      <input name="vin" maxLength={17} autoCapitalize="characters" spellCheck={false} placeholder="17 caracteres, está en la tarjeta de circulación"
+      <input name="vin" maxLength={17} autoCapitalize="characters" spellCheck={false} placeholder="Ej. 3N1CN7AD5KL…"
         onChange={(e) => e.currentTarget.value.length === 17 && buscar(e.currentTarget)}
         className={`h-12 w-full rounded-lg border border-line bg-card px-3.5 cifra text-[15px] uppercase tracking-wider text-ink outline-none focus:border-ink ${className}`} />
       <span className={`mt-1 block text-[13px] ${estado === "error" ? "text-err-ink" : "text-muted"}`}>

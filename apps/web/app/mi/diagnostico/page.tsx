@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { requiereParticular } from "@/lib/sesion";
 import { diagnosticar } from "../actions";
 
-type Q = { auto?: string; codigo?: string; conf?: string; razon?: string; alt?: string; e?: string };
+type Q = { auto?: string; codigo?: string; conf?: string; razon?: string; alt?: string; e?: string; b?: string; cat?: string };
 
 export default async function Diagnostico({ searchParams }: { searchParams: Promise<Q> }) {
   const u = await requiereParticular();
@@ -15,6 +15,13 @@ export default async function Diagnostico({ searchParams }: { searchParams: Prom
     db().from("service_catalog").select("code, name, category, price_min, price_max").order("category").order("name"),
   ]);
   const auto = (autos ?? []).find((a) => a.id === q.auto) ?? autos?.[0];
+  // Recomendaciones según el historial del auto (ej. servicio de los 3 años)
+  const { data: prox } = auto ? await db().rpc("proximos_servicios", { p_vehicle: auto.id }) : { data: [] };
+  const recomendados = ((prox ?? []) as { code: string; nombre: string; urgencia: string; motivo: string }[]).filter((p) => p.urgencia !== "al_dia").slice(0, 3);
+  const quita = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const busca = quita(q.b ?? "");
+  const categorias = [...new Set((catalogo ?? []).map((s) => s.category))];
+  const filtrados = (catalogo ?? []).filter((s) => (!busca || quita(`${s.name} ${s.category}`).includes(busca)) && (!q.cat || s.category === q.cat));
   const porCodigo = new Map((catalogo ?? []).map((s) => [s.code, s]));
   const sugerido = q.codigo ? porCodigo.get(q.codigo) : undefined;
   const conf = Number(q.conf ?? 0);
@@ -56,18 +63,51 @@ export default async function Diagnostico({ searchParams }: { searchParams: Prom
         <Campo label={mostrarSugerencia ? "¿Quieres describirlo de otra forma?" : "Descríbelo con tus palabras"} ayuda="Ejemplo: rechinan los frenos al detenerme y el pedal se siente suave.">
           <textarea name="descripcion" required minLength={8} maxLength={1000} rows={4} className={`${input} h-auto py-3`} />
         </Campo>
-        <BotonEnvio enviando="Analizando…">Analizar con IA</BotonEnvio>
+        <BotonEnvio enviando="Analizando…">Recomendarme un servicio</BotonEnvio>
       </form>
 
-      <Titulo>O elige de la lista</Titulo>
-      <div className="space-y-2">
-        {(catalogo ?? []).map((s) => (
-          <Link key={s.code} href={link(s.code)} className="flex items-center justify-between rounded-2xl border border-line bg-card px-4 py-3">
-            <span><b className="block text-[15px]">{s.name}</b><span className="text-[12px] text-muted">{s.category}</span></span>
-            <span className="text-[13px] text-ink-2">desde {pesos(s.price_min)}</span>
-          </Link>
+      {recomendados.length > 0 && (
+        <>
+          <Titulo>Te toca pronto</Titulo>
+          <div className="space-y-2">
+            {recomendados.map((r) => (
+              <Link key={r.code} href={`${link(r.code)}&orden=proxima`} className={`block rounded-2xl border p-4 ${r.urgencia === "vencido" ? "border-err-b bg-err-l" : "border-warn-b bg-warn-l"}`}>
+                <b className="block text-[15px]">{r.nombre}</b>
+                <span className="text-[13px] text-ink-2">{r.motivo} Ver talleres con lugar pronto →</span>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
+      <Titulo>O busca el servicio</Titulo>
+      <form method="get" className="mb-3 flex gap-2">
+        <input type="hidden" name="auto" value={auto?.id ?? ""} />
+        {q.cat && <input type="hidden" name="cat" value={q.cat} />}
+        <input name="b" defaultValue={q.b ?? ""} placeholder="Ej. frenos, aceite, batería" className={input} />
+        <button className="h-12 shrink-0 rounded-full bg-ind px-5 text-[15px] font-semibold text-white">Buscar</button>
+      </form>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {[["", "Todas"], ...categorias.map((c) => [c, c])].map(([v, t]) => (
+          <Link key={v || "todas"} href={`/mi/diagnostico?${new URLSearchParams({ auto: auto?.id ?? "", ...(q.b ? { b: q.b } : {}), ...(v ? { cat: v } : {}) })}`}
+            className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${(q.cat ?? "") === v ? "bg-ind text-white" : "border border-line bg-card text-ink-2"}`}>{t}</Link>
         ))}
       </div>
+      {filtrados.length === 0 ? <p className="text-[14px] text-muted">No encontramos ese servicio. Descríbelo arriba y la IA te recomienda.</p> : (
+        categorias.filter((c) => filtrados.some((s) => s.category === c)).map((c) => (
+          <div key={c} className="mb-4">
+            <p className="cifra mb-1.5 text-[11.5px] uppercase tracking-[0.08em] text-muted">{c}</p>
+            <div className="space-y-2">
+              {filtrados.filter((s) => s.category === c).map((s) => (
+                <Link key={s.code} href={link(s.code)} className="flex items-center justify-between rounded-2xl border border-line bg-card px-4 py-3">
+                  <b className="text-[15px]">{s.name}</b>
+                  <span className="whitespace-nowrap text-[13px] text-ink-2">desde {pesos(s.price_min)}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))
+      )}
     </Pantalla>
   );
 }

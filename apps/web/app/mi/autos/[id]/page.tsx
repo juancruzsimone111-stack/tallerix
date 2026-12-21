@@ -11,7 +11,7 @@ const TIPO: Record<string, string> = { verificacion: "Verificación", refrendo: 
 const TONO = { vencido: "border-err-b bg-err-l text-err-ink", pronto: "border-warn-b bg-warn-l text-warn-ink", al_dia: "border-line bg-surf text-muted" } as const;
 const TXT = { vencido: "Vencido", pronto: "Pronto", al_dia: "Al día" } as const;
 
-export default async function Garaje({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; e?: string }> }) {
+export default async function DetalleVehiculo({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; e?: string }> }) {
   const u = await requiereParticular();
   const { id } = await params;
   const { ok, e } = await searchParams;
@@ -20,7 +20,7 @@ export default async function Garaje({ params, searchParams }: { params: Promise
   const [{ data: prox }, { data: recs }, { data: hist }] = await Promise.all([
     db().rpc("proximos_servicios", { p_vehicle: a.id }),
     db().from("vehicle_reminders").select("id, kind, due_date, note").eq("vehicle_id", a.id).is("done_at", null).order("due_date"),
-    db().from("bookings").select("id, approved_at, price, workshops(name), workshop_services(service_catalog(name))").eq("vehicle_id", a.id).eq("status", "aprobada").order("approved_at", { ascending: false }).limit(20),
+    db().from("bookings").select("id, created_at, scheduled_at, checkin_at, completed_at, approved_at, price, workshops(name), workshop_services(service_catalog(name))").eq("vehicle_id", a.id).eq("status", "aprobada").order("approved_at", { ascending: false }).limit(20),
   ]);
   const servicios = ((prox ?? []) as Prox[]).filter((p) => p.urgencia !== "al_dia").slice(0, 4);
   const ver = proximaVerificacion(a.plate);
@@ -39,7 +39,7 @@ export default async function Garaje({ params, searchParams }: { params: Promise
                 <b className="block text-[15px]">Verificación vehicular</b>
                 <span className="text-[13px] text-muted">Placa terminación {ver.digito} · {ver.enCurso ? "periodo en curso" : "próximo periodo"}</span>
               </div>
-              <span className="cifra text-[12.5px] text-ink-2">{fechaCorta(ver.inicio)} – {fechaCorta(ver.fin)}</span>
+              <span className="whitespace-nowrap text-[12.5px] text-ink-2">{fechaCorta(ver.inicio)} – {fechaCorta(ver.fin)}</span>
             </div>
             <Link href={`/mi/talleres?servicio=VER-CDMX&auto=${a.id}`} className="mt-3 inline-block text-[14px] font-semibold underline underline-offset-4">Agendar verificación con precio cerrado</Link>
           </Tarjeta>
@@ -60,7 +60,7 @@ export default async function Garaje({ params, searchParams }: { params: Promise
           <Tarjeta key={r.id}>
             <div className="flex items-start justify-between gap-3">
               <div><b className="block text-[15px]">{TIPO[r.kind]}</b>{r.note && <span className="text-[13px] text-muted">{r.note}</span>}</div>
-              <span className={`cifra text-[12.5px] ${r.due_date < hoy ? "text-err-ink" : "text-ink-2"}`}>{fechaCorta(r.due_date)}</span>
+              <span className={`whitespace-nowrap text-[12.5px] ${r.due_date < hoy ? "text-err-ink" : "text-ink-2"}`}>{fechaCorta(r.due_date)}</span>
             </div>
             <form action={completarRecordatorio} className="mt-2"><input type="hidden" name="auto" value={a.id} /><input type="hidden" name="id" value={r.id} /><button className="text-[13px] font-semibold text-muted underline underline-offset-4">Ya lo hice</button></form>
           </Tarjeta>
@@ -97,11 +97,19 @@ export default async function Garaje({ params, searchParams }: { params: Promise
       {(hist ?? []).length === 0 ? <Vacio>Aún no hay servicios aprobados para este auto.</Vacio> : (
         <div className="rounded-xl border border-line bg-card">
           {(hist ?? []).map((h, i) => {
-            const r = h as unknown as { id: string; approved_at: string; price: number; workshops: { name: string } | null; workshop_services: { service_catalog: { name: string } | null } | null };
+            const r = h as unknown as { id: string; created_at: string; scheduled_at: string; checkin_at: string | null; completed_at: string | null; approved_at: string; price: number; workshops: { name: string } | null; workshop_services: { service_catalog: { name: string } | null } | null };
+            const pasos: [string, string | null][] = [["Agendada", r.created_at], ["Cita", r.scheduled_at], ["Llegada", r.checkin_at], ["Terminada", r.completed_at], ["Aprobada", r.approved_at]];
             return (
-              <Link key={r.id} href={`/mi/citas/${r.id}`} className={`flex items-center justify-between gap-3 px-4 py-3 ${i ? "border-t border-line" : ""}`}>
-                <span><b className="block text-[14.5px]">{r.workshop_services?.service_catalog?.name}</b><span className="text-[12.5px] text-muted">{r.workshops?.name} · {fechaCorta(r.approved_at)}</span></span>
-                <span className="cifra text-[14px]">{new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(r.price))}</span>
+              <Link key={r.id} href={`/mi/citas/${r.id}`} className={`block px-4 py-3 ${i ? "border-t border-line" : ""}`}>
+                <span className="flex items-start justify-between gap-3">
+                  <span><b className="block text-[14.5px]">{r.workshop_services?.service_catalog?.name}</b><span className="text-[12.5px] text-muted">{r.workshops?.name}</span></span>
+                  <span className="cifra whitespace-nowrap text-[14px]">{new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(r.price))}</span>
+                </span>
+                <span className="mt-2 grid grid-cols-5 gap-1 text-center">
+                  {pasos.map(([t, f]) => (
+                    <span key={t} className="rounded-md bg-surf px-1 py-1"><span className="block text-[10.5px] uppercase tracking-wide text-muted">{t}</span><span className="block whitespace-nowrap text-[11.5px]">{f ? fechaCorta(f) : "—"}</span></span>
+                  ))}
+                </span>
               </Link>
             );
           })}

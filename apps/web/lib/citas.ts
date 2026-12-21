@@ -14,6 +14,13 @@ export type Cita = {
   servicio: string;
   taller: string;
   direccion: string;
+  lat: number | null;
+  lng: number | null;
+  telefono_taller: string | null;
+  approval_status: string | null;
+  work_order: string | null;
+  reschedule_count: number;
+  workshop_service_id: string | null;
   vehiculo: string;
   vehicle_id: string | null;
   cancelled_by: "cliente" | "empresa" | "taller" | "sistema" | "tallerix" | null;
@@ -22,11 +29,11 @@ export type Cita = {
 };
 
 const SELECT =
-  "id, status, scheduled_at, price, qr_code, approval_deadline, checkin_at, completed_at, company_id, workshop_id, vehicle_id, cancelled_by, cancel_reason, cancelled_at," +
-  " workshops(name, address), workshop_services(service_catalog(name)), vehicles(fleet_code, brand, model, plate)";
+  "id, status, scheduled_at, price, qr_code, approval_deadline, checkin_at, completed_at, company_id, workshop_id, vehicle_id, cancelled_by, cancel_reason, cancelled_at, approval_status, work_order, reschedule_count, workshop_service_id," +
+  " workshops(name, address, lat, lng, phone), workshop_services(service_catalog(name)), vehicles(fleet_code, brand, model, plate)";
 
-type Fila = Omit<Cita, "servicio" | "taller" | "direccion" | "vehiculo"> & {
-  workshops: { name: string; address: string } | null;
+type Fila = Omit<Cita, "servicio" | "taller" | "direccion" | "vehiculo" | "lat" | "lng" | "telefono_taller"> & {
+  workshops: { name: string; address: string; lat: number | null; lng: number | null; phone: string | null } | null;
   workshop_services: { service_catalog: { name: string } | null } | null;
   vehicles: { fleet_code: string | null; brand: string; model: string; plate: string | null } | null;
 };
@@ -38,6 +45,8 @@ const plana = (f: Fila): Cita => ({
   cancelled_by: f.cancelled_by, cancel_reason: f.cancel_reason, cancelled_at: f.cancelled_at,
   servicio: f.workshop_services?.service_catalog?.name ?? "Servicio",
   taller: f.workshops?.name ?? "", direccion: f.workshops?.address ?? "",
+  lat: f.workshops?.lat ?? null, lng: f.workshops?.lng ?? null, telefono_taller: f.workshops?.phone ?? null,
+  approval_status: f.approval_status ?? null, work_order: f.work_order ?? null, reschedule_count: f.reschedule_count ?? 0, workshop_service_id: f.workshop_service_id ?? null,
   vehiculo: f.vehicles ? `${f.vehicles.fleet_code ? `Unidad ${f.vehicles.fleet_code} · ` : ""}${f.vehicles.brand} ${f.vehicles.model}${f.vehicles.plate ? ` · ${f.vehicles.plate}` : ""}` : "",
 });
 
@@ -79,13 +88,22 @@ export async function fotos(bookingId: string) {
 export const esTarde = (iso: string) => new Date(iso).getTime() - Date.now() < 24 * 3600 * 1000;
 
 export type Tarea = { id: string; position: number; label: string; done_at: string | null };
-export type Adicional = { id: string; description: string; price: number; status: "propuesto" | "por_pagar" | "aprobado" | "rechazado"; created_at: string; decided_at: string | null };
+export type Adicional = { id: string; description: string; price: number; status: "propuesto" | "por_pagar" | "aprobado" | "rechazado"; created_at: string; decided_at: string | null; decided_by: string | null; evidence_url: string | null; foto: string | null };
 
 /** Checklist y trabajos adicionales de una cita (seguimiento en vivo). */
 export async function seguimiento(bookingId: string) {
   const [{ data: t }, { data: x }] = await Promise.all([
     db().from("checklist_items").select("id, position, label, done_at").eq("booking_id", bookingId).order("position"),
-    db().from("booking_extras").select("id, description, price, status, created_at, decided_at").eq("booking_id", bookingId).order("created_at"),
+    db().from("booking_extras").select("id, description, price, status, created_at, decided_at, decided_by, evidence_url").eq("booking_id", bookingId).order("created_at"),
   ]);
-  return { tareas: (t ?? []) as Tarea[], adicionales: ((x ?? []) as Adicional[]).map((a) => ({ ...a, price: Number(a.price) })) };
+  const lista = (x ?? []) as Adicional[];
+  // Foto del adicional: puede venir de "evidencias/..." o "medios/..."
+  const firmar = async (b: "evidencias" | "medios") => {
+    const rutas = lista.map((a) => a.evidence_url).filter((u): u is string => !!u && u.startsWith(`${b}/`)).map((u) => u.slice(b.length + 1));
+    if (!rutas.length) return new Map<string, string>();
+    const { data } = await db().storage.from(b).createSignedUrls(rutas, 3600);
+    return new Map((data ?? []).map((d) => [`${b}/${d.path}`, d.signedUrl]));
+  };
+  const [m1, m2] = await Promise.all([firmar("evidencias"), firmar("medios")]);
+  return { tareas: (t ?? []) as Tarea[], adicionales: lista.map((a) => ({ ...a, price: Number(a.price), foto: a.evidence_url ? m1.get(a.evidence_url) ?? m2.get(a.evidence_url) ?? null : null })) };
 }

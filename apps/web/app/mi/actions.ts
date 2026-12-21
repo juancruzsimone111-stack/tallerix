@@ -11,6 +11,9 @@ import { clasificar } from "@/lib/ia";
 import { requiereParticular, requiereUsuario } from "@/lib/sesion";
 import { avisarCliente } from "@/lib/avisos";
 import { SITIO, modoStripe, stripe } from "@/lib/stripe";
+import { reembolsarCita } from "@/lib/reembolsos";
+import { guardarMedia } from "@/lib/media";
+import { rutasDe } from "@/lib/archivos";
 
 
 const ETIQ = ["puntual", "prolijo", "rapido", "amable", "buen_precio", "explico_bien"];
@@ -120,6 +123,7 @@ export async function cancelarParticular(form: FormData) {
   const motivo = motivoDe(form);
   if (!motivo && c.status === "confirmada") volver(`/mi/citas/${c.id}`, { e: "motivo_requerido" });
   const { error } = await db().rpc("cancelar_cita_particular", { p_profile: u.id, p_booking: c.id, p_reason: motivo });
+  if (!error) await reembolsarCita(c.id);
   revalidatePath("/mi");
   volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "cancelada" });
 }
@@ -134,8 +138,10 @@ export async function aprobarParticular(form: FormData) {
 export async function disputarParticular(form: FormData) {
   const { u, c } = await miCita(form);
   const motivo = String(form.get("motivo") ?? "").trim();
-  if (motivo.length < 10) volver(`/mi/citas/${c.id}`, { e: "datos_invalidos" });
+  if (motivo.length < 10) volver(`/mi/citas/${c.id}`, { e: "respuesta_corta" });
+  if (!rutasDe(form.get("medios"), u.id).length) volver(`/mi/citas/${c.id}`, { e: "evidencia_requerida" });
   const { error } = await db().rpc("disputa_particular", { p_profile: u.id, p_booking: c.id, p_reason: motivo.slice(0, 2000) });
+  if (!error) await guardarMedia({ cita: c.id, sujeto: "disputa", usuario: u.id, rol: "cliente", valor: form.get("medios") });
   revalidatePath("/mi");
   volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "disputa" });
 }
@@ -144,21 +150,14 @@ export async function calificarParticular(form: FormData) {
   const { u, c } = await miCita(form);
   const estrellas = Number(form.get("estrellas"));
   if (!(estrellas >= 1 && estrellas <= 5)) volver(`/mi/citas/${c.id}`, { e: "datos_invalidos" });
-  let evidencia: string | null = null;
-  const foto = form.get("foto");
-  if (foto instanceof File && foto.size > 0) {
-    const tipos: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
-    if (!tipos[foto.type] || foto.size > 10 * 1024 * 1024) volver(`/mi/citas/${c.id}`, { e: "foto_invalida" });
-    const ruta = `resenas/${c.id}/${crypto.randomUUID()}.${tipos[foto.type]}`;
-    const { error: e } = await db().storage.from("evidencias").upload(ruta, Buffer.from(await foto.arrayBuffer()), { contentType: foto.type });
-    if (e) volver(`/mi/citas/${c.id}`, { e: "foto_invalida" });
-    evidencia = `evidencias/${ruta}`;
-  }
+  const fotosResena = rutasDe(form.get("medios"), u.id);
+  const evidencia = fotosResena.length ? `medios/${fotosResena[0]}` : null;
   if (estrellas <= 2 && !evidencia) volver(`/mi/citas/${c.id}`, { e: "resena_requiere_foto" });
   const { error } = await db().rpc("calificar_particular", {
     p_profile: u.id, p_booking: c.id, p_rating: estrellas, p_comment: String(form.get("comentario") ?? "").slice(0, 1000), p_evidence_url: evidencia,
   });
   if (!error && etiquetas(form).length) await db().from("reviews").update({ tags: etiquetas(form) }).eq("booking_id", c.id);
+  if (!error) await guardarMedia({ cita: c.id, sujeto: "resena", usuario: u.id, rol: "cliente", valor: form.get("medios") });
   revalidatePath(`/mi/citas/${c.id}`);
   volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "calificada" });
 }
@@ -167,7 +166,9 @@ export async function garantiaParticular(form: FormData) {
   const { u, c } = await miCita(form);
   const motivo = String(form.get("motivo") ?? "").trim();
   if (motivo.length < 10) volver(`/mi/citas/${c.id}`, { e: "datos_invalidos" });
+  if (!rutasDe(form.get("medios"), u.id).length) volver(`/mi/citas/${c.id}`, { e: "evidencia_requerida" });
   const { error } = await db().rpc("garantia_particular", { p_profile: u.id, p_booking: c.id, p_reason: motivo });
+  if (!error) await guardarMedia({ cita: c.id, sujeto: "garantia", usuario: u.id, rol: "cliente", valor: form.get("medios") });
   revalidatePath(`/mi/citas/${c.id}`);
   volver(`/mi/citas/${c.id}`, error ? { e: codigoDeError(error.message) } : { ok: "garantia" });
 }
@@ -276,4 +277,24 @@ export async function pagarExtraConTarjeta(form: FormData) {
   }
   if (!url) volver(`/mi/citas/${c.id}`, { e: "pago_fallido" });
   redirect(url!);
+}
+
+/** Agrega fotos o video a una disputa abierta (opcional, complementario). */
+export async function agregarADisputa(form: FormData) {
+  const { u, c } = await miCita(form);
+  if (c.status !== "en_disputa") volver(`/mi/citas/${c.id}`, { e: "invalid_state" });
+  const n = await guardarMedia({ cita: c.id, sujeto: "disputa", usuario: u.id, rol: "cliente", valor: form.get("medios") });
+  revalidatePath(`/mi/citas/${c.id}`);
+  volver(`/mi/citas/${c.id}`, n ? { ok: "guardado" } : { e: "evidencia_requerida" });
+}
+
+/** Cambia la cita a otro horario del mismo taller (solo con más de 24 h). */
+export async function reprogramarParticular(form: FormData) {
+  const { u, c } = await miCita(form);
+  const nueva = z.iso.datetime({ offset: true }).safeParse(form.get("inicio"));
+  if (!nueva.success) volver(`/mi/citas/${c.id}/reprogramar`, { e: "datos_invalidos" });
+  const { error } = await db().rpc("reprogramar_cita", { p_booking: c.id, p_actor: u.id, p_nueva: nueva.data });
+  if (error) volver(`/mi/citas/${c.id}/reprogramar`, { e: codigoDeError(error.message) });
+  revalidatePath(`/mi/citas/${c.id}`);
+  volver(`/mi/citas/${c.id}`, { ok: "reprogramada" });
 }

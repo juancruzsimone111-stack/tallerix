@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { Aviso, Boton, Campo, Pantalla, Tarjeta, Vacio, hora, hoyCdmx, input, navParticular, pesos } from "@/components/app";
+import Link from "next/link";
 import { db } from "@/lib/db";
+import { diaLargo, proximoDiaLibre } from "@/lib/agenda";
 import { requiereParticular } from "@/lib/sesion";
 import { agendarParticular } from "../actions";
 
@@ -27,12 +29,9 @@ export default async function AgendarParticular({ searchParams }: { searchParams
     return ((h ?? []) as { inicio: string; libres: number }[]).filter((x) => x.libres > 0 && new Date(x.inicio).getTime() > ahora);
   };
   let horarios = await libresDe(fecha);
-  // Sin día elegido: si hoy ya no hay horarios, mostramos el primer día con lugar (hasta 7 días)
-  for (let i = 1; !q.fecha && !horarios.length && i <= 7; i++) {
-    const f = new Date(`${hoy}T12:00:00Z`); f.setUTCDate(f.getUTCDate() + i);
-    fecha = f.toISOString().slice(0, 10);
-    horarios = await libresDe(fecha);
-  }
+  // Si el día no tiene lugar, buscamos el día más próximo con lugar (hasta 3 semanas)
+  const proximo = !horarios.length ? await proximoDiaLibre(serv.id, fecha) : null;
+  if (!q.fecha && proximo) { fecha = proximo.fecha; horarios = proximo.horarios; }
 
   return (
     <Pantalla titulo="Elige tu horario" sub={serv.workshops.name} nav={navParticular} activo="/mi" atras={`/mi/talleres?servicio=${serv.service_catalog.code}&auto=${auto?.id ?? ""}`}>
@@ -41,7 +40,7 @@ export default async function AgendarParticular({ searchParams }: { searchParams
         <b className="block text-[16px]">{serv.service_catalog.name}</b>
         <span className="block text-[14px] text-ink-2">{serv.workshops.name} · {serv.workshops.address}</span>
         <span className="mt-2 block cifra text-[26px] font-medium text-ind-d">{pesos(serv.price)}</span>
-        <span className="text-[13px] text-muted">Precio cerrado · dura unos {serv.duration_min} min · garantía de 15 días</span>
+        <span className="text-[13px] text-muted">Precio cerrado · tarda {serv.duration_min >= 60 ? `${Math.floor(serv.duration_min / 60)} h${serv.duration_min % 60 ? ` ${serv.duration_min % 60} min` : ""}` : `${serv.duration_min} min`} · garantía de 15 días. Si el servicio termina después del cierre, se entrega al día siguiente.</span>
       </Tarjeta>
 
       <form method="get">
@@ -61,10 +60,10 @@ export default async function AgendarParticular({ searchParams }: { searchParams
         <input type="hidden" name="auto" value={auto?.id ?? ""} />
         <input type="hidden" name="servicio" value={serv.id} />
         {horarios.length === 0 ? (
-          <Vacio>No hay horarios libres ese día. Prueba con otro.</Vacio>
+          <Vacio>No hay lugar ese día.{proximo ? <> El día más próximo con lugar es el <Link className="font-semibold text-link underline" href={`?servicio=${serv.id}&auto=${auto?.id ?? ""}&fecha=${proximo.fecha}`}>{diaLargo(proximo.fecha)}</Link>.</> : " Prueba con otro taller."}</Vacio>
         ) : (
           <fieldset>
-            <legend className="mb-2 text-[14px] font-bold text-ink-2">Horarios libres</legend>
+            <legend className="mb-2 text-[14px] font-bold text-ink-2">Horarios libres · {diaLargo(fecha)}</legend>
             <div className="mb-5 grid grid-cols-4 gap-2">
               {horarios.map((x, i) => (
                 <label key={x.inicio} className="cursor-pointer rounded-xl border border-line bg-card py-2.5 text-center text-[15px] font-bold has-[:checked]:border-ind has-[:checked]:bg-ind has-[:checked]:text-white">
