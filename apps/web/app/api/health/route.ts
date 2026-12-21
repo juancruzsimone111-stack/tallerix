@@ -26,7 +26,31 @@ export async function GET() {
       stripe = r.ok ? "ok" : `error_${r.status}`;
     } catch { stripe = "sin_conexion"; }
   }
+  // Facturapi: llamada de lectura (lista de facturas, 1)
+  const fk = (process.env.FACTURAPI_KEY ?? "").trim();
+  let facturapi = fk ? "sin_probar" : "falta";
+  if (fk) {
+    try {
+      const r = await fetch("https://www.facturapi.io/v2/invoices?limit=1", { headers: { Authorization: `Bearer ${fk}` } });
+      facturapi = r.ok ? "ok" : `error_${r.status}`;
+    } catch { facturapi = "sin_conexion"; }
+  }
+  // IA (AI Gateway): consulta de saldo, sin generar texto
+  const gk = (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || "").trim();
+  let ia = gk ? "sin_probar" : "falta";
+  if (gk) {
+    try {
+      const r = await fetch("https://ai-gateway.vercel.sh/v1/credits", { headers: { Authorization: `Bearer ${gk}` } });
+      ia = r.ok ? "ok" : `error_${r.status}`;
+    } catch { ia = "sin_conexion"; }
+  }
+  const pk = (process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "").trim();
   return NextResponse.json({
+    stripe_publicable: pk.startsWith("pk_test_") ? "prueba" : pk.startsWith("pk_live_") ? "real" : pk ? "otro" : "falta",
+    resend_key: Boolean(process.env.RESEND_API_KEY),
+    correo_remitente: Boolean(process.env.CORREO_REMITENTE),
+    facturapi,
+    ia,
     stripe_key: stipo,
     stripe_key_ascii: /^[\x21-\x7e]*$/.test(skey),
     stripe,
