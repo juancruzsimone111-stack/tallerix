@@ -6,23 +6,26 @@ import { requiereAdminEmpresa } from "@/lib/sesion";
 import { cambiarRol, cancelarInvitacion, invitar, quitarMiembro } from "../actions";
 import { ShellFlota } from "../shell";
 
-export default async function Equipo({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string }> }) {
+export default async function Equipo({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string; codigo?: string }> }) {
   const { u, empresa } = await requiereAdminEmpresa();
   const q = await searchParams;
   const [{ data: miembros }, { data: invitaciones }, { data: vehiculos }] = await Promise.all([
-    db().from("company_members").select("profile_id, member_role, profiles(full_name, email)").eq("company_id", empresa.id),
-    db().from("company_invites").select("id, email, member_role, created_at").eq("company_id", empresa.id).is("accepted_at", null).order("created_at", { ascending: false }),
+    db().from("company_members").select("profile_id, member_role, active, removed_at, profiles(full_name, email)").eq("company_id", empresa.id),
+    db().from("company_invites").select("id, email, full_name, member_role, created_at, expires_at, token, revoked_at").eq("company_id", empresa.id).is("accepted_at", null).is("revoked_at", null).order("created_at", { ascending: false }),
     db().from("vehicles").select("fleet_code, driver_profile_id").eq("company_id", empresa.id).is("archived_at", null).not("driver_profile_id", "is", null),
   ]);
-  type M = { profile_id: string; member_role: string; profiles: { full_name: string | null; email: string } | null };
-  const lista = (miembros ?? []) as unknown as M[];
+  type M = { profile_id: string; member_role: string; active: boolean; removed_at: string | null; profiles: { full_name: string | null; email: string } | null };
+  const todos = (miembros ?? []) as unknown as M[];
+  const lista = todos.filter((m) => m.active !== false);
+  const bajas = todos.filter((m) => m.active === false);
 
   return (
     <ShellFlota empresa={empresa.nombre} esAdmin={u.esAdmin} activo="/flota/equipo" titulo="Equipo" sub="Administradores ven todo; conductores solo sus vehículos y citas">
       <Aviso error={q.e} ok={q.ok} />
+      {q.codigo && <div className="mb-4 rounded-xl border-2 border-ind bg-card px-5 py-4"><p className="text-[14px]">Código de invitación (vence en 24 h). También se lo mandamos por correo:</p><p className="cifra mt-1 text-[28px] font-semibold tracking-[0.3em]">{q.codigo}</p></div>}
       <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
         <div className="space-y-4">
-          <Tabla columnas={["Persona", "Rol", "Vehículos", ""]} vacio={!lista.length}>
+          <Tabla fija columnas={["Persona", "Rol", "Vehículos", ""]} vacio={!lista.length}>
             {lista.map((m) => {
               const yo = m.profile_id === u.id;
               const suyos = (vehiculos ?? []).filter((v) => v.driver_profile_id === m.profile_id).map((v) => v.fleet_code ?? "s/n");
@@ -39,7 +42,7 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<{
                     )}
                   </td>
                   <td className={td}>{suyos.length ? suyos.map((s) => `Unidad ${s}`).join(", ") : "—"}</td>
-                  <td className={td}>{!yo && <form action={quitarMiembro}><input type="hidden" name="id" value={m.profile_id} /><button className={btnPeligro}>Quitar</button></form>}</td>
+                  <td className={td}>{!yo && <form action={quitarMiembro}><input type="hidden" name="id" value={m.profile_id} /><button className={btnPeligro}>Dar de baja</button></form>}</td>
                 </tr>
               );
             })}
@@ -49,20 +52,29 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<{
               <ul className="divide-y divide-line">
                 {(invitaciones ?? []).map((i) => (
                   <li key={i.id} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
-                    <span><b>{i.email}</b> · {i.member_role === "admin" ? "Administrador" : "Conductor"} <span className="text-muted">· {fechaHora(i.created_at)}</span></span>
+                    <span><b>{i.full_name ? `${i.full_name} · ` : ""}{i.email}</b> · {i.member_role === "admin" ? "Administrador" : "Conductor"}
+                      <span className="block text-[12.5px] text-muted">{i.token ? <>Código <span className="cifra">{i.token}</span> · </> : null}{i.expires_at ? (new Date(i.expires_at) < new Date() ? "vencido · invita de nuevo" : `vence ${fechaHora(i.expires_at)}`) : `enviada ${fechaHora(i.created_at)}`}</span></span>
                     <form action={cancelarInvitacion}><input type="hidden" name="id" value={i.id} /><button className={btnPeligro}>Cancelar</button></form>
                   </li>
                 ))}
               </ul>
             </Panel>
           )}
+          {bajas.length > 0 && (
+            <Panel titulo="Bajas">
+              <ul className="divide-y divide-line text-[14px]">
+                {bajas.map((m) => <li key={m.profile_id} className="py-2">{m.profiles?.full_name ?? m.profiles?.email} <span className="text-muted">· baja {m.removed_at ? fechaHora(m.removed_at) : ""} · conserva su historial</span></li>)}
+              </ul>
+            </Panel>
+          )}
         </div>
         <Panel titulo="Invitar a alguien">
           <form action={invitar} className="space-y-3">
+            <label className="block"><span className="mb-1 block text-[13px] font-bold text-ink-2">Nombre</span><input name="nombre" className={campo} placeholder="Nombre y apellido" /></label>
             <label className="block"><span className="mb-1 block text-[13px] font-bold text-ink-2">Correo</span><input name="correo" type="email" required className={campo} placeholder="nombre@empresa.com" /></label>
             <label className="block"><span className="mb-1 block text-[13px] font-bold text-ink-2">Rol</span>
               <select name="rol" className={campo}><option value="conductor">Conductor</option><option value="admin">Administrador</option></select></label>
-            <p className="text-[13px] text-muted">Entra a Tallerix con ese correo y queda en tu equipo automáticamente.</p>
+            <p className="text-[13px] text-muted">Le llega un correo con un código de 8 caracteres que vence en 24 horas. Entra con ese correo y escribe el código (o queda en tu equipo automáticamente al entrar).</p>
             <BotonEnvio enviando="Invitando…">Invitar</BotonEnvio>
           </form>
         </Panel>

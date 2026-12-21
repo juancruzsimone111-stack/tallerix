@@ -45,7 +45,7 @@ const ERRORES: Record<string, string> = {
   slot_too_soon: "El horario debe ser al menos 30 minutos en el futuro.",
   outside_schedule: "El taller no atiende en ese horario.",
   slot_taken: "Ese horario se acaba de ocupar. Elige otro.",
-  insufficient_funds: "No te alcanza el saldo disponible de la cuenta corriente.",
+  insufficient_funds: "El saldo disponible de la cuenta corriente no alcanza. Carga saldo o registra una tarjeta corporativa para aprobar.",
   booking_not_cancellable: "Esta cita ya no se puede cancelar.",
   booking_not_completed: "La cita todavía no está terminada.",
   dispute_window_closed: "Ya pasaron las 24 horas para abrir una disputa.",
@@ -57,6 +57,7 @@ const ERRORES: Record<string, string> = {
   evidencia_requerida: "Agrega al menos una foto o un video que muestre el problema.",
   confirmar_borrado: "Para borrar tu cuenta escribe BORRAR en mayúsculas.",
   cuenta_con_citas: "Tienes citas abiertas. Termínalas o cancélalas antes de borrar tu cuenta.",
+  archivo_invalido: "No pudimos leer el archivo. Usa la plantilla de Excel (.xlsx, máximo 2,000 filas).",
   terminos_requeridos: "Para entrar, acepta los términos y el aviso de privacidad.",
   espera_reenvio: "Espera un minuto antes de pedir otro código.",
   rfc_requerido: "El RFC es obligatorio.",
@@ -133,6 +134,9 @@ const OKS: Record<string, string> = {
   acreditada: "Recarga acreditada al saldo de la empresa.",
   rechazada: "Recarga rechazada.",
   resuelta: "Disputa resuelta y dinero movido.",
+  cita_aprobada: "Aprobaste la cita. Ya está confirmada y el conductor recibió el aviso.",
+  cita_rechazada: "Rechazaste la cita. El conductor verá tu nota.",
+  por_aprobar: "Listo. Tu cita espera la aprobación de tu gestor de flota.",
   reenviado: "Te mandamos un código nuevo. El anterior ya no sirve.",
 };
 export const mensajeOk = (codigo?: string) => (codigo ? OKS[codigo] ?? null : null);

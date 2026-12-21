@@ -4,7 +4,8 @@ import { BotonEnvio } from "@/components/boton-envio";
 import { Panel, Tabla, btn2, btnPeligro, campo, td } from "@/components/backoffice";
 import { db } from "@/lib/db";
 import { requiereAdminEmpresa } from "@/lib/sesion";
-import { archivarVehiculo, guardarVehiculo } from "../actions";
+import { archivarVehiculo, cargaMasivaVehiculos, guardarVehiculo } from "../actions";
+import { fechaCorta, proximaVerificacion } from "@/lib/garaje";
 import { ShellFlota } from "../shell";
 
 type V = { id: string; fleet_code: string | null; brand: string; model: string; year: number; plate: string | null; vin: string | null; mileage_km: number | null;
@@ -16,8 +17,11 @@ export default async function VehiculosFlota({ searchParams }: { searchParams: P
   const [{ data: vs }, { data: centros }, { data: miembros }] = await Promise.all([
     db().from("vehicles").select("id, fleet_code, brand, model, year, plate, vin, mileage_km, cost_center_id, driver_profile_id, archived_at").eq("company_id", empresa.id).order("fleet_code"),
     db().from("cost_centers").select("id, name").eq("company_id", empresa.id).order("name"),
-    db().from("company_members").select("profile_id, member_role, profiles(full_name, email)").eq("company_id", empresa.id),
+    db().from("company_members").select("profile_id, member_role, profiles(full_name, email)").eq("company_id", empresa.id).eq("active", true),
   ]);
+  const { data: ultimos } = await db().from("bookings").select("vehicle_id, approved_at").eq("company_id", empresa.id).eq("status", "aprobada").order("approved_at", { ascending: false }).limit(2000);
+  const ultimo = new Map<string, string>();
+  for (const b of ultimos ?? []) if (b.vehicle_id && !ultimo.has(b.vehicle_id)) ultimo.set(b.vehicle_id, b.approved_at);
   const lista = ((vs ?? []) as V[]).filter((v) => (q.archivados ? v.archived_at : !v.archived_at));
   const editar = (vs as V[] | null)?.find((v) => v.id === q.editar);
   type M = { profile_id: string; member_role: string; profiles: { full_name: string | null; email: string } | null };
@@ -27,10 +31,11 @@ export default async function VehiculosFlota({ searchParams }: { searchParams: P
 
   return (
     <ShellFlota empresa={empresa.nombre} esAdmin={u.esAdmin} activo="/flota/vehiculos" titulo="Vehículos" sub={`${lista.length} ${q.archivados ? "archivados" : "activos"}`}
-      acciones={<Link href={q.archivados ? "/flota/vehiculos" : "/flota/vehiculos?archivados=1"} className={btn2}>{q.archivados ? "Ver activos" : "Ver archivados"}</Link>}>
+      acciones={<><a href="/flota/vehiculos/plantilla" className={btn2}>Descargar plantilla Excel</a><Link href={q.archivados ? "/flota/vehiculos" : "/flota/vehiculos?archivados=1"} className={btn2}>{q.archivados ? "Ver activos" : "Ver archivados"}</Link></>}>
       <Aviso error={q.e} ok={q.ok} />
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
-        <Tabla columnas={["Unidad", "Vehículo", "Placas", "Km", "Centro", "Conductor", ""]} vacio={!lista.length}>
+        <Tabla fija columnas={["Unidad", "Vehículo", "Placas", "Km", "Centro", "Conductor", "Último servicio", "Verificación", ""]} vacio={!lista.length}
+          mensajeVacio={<>Aún no hay vehículos. Agrégalos uno por uno a la derecha o <a href="/flota/vehiculos/plantilla" className="font-semibold text-link underline">descarga la plantilla</a> para cargarlos todos de una vez.</>}>
           {lista.map((v) => (
             <tr key={v.id} className={v.id === q.editar ? "bg-ind-l" : ""}>
               <td className={`${td} font-bold`}>{v.fleet_code ?? "—"}</td>
@@ -39,6 +44,8 @@ export default async function VehiculosFlota({ searchParams }: { searchParams: P
               <td className={td}>{v.mileage_km?.toLocaleString("es-MX") ?? "—"}</td>
               <td className={td}>{nombreCentro(v.cost_center_id)}</td>
               <td className={td}>{nombrePersona(v.driver_profile_id)}</td>
+              <td className={`${td} whitespace-nowrap`}>{ultimo.get(v.id) ? fechaCorta(ultimo.get(v.id)!) : "—"}</td>
+              <td className={`${td} whitespace-nowrap`}>{(() => { const ver = proximaVerificacion(v.plate); return ver ? `${ver.enCurso ? "En curso · " : ""}${fechaCorta(ver.inicio)}` : "—"; })()}</td>
               <td className={td}>
                 {!v.archived_at && (
                   <div className="flex gap-2">
@@ -73,6 +80,12 @@ export default async function VehiculosFlota({ searchParams }: { searchParams: P
                 <option value="">Sin conductor</option>{personas.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
               </select></label>
             <div className="col-span-2"><BotonEnvio enviando="Guardando…">{editar ? "Guardar cambios" : "Agregar vehículo"}</BotonEnvio></div>
+          </form>
+          <form action={cargaMasivaVehiculos} className="mt-6 border-t border-line pt-4">
+            <p className="mb-2 text-[14px] font-semibold">Carga masiva</p>
+            <p className="mb-2 text-[13px] text-muted">Llena la <a href="/flota/vehiculos/plantilla" className="font-semibold text-link underline">plantilla de Excel</a> y súbela. Los centros de costo y conductores se asignan por nombre y correo.</p>
+            <input type="file" name="archivo" required accept=".xlsx" className="mb-2 block w-full text-[14px]" />
+            <BotonEnvio enviando="Cargando…">Subir Excel</BotonEnvio>
           </form>
         </Panel>
       </div>

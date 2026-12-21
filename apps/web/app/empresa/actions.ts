@@ -8,7 +8,9 @@ import { codigoDeError } from "@/components/app";
 import { cita } from "@/lib/citas";
 import { db } from "@/lib/db";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
-import { avisarCliente } from "@/lib/avisos";
+import { avisarCliente, avisarGestores } from "@/lib/avisos";
+import { guardarMedia } from "@/lib/media";
+import { rutasDe } from "@/lib/archivos";
 
 const uuid = z.uuid();
 const ETIQ = ["puntual", "prolijo", "rapido", "amable", "buen_precio", "explico_bien"];
@@ -31,9 +33,11 @@ export async function agendar(form: FormData) {
     const q = new URLSearchParams({ vehiculo: datos.data.vehiculo, servicio: datos.data.servicio, e: codigoDeError(error.message) });
     redirect(`/empresa/agendar?${q}`);
   }
-  await avisarCliente((data as { id: string }).id, "confirmada");
+  const nueva = data as { id: string; status?: string };
+  if (nueva.status === "confirmada") await avisarCliente(nueva.id, "confirmada");
+  else await avisarGestores(empresa.id, nueva.id);
   revalidatePath("/empresa");
-  redirect(`/empresa/citas/${(data as { id: string }).id}?ok=agendada`);
+  redirect(`/empresa/citas/${nueva.id}?ok=${nueva.status === "confirmada" ? "agendada" : "por_aprobar"}`);
 }
 
 async function citaPropia(form: FormData, soloAdmin = true) {
@@ -65,8 +69,10 @@ export async function aprobar(form: FormData) {
 export async function disputar(form: FormData) {
   const { u, empresa, c } = await citaPropia(form);
   const motivo = String(form.get("motivo") ?? "").trim();
-  if (motivo.length < 10) redirect(`/empresa/citas/${c.id}?e=datos_invalidos`);
+  if (motivo.length < 10) redirect(`/empresa/citas/${c.id}?e=respuesta_corta`);
+  if (!rutasDe(form.get("medios"), u.id).length) redirect(`/empresa/citas/${c.id}?e=evidencia_requerida`);
   const { error } = await db().rpc("api_abrir_disputa", { p_company: empresa.id, p_booking: c.id, p_reason: motivo.slice(0, 2000), p_opened_by: u.id });
+  if (!error) await guardarMedia({ cita: c.id, sujeto: "disputa", usuario: u.id, rol: "empresa", valor: form.get("medios") });
   revalidatePath("/empresa");
   redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=disputa"}`);
 }
@@ -82,12 +88,14 @@ export async function agregarVehiculo(form: FormData) {
       modelo: z.string().trim().min(1).max(40),
       anio: z.coerce.number().int().min(1980).max(anioActual),
       placas: z.string().trim().toUpperCase().max(12).optional(),
+      vin: z.string().trim().toUpperCase().regex(/^([A-HJ-NPR-Z0-9]{17})?$/).optional(),
+      km: z.coerce.number().int().min(0).max(3_000_000).optional().or(z.literal("")),
     })
     .safeParse(Object.fromEntries(form));
   if (!v.success) redirect("/empresa/vehiculos?e=datos_invalidos");
   await db().from("vehicles").insert({
     company_id: empresa.id, fleet_code: v.data.unidad || null, brand: v.data.marca, model: v.data.modelo,
-    year: v.data.anio, plate: v.data.placas || null,
+    year: v.data.anio, plate: v.data.placas || null, vin: v.data.vin || null, mileage_km: v.data.km === "" || v.data.km === undefined ? null : v.data.km,
   });
   revalidatePath("/empresa/vehiculos");
   redirect("/empresa/vehiculos?ok=1");
@@ -98,32 +106,26 @@ export async function calificar(form: FormData) {
   const estrellas = Number(form.get("estrellas"));
   const comentario = String(form.get("comentario") ?? "").trim().slice(0, 1000);
   if (!(estrellas >= 1 && estrellas <= 5)) redirect(`/empresa/citas/${c.id}?e=datos_invalidos`);
-  // 1 o 2 estrellas: se pide una foto que respalde la queja
-  let evidencia: string | null = null;
-  const foto = form.get("foto");
-  if (foto instanceof File && foto.size > 0) {
-    const tipos: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
-    if (!tipos[foto.type] || foto.size > 10 * 1024 * 1024) redirect(`/empresa/citas/${c.id}?e=foto_invalida`);
-    const ruta = `resenas/${c.id}/${crypto.randomUUID()}.${tipos[foto.type]}`;
-    const { error: e } = await db().storage.from("evidencias").upload(ruta, Buffer.from(await foto.arrayBuffer()), { contentType: foto.type });
-    if (e) redirect(`/empresa/citas/${c.id}?e=foto_invalida`);
-    evidencia = `evidencias/${ruta}`;
-  }
+  const fotosR = rutasDe(form.get("medios"), u.id);
+  const evidencia = fotosR.length ? `medios/${fotosR[0]}` : null;
   if (estrellas <= 2 && !evidencia) redirect(`/empresa/citas/${c.id}?e=resena_requiere_foto`);
   // Solo se manda la foto si existe: así funciona con la versión vieja y la nueva de la función
   const args: Record<string, unknown> = { p_company: empresa.id, p_booking: c.id, p_author: u.id, p_rating: estrellas, p_comment: comentario };
   if (evidencia) args.p_evidence_url = evidencia;
   const { error } = await db().rpc("calificar_cita", args);
   if (!error && etiquetas(form).length) await db().from("reviews").update({ tags: etiquetas(form) }).eq("booking_id", c.id);
+  if (!error) await guardarMedia({ cita: c.id, sujeto: "resena", usuario: u.id, rol: "empresa", valor: form.get("medios") });
   revalidatePath(`/empresa/citas/${c.id}`);
   redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=calificada"}`);
 }
 
 export async function reclamarGarantia(form: FormData) {
-  const { empresa, c } = await citaPropia(form, false);
+  const { u, empresa, c } = await citaPropia(form, false);
   const motivo = String(form.get("motivo") ?? "").trim();
-  if (motivo.length < 10) redirect(`/empresa/citas/${c.id}?e=datos_invalidos`);
+  if (motivo.length < 10) redirect(`/empresa/citas/${c.id}?e=respuesta_corta`);
+  if (!rutasDe(form.get("medios"), u.id).length) redirect(`/empresa/citas/${c.id}?e=evidencia_requerida`);
   const { error } = await db().rpc("reclamar_garantia", { p_company: empresa.id, p_booking: c.id, p_reason: motivo.slice(0, 1000) });
+  if (!error) await guardarMedia({ cita: c.id, sujeto: "garantia", usuario: u.id, rol: "empresa", valor: form.get("medios") });
   revalidatePath(`/empresa/citas/${c.id}`);
   redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=garantia"}`);
 }
@@ -135,4 +137,23 @@ export async function resolverExtra(form: FormData) {
   revalidatePath(`/empresa/citas/${c.id}`);
   const estado = (data as { status?: string } | null)?.status;
   redirect(`/empresa/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : `ok=extra_${estado === "aprobado" ? "aprobado" : "rechazado"}`}`);
+}
+
+export async function agregarADisputaEmpresa(form: FormData) {
+  const { u, c } = await citaPropia(form, false);
+  if (c.status !== "en_disputa") redirect(`/empresa/citas/${c.id}?e=invalid_state`);
+  const n = await guardarMedia({ cita: c.id, sujeto: "disputa", usuario: u.id, rol: "empresa", valor: form.get("medios") });
+  revalidatePath(`/empresa/citas/${c.id}`);
+  redirect(`/empresa/citas/${c.id}?${n ? "ok=guardado" : "e=evidencia_requerida"}`);
+}
+
+/** Reprogramar: conductor o gestor, con más de 24 h. */
+export async function reprogramarEmpresa(form: FormData) {
+  const { u, c } = await citaPropia(form, false);
+  const nueva = z.iso.datetime({ offset: true }).safeParse(form.get("inicio"));
+  if (!nueva.success) redirect(`/empresa/citas/${c.id}/reprogramar?e=datos_invalidos`);
+  const { error } = await db().rpc("reprogramar_cita", { p_booking: c.id, p_actor: u.id, p_nueva: nueva.data });
+  if (error) redirect(`/empresa/citas/${c.id}/reprogramar?e=${codigoDeError(error.message)}`);
+  revalidatePath(`/empresa/citas/${c.id}`);
+  redirect(`/empresa/citas/${c.id}?ok=reprogramada`);
 }

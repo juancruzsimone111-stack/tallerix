@@ -3,6 +3,7 @@ import { BotonLink, Estado, Pantalla, Tarjeta, Titulo, Vacio, fechaHora, navEmpr
 import { citas } from "@/lib/citas";
 import { db } from "@/lib/db";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
+import { pendientesEmpresa } from "@/lib/pendientes";
 
 export default async function EmpresaInicio() {
   const { u, empresa } = await requiereEmpresa();
@@ -11,24 +12,32 @@ export default async function EmpresaInicio() {
     citas({ empresa: empresa.id, vehiculos: await vehiculosVisibles(empresa, u.id) }, { activas: true, limite: 20 }),
   ]);
   const esAdmin = empresa.rol === "admin";
+  const pend = esAdmin ? await pendientesEmpresa(empresa.id) : [];
+  const misPorAprobar = activas.filter((c) => c.approval_status === "pendiente");
   const saldo = Number(w?.balance ?? 0);
   const congelado = Number(w?.frozen ?? 0);
   const porAprobar = activas.filter((c) => c.status === "terminada");
 
   return (
-    <Pantalla titulo={`Hola${u.nombre ? `, ${u.nombre.split(" ")[0]}` : ""}`} sub={empresa.nombre} nav={navEmpresa} activo="/empresa">
-      {esAdmin ? (
-      <Tarjeta>
-        <p className="text-[13px] font-bold uppercase tracking-wide text-muted">Saldo disponible</p>
-        <p className="mt-1 cifra text-[32px] font-medium text-ind-d">{pesos(saldo - congelado)}</p>
-        <p className="text-[14px] text-muted">{pesos(congelado)} apartados en citas · total {pesos(saldo)}</p>
-        <Link href="/flota" className="mt-2 inline-block text-[14px] font-bold text-link">Abrir back office →</Link>
-      </Tarjeta>
-      ) : (
-        <Tarjeta><p className="text-[14px] text-ink-2">Aquí ves las citas de los vehículos que tienes asignados y su código de llegada.</p></Tarjeta>
+    <Pantalla titulo={`Hola${u.nombre ? `, ${u.nombre.split(" ")[0]}` : ""}`} sub={empresa.nombre} nav={navEmpresa} activo="/empresa" alertas={esAdmin ? { n: pend.length, href: "/empresa/pendientes" } : undefined}>
+      {esAdmin && pend.length > 0 && (
+        <Link href="/empresa/pendientes" className="mb-4 block rounded-2xl border-2 border-senal bg-card p-4">
+          <b className="block text-[16px]">{pend.length} pendiente{pend.length > 1 ? "s" : ""} por resolver</b>
+          <span className="text-[13px] text-ink-2">{[["aprobacion", "citas por aprobar"], ["adicional", "adicionales"], ["por_aprobar", "trabajos terminados"], ["disputa", "disputas"], ["garantia", "garantías"]].map(([k, t]) => [pend.filter((p) => p.tipo === k).length, t] as const).filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ")}</span>
+        </Link>
       )}
+      {esAdmin ? (
+        <Tarjeta>
+          <p className="text-[13px] font-bold uppercase tracking-wide text-muted">Saldo disponible</p>
+          <p className="mt-1 cifra text-[30px] font-medium">{pesos(saldo - congelado)}</p>
+          <p className="text-[13px] text-muted">{pesos(congelado)} apartados en citas</p>
+          <Link href="/flota" className="mt-2 inline-block text-[14px] font-bold text-link">Back office completo (computadora) →</Link>
+        </Tarjeta>
+      ) : misPorAprobar.length > 0 ? (
+        <Tarjeta><p className="text-[14px] text-ink-2"><b>{misPorAprobar.length}</b> cita{misPorAprobar.length > 1 ? "s esperan" : " espera"} la aprobación de tu gestor de flota.</p></Tarjeta>
+      ) : null}
 
-      <div className="mt-4"><BotonLink href="/empresa/agendar">Agendar servicio</BotonLink></div>
+      <div className="mt-4"><BotonLink href="/empresa/agendar">Pedir servicio</BotonLink></div>
 
       {porAprobar.length > 0 && (
         <>
@@ -37,7 +46,7 @@ export default async function EmpresaInicio() {
             {porAprobar.map((c) => (
               <Link key={c.id} href={`/empresa/citas/${c.id}`} className="block rounded-2xl border-2 border-warn-b bg-warn-l p-4">
                 <b className="block text-[15px] text-warn-ink">{c.servicio} · {c.vehiculo}</b>
-                <span className="text-[13px] text-warn-ink">Revisa las fotos y aprueba para liberar el pago. Tienes 24 h.</span>
+                <span className="text-[13px] text-warn-ink">Revisa las fotos y aprueba el trabajo.</span>
               </Link>
             ))}
           </div>

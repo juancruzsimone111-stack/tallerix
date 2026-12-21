@@ -13,17 +13,30 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!u) return NextResponse.redirect(`${SITIO}/entrar?destino=/mi/citas/${id}`, 303);
   const c = await cita(id, { cliente: u.id });
   const s = stripe();
-  const sid = new URL(req.url).searchParams.get("s") ?? "";
-  if (!c || !s || !sid.startsWith("cs_")) return ir("e=pago_no_confirmado");
-  const extra = new URL(req.url).searchParams.get("extra");
+  const url = new URL(req.url);
+  const sid = url.searchParams.get("s") ?? "";
+  const piParam = url.searchParams.get("payment_intent") ?? "";
+  if (!c || !s || (!sid.startsWith("cs_") && !piParam.startsWith("pi_"))) return ir("e=pago_no_confirmado");
+  const extra = url.searchParams.get("extra");
   if (!extra && c.status !== "pendiente_pago" && c.status !== "cancelada") return ir("ok=pagada");
 
-  const sesion = await s.checkout.sessions.retrieve(sid).catch(() => null);
-  if (!sesion || sesion.metadata?.booking !== id || sesion.payment_status !== "paid") return ir("e=pago_no_confirmado");
-  const pi = typeof sesion.payment_intent === "string" ? sesion.payment_intent : sesion.payment_intent?.id ?? sid;
+  // Dos caminos: pago dentro de Tallerix (Payment Element → payment_intent) o Checkout (s=cs_...)
+  let pi = "";
+  let meta: Record<string, string> = {};
+  if (piParam) {
+    const intento = await s.paymentIntents.retrieve(piParam).catch(() => null);
+    if (!intento || intento.status !== "succeeded") return ir("e=pago_no_confirmado");
+    pi = intento.id; meta = intento.metadata ?? {};
+  } else {
+    const sesion = await s.checkout.sessions.retrieve(sid).catch(() => null);
+    if (!sesion || sesion.payment_status !== "paid") return ir("e=pago_no_confirmado");
+    pi = typeof sesion.payment_intent === "string" ? sesion.payment_intent : sesion.payment_intent?.id ?? sid;
+    meta = (sesion.metadata ?? {}) as Record<string, string>;
+  }
+  if (meta.booking !== id) return ir("e=pago_no_confirmado");
 
   if (extra) {
-    if (sesion.metadata?.extra !== extra) return ir("e=pago_no_confirmado");
+    if (meta.extra !== extra) return ir("e=pago_no_confirmado");
     const { error: ex } = await db().rpc("confirmar_pago_extra", { p_extra: extra, p_provider_ref: pi });
     if (ex && !/invalid_state/.test(ex.message)) {
       console.error("confirmar_pago_extra", ex.message);

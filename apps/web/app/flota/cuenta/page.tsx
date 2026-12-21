@@ -12,16 +12,29 @@ const TIPO: Record<string, string> = {
 };
 const ESTADO_RECARGA: Record<string, string> = { pendiente: "Esperando transferencia", acreditada: "Acreditada", rechazada: "Rechazada", cancelada: "Cancelada" };
 
-export default async function Cuenta({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string; recarga?: string }> }) {
+export default async function Cuenta({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string; recarga?: string; tipo?: string; desde?: string; hasta?: string }> }) {
   const { u, empresa } = await requiereAdminEmpresa();
   const q = await searchParams;
   const { data: w } = await db().from("wallets").select("id, balance, frozen").eq("company_id", empresa.id).maybeSingle();
   const [{ data: movs }, { data: recargas }] = await Promise.all([
-    w ? db().from("wallet_movements").select("id, type, amount, booking_id, created_at").eq("wallet_id", w.id).order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: [] }),
+    w ? (() => {
+      let m = db().from("wallet_movements").select("id, type, amount, booking_id, created_at, bookings(work_order, workshop_services(service_catalog(name)), vehicles(fleet_code, brand, model))").eq("wallet_id", w.id).order("created_at", { ascending: false }).limit(300);
+      if (q.tipo) m = m.eq("type", q.tipo);
+      if (q.desde) m = m.gte("created_at", `${q.desde}T00:00:00-06:00`);
+      if (q.hasta) m = m.lte("created_at", `${q.hasta}T23:59:59-06:00`);
+      return m;
+    })() : Promise.resolve({ data: [] }),
     db().from("wallet_topups").select("id, amount, reference, status, created_at, resolved_at, note").eq("company_id", empresa.id).order("created_at", { ascending: false }).limit(30),
   ]);
   const saldo = Number(w?.balance ?? 0), apartado = Number(w?.frozen ?? 0);
   const nueva = (recargas ?? []).find((r) => r.id === q.recarga);
+  type Mov = { id: string; type: string; amount: number; booking_id: string | null; created_at: string; bookings: { work_order: string | null; workshop_services: { service_catalog: { name: string } | null } | null; vehicles: { fleet_code: string | null; brand: string; model: string } | null } | null };
+  const lista = (movs ?? []) as unknown as Mov[];
+  // Saldo después de cada movimiento (solo cuando no hay filtros: se reconstruye hacia atrás desde el saldo actual)
+  const efecto = (m: Mov) => (m.type === "fondeo" || m.type === "abono" || m.type === "devolucion" ? Number(m.amount) : m.type === "cargo" ? -Number(m.amount) : 0);
+  let corrido = saldo;
+  const saldoTras = new Map<string, number>();
+  if (!q.tipo && !q.desde && !q.hasta) for (const m of lista) { saldoTras.set(m.id, corrido); corrido -= efecto(m); }
 
   return (
     <ShellFlota empresa={empresa.nombre} esAdmin={u.esAdmin} activo="/flota/cuenta" titulo="Cuenta corriente" sub="Saldo prepagado para los servicios de tu flota">
@@ -52,9 +65,15 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
                 <input name="monto" inputMode="decimal" required placeholder="20,000" className={campo} />
               </label>
               <div className="flex flex-wrap gap-2 text-[13px] text-muted">Mínimo $500. Por transferencia SPEI con referencia única.</div>
-              <BotonEnvio enviando="Creando…">Generar referencia de pago</BotonEnvio>
+              <BotonEnvio enviando="Creando…">Generar referencia</BotonEnvio>
             </form>
           )}
+          <div className="mt-5 space-y-2 border-t border-line pt-4 text-[13.5px]">
+            <p className="font-semibold">Formas de pagar los servicios</p>
+            <p><b>1. Saldo por SPEI (recomendado).</b> Transfieres y cada servicio se descuenta al aprobarlo. Pronto con CLABE propia de tu empresa (Stripe) para que se acredite sola.</p>
+            <p><b>2. Tarjeta corporativa.</b> Si tu empresa lo autoriza, cada cita aprobada se cobra a la tarjeta registrada. Pídela a Tallerix.</p>
+            <p className="text-muted"><b>3. Domiciliación.</b> En evaluación: cargo automático a tu cuenta bancaria cada vez que se aprueba un servicio.</p>
+          </div>
         </Panel>
 
         <Panel titulo="Recargas">
@@ -78,18 +97,28 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
 
       <div className="mt-5">
         <Panel titulo="Movimientos">
-          <Tabla columnas={["Fecha", "Concepto", "Monto"]} vacio={!movs?.length}>
-            {(movs ?? []).map((m) => {
+          <form className="mb-3 grid gap-2 sm:grid-cols-4">
+            <select name="tipo" defaultValue={q.tipo ?? ""} className={campo}><option value="">Todos los conceptos</option>{Object.entries(TIPO).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+            <input type="date" name="desde" defaultValue={q.desde} className={campo} aria-label="Desde" />
+            <input type="date" name="hasta" defaultValue={q.hasta} className={campo} aria-label="Hasta" />
+            <button className="h-10 rounded-full bg-ind px-4 text-[14px] font-bold text-white">Filtrar</button>
+          </form>
+          <Tabla columnas={["Fecha", "Concepto", "Orden", "Monto", "Saldo"]} vacio={!lista.length}>
+            {lista.map((m) => {
               const entra = ["fondeo", "abono", "devolucion", "descongelado"].includes(m.type);
+              const b = m.bookings;
               return (
                 <tr key={m.id}>
-                  <td className={td}>{fechaHora(m.created_at)}</td>
-                  <td className={td}>{TIPO[m.type] ?? m.type}{m.booking_id ? <a href={`/empresa/citas/${m.booking_id}`} className="ml-2 text-[13px] font-bold text-link">Ver cita</a> : null}</td>
-                  <td className={`${td} font-bold ${entra ? "text-ok-ink" : "text-ink"}`}>{entra ? "+" : "−"}{pesos(m.amount)}</td>
+                  <td className={`${td} whitespace-nowrap`}>{fechaHora(m.created_at)}</td>
+                  <td className={td}><b className="block">{TIPO[m.type] ?? m.type}</b>{b && <span className="text-[13px] text-muted">{b.workshop_services?.service_catalog?.name} · {b.vehicles?.fleet_code ? `Unidad ${b.vehicles.fleet_code}` : `${b.vehicles?.brand ?? ""} ${b.vehicles?.model ?? ""}`}</span>}</td>
+                  <td className={`${td} cifra whitespace-nowrap`}>{m.booking_id ? <a href={`/flota/citas/${m.booking_id}`} className="font-bold text-link">{b?.work_order ?? "Ver"}</a> : "—"}</td>
+                  <td className={`${td} cifra whitespace-nowrap font-bold ${entra ? "text-ok-ink" : "text-ink"}`}>{entra ? "+" : "−"}{pesos(m.amount)}</td>
+                  <td className={`${td} cifra whitespace-nowrap text-muted`}>{saldoTras.has(m.id) ? pesos(saldoTras.get(m.id)!) : "—"}</td>
                 </tr>
               );
             })}
           </Tabla>
+          <p className="mt-2 text-[12.5px] text-muted">“Apartado” y “Liberado” no cambian tu saldo total: solo reservan dinero mientras la cita está en curso.</p>
         </Panel>
       </div>
     </ShellFlota>

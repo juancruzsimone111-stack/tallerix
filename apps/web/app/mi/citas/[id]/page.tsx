@@ -19,6 +19,8 @@ import { requiereParticular } from "@/lib/sesion";
 import { aprobarParticular as aprobar, agregarADisputa, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, simularPago, pagarConTarjeta, resolverExtraParticular as resolverExtra, simularPagoExtra, pagarExtraConTarjeta } from "../../actions";
 import { Cuenta } from "./cuenta";
 import { modoStripe, stripe } from "@/lib/stripe";
+import { intentoDePago, pkStripe } from "@/lib/intento-pago";
+import { PagoEmbebido } from "@/components/pago-embebido";
 
 const OK: Record<string, string> = {
   agendada: "Listo. Tu cita quedó confirmada y el pago está protegido.",
@@ -61,6 +63,10 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
     c.status === "cancelada" && c.cancelled_by === "taller" && c.workshop_service_id ? alternativasPara(c.workshop_service_id, c.vehicle_id) : Promise.resolve([]),
   ]);
   const cargoTarde = Math.round(c.price * 10) / 100;
+  // Pago dentro de Tallerix: real para todos con cobro activo; en modo prueba solo el equipo
+  const puedeTarjeta = !!stripe() && !!pkStripe() && (modoStripe() === "real" || u.esAdmin);
+  const intento = puedeTarjeta && c.status === "pendiente_pago"
+    ? await intentoDePago({ cita: c.id, monto: c.price, descripcion: `${c.servicio} · ${c.taller}`, correo: u.email }) : null;
   const garantiaVigente = garantia && !garantia.claimed_at && new Date(garantia.expires_at) > new Date();
 
   return (
@@ -85,7 +91,12 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           <Tarjeta>
             {apartado?.slot_hold_until && <Cuenta hasta={apartado.slot_hold_until} />}
             <p className="mt-2 text-[14px] text-ink-2">Pagas <b>{pesos(c.price)}</b> con tarjeta. Tallerix guarda el dinero y se lo libera al taller solo cuando apruebes el servicio.</p>
-            {stripe() && modoStripe() === "real" ? (
+            {intento ? (
+              <div className="mt-4">
+                {modoStripe() === "prueba" && <p className="mb-2 rounded-lg bg-warn-l px-3 py-2 text-[12.5px] text-warn-ink">Modo prueba: usa 4242 4242 4242 4242, cualquier fecha futura y CVC. No se cobra nada.</p>}
+                <PagoEmbebido pk={pkStripe()!} secreto={intento.secreto} regreso={intento.regreso} monto={pesos(c.price)} />
+              </div>
+            ) : stripe() && modoStripe() === "real" ? (
               <form action={pagarConTarjeta} className="mt-3">
                 <input type="hidden" name="cita" value={c.id} />
                 <BotonEnvio enviando="Abriendo pago seguro…">Pagar {pesos(c.price)} con tarjeta</BotonEnvio>

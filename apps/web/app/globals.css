@@ -108,3 +108,7 @@ body {
 
 @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { [class*="animate-"] { animation: none !important; } }
+
+/* Tabla con la columna de acciones fija a la derecha */
+.tabla-fija th:last-child, .tabla-fija td:last-child { position: sticky; right: 0; background: var(--color-card); box-shadow: -8px 0 8px -8px rgb(0 0 0 / 0.15); }
+.tabla-fija thead th:last-child { background: var(--color-surf); }

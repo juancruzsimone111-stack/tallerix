@@ -54,3 +54,30 @@ export async function avisarCliente(bookingId: string, evento: Evento, extra?: {
     console.error("aviso", evento, e instanceof Error ? e.message : e);
   }
 }
+
+/** Aviso a los gestores de flota: un conductor pidió una cita que espera su aprobación. */
+export async function avisarGestores(empresa: string, bookingId: string) {
+  try {
+    const [{ data: m }, { data: b }] = await Promise.all([
+      db().from("company_members").select("profiles(email)").eq("company_id", empresa).eq("member_role", "admin").eq("active", true),
+      db().from("bookings").select("work_order, scheduled_at, price, workshops(name), workshop_services(service_catalog(name)), vehicles(fleet_code, brand, model), profiles!bookings_requested_by_fkey(full_name, email)").eq("id", bookingId).maybeSingle(),
+    ]);
+    const para = ((m ?? []) as unknown as { profiles: { email: string | null } | null }[]).map((x) => x.profiles?.email).filter(Boolean) as string[];
+    if (!para.length || !b) return;
+    const r = b as unknown as { work_order: string; scheduled_at: string; price: number; workshops: { name: string } | null; workshop_services: { service_catalog: { name: string } | null } | null;
+      vehicles: { fleet_code: string | null; brand: string; model: string } | null; profiles: { full_name: string | null; email: string | null } | null };
+    const quien = escapar(r.profiles?.full_name ?? r.profiles?.email ?? "Un conductor");
+    const asunto = `Cita por aprobar · ${r.work_order}`;
+    const cuerpo = `<p>${quien} pidió una cita que espera tu aprobación.</p><table style="width:100%;border-collapse:collapse;border-top:1px dashed #DCD8CF;border-bottom:1px dashed #DCD8CF;margin:12px 0">${
+      fila("Orden", escapar(r.work_order)) + fila("Servicio", escapar(r.workshop_services?.service_catalog?.name ?? "")) + fila("Unidad", escapar(`${r.vehicles?.fleet_code ?? ""} ${r.vehicles?.brand ?? ""} ${r.vehicles?.model ?? ""}`.trim())) +
+      fila("Taller", escapar(r.workshops?.name ?? "")) + fila("Cuándo", fecha(r.scheduled_at)) + fila("Precio", pesos(Number(r.price)))}</table>${boton("https://tallerix.mx/flota/pendientes", "Revisar y aprobar")}`;
+    await enviarCorreo({ para, asunto, html: plantilla(asunto, cuerpo) });
+  } catch (e) {
+    console.error("aviso gestores", e instanceof Error ? e.message : e);
+  }
+}
+
+/** Aviso al conductor de que su gestor le agendó una cita (citas masivas). */
+export async function avisarConductorAgendada(bookingId: string) {
+  return avisarCliente(bookingId, "confirmada");
+}

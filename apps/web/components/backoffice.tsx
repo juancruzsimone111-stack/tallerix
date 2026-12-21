@@ -7,7 +7,8 @@ export type ItemMenu = { href: string; label: string; icon: string };
 
 export const menuFlota: ItemMenu[] = [
   { href: "/flota", label: "Tablero", icon: "home" },
-  { href: "/flota/citas", label: "Citas", icon: "calendar" },
+  { href: "/flota/pendientes", label: "Pendientes", icon: "bell" },
+  { href: "/flota/citas", label: "Órdenes de trabajo", icon: "calendar" },
   { href: "/flota/cuenta", label: "Cuenta corriente", icon: "wallet" },
   { href: "/flota/vehiculos", label: "Vehículos", icon: "car" },
   { href: "/flota/equipo", label: "Equipo", icon: "user" },
@@ -124,24 +125,25 @@ export function Barras({ datos, formato }: { datos: { nombre: string; valor: num
   );
 }
 
-export function Tabla({ columnas, children, vacio }: { columnas: string[]; children: ReactNode; vacio?: boolean }) {
+/** Tabla con scroll horizontal. Con `fija`, la última columna (acciones) queda siempre visible a la derecha. */
+export function Tabla({ columnas, children, vacio, fija, mensajeVacio }: { columnas: string[]; children: ReactNode; vacio?: boolean; fija?: boolean; mensajeVacio?: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-card">
+    <div className={`overflow-x-auto rounded-xl border border-line bg-card ${fija ? "tabla-fija" : ""}`}>
       <table className="w-full min-w-[640px] text-left text-[14px]">
         <thead className="border-b border-line bg-surf text-[12px] uppercase tracking-wide text-muted">
-          <tr>{columnas.map((c) => <th key={c} className="px-4 py-3 font-bold">{c}</th>)}</tr>
+          <tr>{columnas.map((c) => <th key={c} className="whitespace-nowrap px-4 py-3 font-bold">{c}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-line">{children}</tbody>
       </table>
-      {vacio && <p className="px-4 py-8 text-center text-[14px] text-muted">No hay registros.</p>}
+      {vacio && <div className="px-4 py-8 text-center text-[14px] text-muted">{mensajeVacio ?? "No hay registros con estos filtros."}</div>}
     </div>
   );
 }
 export const td = "px-4 py-3 align-middle";
 
-export const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-ind px-4 text-[14px] font-bold text-white disabled:opacity-50";
-export const btn2 = "inline-flex h-10 items-center justify-center gap-2 rounded-xl border-2 border-ind bg-card px-4 text-[14px] font-bold text-link";
-export const btnPeligro = "inline-flex h-10 items-center justify-center gap-2 rounded-xl border-2 border-err-b bg-card px-4 text-[14px] font-bold text-err-ink";
+export const btn = "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ind px-4 text-[14px] font-bold text-white disabled:opacity-50";
+export const btn2 = "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-ind bg-card px-4 text-[14px] font-bold text-link";
+export const btnPeligro = "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-err-b bg-card px-4 text-[14px] font-bold text-err-ink";
 export const campo = "h-10 w-full rounded-xl border border-line bg-card px-3 text-[15px] text-ink outline-none focus:border-ind";
 
 /** Selector de periodo para tableros (por URL: ?p=mes|anterior|90|año). */

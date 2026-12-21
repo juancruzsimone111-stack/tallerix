@@ -22,7 +22,7 @@ export default async function Facturas() {
   const meses = [...porMes.entries()].sort((a, b) => b[0].localeCompare(a[0]));
 
   return (
-    <ShellFlota empresa={empresa.nombre} esAdmin={u.esAdmin} activo="/flota/facturas" titulo="Facturas" sub="Una factura mensual consolidada por todos los servicios aprobados">
+    <ShellFlota empresa={empresa.nombre} esAdmin={u.esAdmin} activo="/flota/facturas" titulo="Facturas" sub="Cada taller factura su servicio; Tallerix solo factura penalizaciones">
       <div className="space-y-4">
         <Tabla columnas={["Periodo", "Total", "Estado", "Archivos"]} vacio={!facturas?.length}>
           {(facturas ?? []).map((f) => (
@@ -34,7 +34,14 @@ export default async function Facturas() {
             </tr>
           ))}
         </Tabla>
-        <Panel titulo="Consumo por mes (se factura al cierre)">
+        <Panel titulo="Cómo se factura">
+          <ol className="list-decimal space-y-1 pl-5 text-[14px] text-ink-2">
+            <li>Al aprobar un servicio, el <b>taller</b> emite el CFDI a nombre de tu empresa con los datos fiscales de Configuración. Lo ves en cada orden de trabajo.</li>
+            <li><b>Tallerix</b> no factura servicios: solo te factura las penalizaciones por cancelación tardía (si las hubo), por mes.</li>
+            <li>Si necesitas un concentrado mensual, exporta las órdenes del mes a Excel desde Órdenes de trabajo.</li>
+          </ol>
+        </Panel>
+        <Panel titulo="Consumo por mes (para conciliar)">
           {meses.length === 0 ? <p className="text-[14px] text-muted">Aún no hay servicios aprobados.</p> : (
             <ul className="divide-y divide-line">
               {meses.map(([k, v]) => (
@@ -44,7 +51,7 @@ export default async function Facturas() {
               ))}
             </ul>
           )}
-          <p className="mt-3 text-[13px] text-muted">La emisión del CFDI se activa cuando conectemos el proveedor de facturación (pendiente de alta fiscal de Tallerix).</p>
+          <p className="mt-3 text-[13px] text-muted">Tabla de arriba: facturas que Tallerix te emitió (penalizaciones).</p>
         </Panel>
       </div>
     </ShellFlota>

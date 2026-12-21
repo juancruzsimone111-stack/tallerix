@@ -7,7 +7,7 @@ import { ShellFlota } from "./shell";
 
 type Tablero = {
   gasto: number; servicios: number; ticket_promedio: number; ahorro_vs_mercado: number; vehiculos_atendidos: number;
-  citas_activas: number; por_aprobar: number; disputas: number; canceladas: number; penalizaciones: number;
+  citas_activas: number; por_aprobar: number; por_aprobar_gestor: number; adicionales_pendientes: number; garantias_abiertas: number; disputas: number; canceladas: number; penalizaciones: number;
   por_categoria: { nombre: string; monto: number }[]; por_centro: { nombre: string; monto: number }[];
   por_mes: { mes: string; monto: number }[]; top_vehiculos: { vehiculo: string; monto: number; servicios: number }[];
 };
@@ -28,22 +28,25 @@ export default async function TableroFlota({ searchParams }: { searchParams: Pro
 
   return (
     <ShellFlota empresa={empresa.nombre} esAdmin={u.esAdmin} activo="/flota" titulo="Tablero" sub={`${per.nombre} · ${per.desde} a ${per.hasta}`}
-      acciones={<><SelectorPeriodo actual={per.clave} base="/flota" /><Link href="/empresa/agendar" className={btn}>Agendar servicio</Link></>}>
+      acciones={<><SelectorPeriodo actual={per.clave} base="/flota" /><Link href="/empresa/agendar" className={btn}>Pedir servicio</Link></>}>
       <Aviso error={e} />
       {bienvenida && (
         <div className="mb-5 rounded-2xl border-2 border-ind bg-ind-l px-5 py-4 text-ind-d">
-          <b>Bienvenido a Tallerix.</b> Para empezar: 1) <a href="/flota/vehiculos" className="font-bold text-link underline">agrega tus vehículos</a>, 2) <a href="/flota/cuenta" className="font-bold text-link underline">carga saldo</a> y 3) <a href="/empresa/agendar" className="font-bold text-link underline">agenda tu primer servicio</a>.
+          <b>Bienvenido a Tallerix.</b> Para empezar: 1) <a href="/flota/vehiculos" className="font-bold text-link underline">agrega tus vehículos</a>, 2) <a href="/flota/equipo" className="font-bold text-link underline">invita a tus conductores</a> y 3) antes de aprobar la primera cita, <a href="/flota/cuenta" className="font-bold text-link underline">carga saldo o registra una tarjeta</a>.
         </div>
       )}
-      {k.por_aprobar > 0 && (
-        <Link href="/flota/citas?estado=terminada" className="mb-5 block rounded-2xl border-2 border-warn-b bg-warn-l px-5 py-4 text-warn-ink">
-          <b>{k.por_aprobar} servicio{k.por_aprobar > 1 ? "s" : ""} por aprobar.</b> Revisa las fotos: si no respondes en 24 h, el pago se libera solo.
-        </Link>
-      )}
+      {(() => {
+        const partes = [[k.por_aprobar_gestor, "citas por aprobar"], [k.adicionales_pendientes, "adicionales por aprobar"], [k.por_aprobar, "trabajos terminados por revisar"], [k.disputas, "disputas abiertas"], [k.garantias_abiertas, "garantías abiertas"]].filter(([n]) => Number(n) > 0);
+        return partes.length > 0 && (
+          <Link href="/flota/pendientes" className="mb-5 block rounded-2xl border-2 border-warn-b bg-warn-l px-5 py-4 text-warn-ink">
+            <b>Tienes pendientes:</b> {partes.map(([n, t]) => `${n} ${t}`).join(" · ")}. <span className="underline">Resolver →</span>
+          </Link>
+        );
+      })()}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Gasto del periodo" valor={pesos(k.gasto)} nota={`${k.servicios} servicios aprobados`} />
         <Kpi label="Ticket promedio" valor={pesos(k.ticket_promedio)} />
-        <Kpi label="Ahorro vs. precio máximo" valor={pesos(k.ahorro_vs_mercado)} tono="ok" nota="Frente al tope del rango de mercado" />
+        <Kpi label="Ahorro vs. mediana del mercado" valor={pesos(k.ahorro_vs_mercado)} tono={k.ahorro_vs_mercado >= 0 ? "ok" : "warn"} nota="Frente al precio mediano de los talleres por servicio" />
         <Kpi label="Saldo disponible" valor={pesos(disponible)} nota={<Link href="/flota/cuenta" className="font-bold text-link">Cargar saldo</Link>} tono={disponible < 2000 ? "warn" : undefined} />
         <Kpi label="Vehículos atendidos" valor={`${k.vehiculos_atendidos} / ${flota ?? 0}`} nota="De la flota activa" />
         <Kpi label="Citas activas" valor={k.citas_activas} />
@@ -66,7 +69,7 @@ export default async function TableroFlota({ searchParams }: { searchParams: Pro
         </Panel>
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
-        <Link href={`/flota/citas/csv?desde=${per.desde}&hasta=${per.hasta}`} className={btn2}>Descargar citas del periodo (CSV)</Link>
+        <Link href={`/flota/citas/excel?desde=${per.desde}&hasta=${per.hasta}`} className={btn2}>Exportar órdenes del periodo (Excel)</Link>
       </div>
     </ShellFlota>
   );
