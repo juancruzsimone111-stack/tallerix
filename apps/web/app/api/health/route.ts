@@ -43,7 +43,7 @@ export async function GET(req: Request) {
     try {
       const r = await generateText({ model: modelo, prompt: "Responde solo: ok", maxOutputTokens: 5 });
       ia = r.text ? "ok" : "sin_respuesta";
-    } catch (e) { ia = "error: " + String((e as Error)?.name ?? "desconocido").slice(0, 60); }
+    } catch (e) { ia = "error: " + String((e as Error)?.name ?? "") + " · " + String((e as Error)?.message ?? "").replace(/(sk|vck|Bearer)[\w\- ]+/g, "***").slice(0, 220); }
   }
   const pk = (process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "").trim();
   return NextResponse.json({
