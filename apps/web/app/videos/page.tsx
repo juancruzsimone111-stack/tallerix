@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Recorrido, type Escena } from "@/components/recorrido";
 import { SitioFooter, SitioHeader } from "@/components/sitio";
+import Link from "next/link";
+import { VIDEOS } from "@/lib/videos";
 
 export const metadata: Metadata = { title: "Cómo funciona en video · Tallerix" };
 
@@ -44,14 +46,33 @@ export default function Videos() {
       <SitioHeader />
       <main className="mx-auto max-w-4xl px-5 py-14">
         <p className="cifra text-[12px] uppercase tracking-[0.1em] text-muted">Cómo funciona</p>
-        <h1 className="mt-2 text-[40px] font-semibold leading-tight tracking-[-0.03em]">Tallerix en un minuto</h1>
-        <p className="mt-2 text-[17px] text-ink-2">Elige tu caso y mira el recorrido completo.</p>
-        <nav className="mt-6 flex flex-wrap gap-2">
+        <h1 className="mt-2 text-[40px] font-semibold leading-tight tracking-[-0.03em]">Tallerix en video</h1>
+        <p className="mt-2 text-[17px] text-ink-2">Un video por cada flujo, con pantallas reales de la app.</p>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          {VIDEOS.map((v) => (
+            <Link key={v.slug} href={`/videos/${v.slug}`} className="group overflow-hidden rounded-2xl border border-line bg-card hover:border-ink">
+              <div className="relative aspect-video bg-surf">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/videos/${v.slug}.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <span className="absolute inset-0 m-auto flex h-14 w-14 items-center justify-center rounded-full bg-ink/90 text-[20px] text-white" aria-hidden>▶</span>
+                <span className="cifra absolute bottom-2 right-2 rounded bg-ink/80 px-1.5 py-0.5 text-[12px] text-white">{v.duracion}</span>
+              </div>
+              <div className="p-4">
+                <p className="cifra text-[11px] uppercase tracking-[0.08em] text-muted">{v.para}</p>
+                <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.01em]">{v.titulo}</h2>
+                <p className="mt-0.5 text-[15px] text-ink-2">{v.sub}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+        <h2 className="mt-16 text-[26px] font-semibold tracking-[-0.02em]">Resumen en un minuto</h2>
+        <p className="mt-1 text-[15px] text-muted">Elige tu caso y mira el recorrido.</p>
+        <nav className="mt-4 flex flex-wrap gap-2">
           {FLUJOS.map((f) => <a key={f.id} href={`#${f.id}`} className="rounded-full border border-line bg-card px-4 py-2 text-[15px] font-semibold hover:border-ink">{f.titulo}</a>)}
         </nav>
         {FLUJOS.map((f) => (
           <section key={f.id} id={f.id} className="mt-12 scroll-mt-24">
-            <h2 className="text-[26px] font-semibold tracking-[-0.02em]">{f.titulo}</h2>
+            <h3 className="text-[22px] font-semibold tracking-[-0.02em]">{f.titulo}</h3>
             <p className="mb-4 text-[15px] text-muted">{f.sub}</p>
             <Recorrido escenas={f.escenas} />
           </section>
