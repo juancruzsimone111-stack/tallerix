@@ -55,9 +55,9 @@ export default async function Cobros({ searchParams }: { searchParams: Promise<{
       )}
 
       <Titulo>Pagos liberados</Titulo>
-      <form className="mb-3 grid grid-cols-[1fr_1fr_auto] gap-2">
-        <input type="date" name="desde" defaultValue={q.desde} aria-label="Desde" className="h-10 rounded-lg border border-line bg-card px-2 text-[14px]" />
-        <input type="date" name="hasta" defaultValue={q.hasta} aria-label="Hasta" className="h-10 rounded-lg border border-line bg-card px-2 text-[14px]" />
+      <form className="mb-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
+        <input type="date" name="desde" defaultValue={q.desde} aria-label="Desde" className="h-10 w-full min-w-0 rounded-lg border border-line bg-card px-2 text-[14px]" />
+        <input type="date" name="hasta" defaultValue={q.hasta} aria-label="Hasta" className="h-10 w-full min-w-0 rounded-lg border border-line bg-card px-2 text-[14px]" />
         <button className="h-10 rounded-full bg-ind px-4 text-[14px] font-semibold text-white">Filtrar</button>
       </form>
       {lista.length === 0 ? <Vacio>No hay pagos liberados en esas fechas.</Vacio> : (
