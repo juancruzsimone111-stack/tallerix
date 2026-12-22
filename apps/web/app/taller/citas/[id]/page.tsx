@@ -36,7 +36,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
     db().from("disputes").select("id, reason, status, resolution, created_at, workshop_response, workshop_responded_at, respond_by, decide_by").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     c.status === "cancelada" ? db().from("penalties").select("target, amount").eq("booking_id", c.id) : Promise.resolve({ data: [] as { target: string; amount: number }[] }),
     db().from("workshop_services").select("id, price, kind, service_catalog(name, price_min, price_max)").eq("workshop_id", taller.id).eq("active", true),
-    db().from("workshops").select("max_cancellations_month").eq("id", taller.id).maybeSingle(),
+    db().from("workshops").select("max_cancellations_quarter").eq("id", taller.id).maybeSingle(),
   ]);
   const x = extra as unknown as { commission_rate: number | null; workshop_notes: string | null; approved_at: string | null; cliente: { full_name: string | null; phone: string | null; email: string | null } | null; companies: { legal_name: string } | null; payments: { status: string; released_at: string | null }[] | { status: string; released_at: string | null } | null } | null;
   const pago = Array.isArray(x?.payments) ? x?.payments[0] : x?.payments;
@@ -47,9 +47,10 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
   const despues = evidencia.filter((f) => f.kind === "despues").length;
   const tarde = esTarde(c.scheduled_at);
   const pendienteExtra = seg.adicionales.some((a) => a.status === "propuesto" || a.status === "por_pagar");
-  const inicioMes = new Date(); inicioMes.setDate(1); inicioMes.setHours(0, 0, 0, 0);
-  const { count: cancelMes } = await db().from("bookings").select("id", { count: "exact", head: true }).eq("workshop_id", taller.id).eq("cancelled_by", "taller").gte("cancelled_at", inicioMes.toISOString());
-  const tope = wk?.max_cancellations_month ?? 3;
+  const hoyMx = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
+  const inicioTrim = new Date(hoyMx.getFullYear(), Math.floor(hoyMx.getMonth() / 3) * 3, 1);
+  const { count: cancelMes } = await db().from("bookings").select("id", { count: "exact", head: true }).eq("workshop_id", taller.id).eq("cancelled_by", "taller").gte("cancelled_at", inicioTrim.toISOString());
+  const tope = wk?.max_cancellations_quarter ?? 3;
   type MS = { id: string; price: number; kind: string; service_catalog: { name: string; price_min: number; price_max: number } | null };
   const termometro = (p: MS) => !p.service_catalog ? "" : p.price < p.service_catalog.price_min ? "🟦 debajo del mercado" : p.price > p.service_catalog.price_max ? "🟥 arriba del mercado" : "🟩 en rango";
 
@@ -156,11 +157,11 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
             <form action={cancelarTaller} className="mt-3">
               <input type="hidden" name="cita" value={c.id} />
               <p className="mb-3 rounded-xl border border-warn-b bg-warn-l px-4 py-3 text-[13.5px] text-warn-ink">
-                Llevas <b>{cancelMes ?? 0} de {tope}</b> cancelaciones este mes. Cada cancelación baja tu score; si superas el tope, tu taller deja de aparecer en búsquedas hasta fin de mes.
+                Llevas <b>{cancelMes ?? 0} de {tope}</b> cancelaciones este trimestre. Las primeras {tope} no afectan tu score; desde la siguiente, cada cancelación te resta puntos hasta que termine el trimestre.
               </p>
               <CamposMotivo rol="taller" />
               <BotonConfirmar titulo="¿Cancelar la cita?" confirmar="Sí, cancelar"
-                mensaje={tarde ? <>Faltan menos de 24 h: se te descuenta <b>{pesos(Math.round(c.price * 10) / 100)}</b> (10%) del siguiente pago, la mitad se abona al cliente y tu score baja.</> : <>Al cliente se le devuelve el 100%. Tu score baja y cuenta para tu tope mensual.</>}>
+                mensaje={tarde ? <>Faltan menos de 24 h: se te descuenta <b>{pesos(Math.round(c.price * 10) / 100)}</b> (10%) del siguiente pago, la mitad se abona al cliente y cuenta para tus {tope} cancelaciones del trimestre.</> : <>Al cliente se le devuelve el 100%. Cuenta para tus {tope} cancelaciones del trimestre; pasado ese número, tu score baja.</>}>
                 Cancelar cita
               </BotonConfirmar>
             </form>
