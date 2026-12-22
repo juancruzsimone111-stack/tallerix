@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pantalla, Tarjeta, Titulo, Vacio, navEmpresa, pesos } from "@/components/app";
+import { Pantalla, Tarjeta, Titulo, Vacio, navDe, pesos } from "@/components/app";
 import { db } from "@/lib/db";
 import { fechaCorta, proximaVerificacion } from "@/lib/garaje";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
@@ -22,7 +22,7 @@ export default async function DetalleUnidad({ params }: { params: Promise<{ id: 
   const ver = proximaVerificacion(v.plate);
   const servicios = ((prox ?? []) as Prox[]).filter((p) => p.urgencia !== "al_dia").slice(0, 4);
   return (
-    <Pantalla titulo={v.fleet_code ? `Unidad ${v.fleet_code}` : `${v.brand} ${v.model}`} sub={`${v.brand} ${v.model} ${v.year}${v.plate ? ` · ${v.plate}` : ""}${v.mileage_km ? ` · ${Number(v.mileage_km).toLocaleString("es-MX")} km` : ""}`} nav={navEmpresa} activo="/empresa/vehiculos" atras="/empresa/vehiculos">
+    <Pantalla titulo={v.fleet_code ? `Unidad ${v.fleet_code}` : `${v.brand} ${v.model}`} sub={`${v.brand} ${v.model} ${v.year}${v.plate ? ` · ${v.plate}` : ""}${v.mileage_km ? ` · ${Number(v.mileage_km).toLocaleString("es-MX")} km` : ""}`} nav={navDe(empresa.rol)} activo="/empresa/vehiculos" atras="/empresa/vehiculos">
       <Link href={`/empresa/agendar?vehiculo=${v.id}`} className="flex h-12 items-center justify-center rounded-full bg-ind text-[16px] font-semibold text-white">Pedir servicio para esta unidad</Link>
       {(ver || servicios.length > 0) && <Titulo>Próximo</Titulo>}
       <div className="space-y-2">

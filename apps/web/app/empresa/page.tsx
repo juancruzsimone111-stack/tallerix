@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BotonLink, Estado, Pantalla, Tarjeta, Titulo, Vacio, fechaHora, navEmpresa, pesos } from "@/components/app";
+import { BotonLink, Estado, Pantalla, Tarjeta, Titulo, Vacio, fechaHora, navDe, pesos } from "@/components/app";
 import { citas } from "@/lib/citas";
 import { db } from "@/lib/db";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
@@ -19,11 +19,11 @@ export default async function EmpresaInicio() {
   const porAprobar = activas.filter((c) => c.status === "terminada");
 
   return (
-    <Pantalla titulo={`Hola${u.nombre ? `, ${u.nombre.split(" ")[0]}` : ""}`} sub={empresa.nombre} nav={navEmpresa} activo="/empresa" alertas={esAdmin ? { n: pend.length, href: "/empresa/pendientes" } : undefined}>
+    <Pantalla titulo={`Hola${u.nombre ? `, ${u.nombre.split(" ")[0]}` : ""}`} sub={empresa.nombre} nav={navDe(empresa.rol)} activo="/empresa" alertas={esAdmin ? { n: pend.length, href: "/empresa/pendientes" } : undefined}>
       {esAdmin && pend.length > 0 && (
         <Link href="/empresa/pendientes" className="mb-4 block rounded-2xl border-2 border-senal bg-card p-4">
           <b className="block text-[16px]">{pend.length} pendiente{pend.length > 1 ? "s" : ""} por resolver</b>
-          <span className="text-[13px] text-ink-2">{[["aprobacion", "citas por aprobar"], ["adicional", "adicionales"], ["por_aprobar", "trabajos terminados"], ["disputa", "disputas"], ["garantia", "garantías"]].map(([k, t]) => [pend.filter((p) => p.tipo === k).length, t] as const).filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ")}</span>
+          <span className="text-[13px] text-ink-2">{[["aprobacion", "citas por aprobar"], ["adicional", "adicionales"], ["por_aprobar", "trabajos terminados"], ["cancelada", "cancelaciones del taller"], ["disputa", "disputas"], ["garantia", "garantías"]].map(([k, t]) => [pend.filter((p) => p.tipo === k).length, t] as const).filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ")}</span>
         </Link>
       )}
       {esAdmin ? (
@@ -31,7 +31,7 @@ export default async function EmpresaInicio() {
           <p className="text-[13px] font-bold uppercase tracking-wide text-muted">Saldo disponible</p>
           <p className="mt-1 cifra text-[30px] font-medium">{pesos(saldo - congelado)}</p>
           <p className="text-[13px] text-muted">{pesos(congelado)} apartados en citas</p>
-          <Link href="/flota" className="mt-2 inline-block text-[14px] font-bold text-link">Back office completo (computadora) →</Link>
+          <Link href="/flota" className="mt-2 inline-block text-[14px] font-bold text-link">Masivos, Excel, centros y reportes: back office en la computadora →</Link>
         </Tarjeta>
       ) : misPorAprobar.length > 0 ? (
         <Tarjeta><p className="text-[14px] text-ink-2"><b>{misPorAprobar.length}</b> cita{misPorAprobar.length > 1 ? "s esperan" : " espera"} la aprobación de tu gestor de flota.</p></Tarjeta>

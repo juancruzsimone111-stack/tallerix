@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Aviso, Pantalla, navEmpresa } from "@/components/app";
+import { Aviso, Pantalla, navDe } from "@/components/app";
 import { ListaPendientes } from "@/components/lista-pendientes";
 import { db } from "@/lib/db";
 import { pendientesEmpresa } from "@/lib/pendientes";
@@ -13,7 +13,7 @@ export default async function PendientesMovil({ searchParams }: { searchParams: 
   const [lista, { data: w }] = await Promise.all([pendientesEmpresa(empresa.id), db().from("wallets").select("balance, frozen").eq("company_id", empresa.id).maybeSingle()]);
   const disponible = Number(w?.balance ?? 0) - Number(w?.frozen ?? 0);
   return (
-    <Pantalla titulo="Pendientes" sub="Lo urgente. El detalle completo está en el back office." nav={navEmpresa} activo="/empresa" atras="/empresa">
+    <Pantalla titulo="Pendientes" sub="Lo que espera tu decisión. Masivos, Excel y reportes: en la computadora." nav={navDe(empresa.rol)} activo="/empresa/pendientes">
       <Aviso error={e} ok={ok} />
       <ListaPendientes lista={lista} resolver={resolverCita} volver="/empresa/pendientes" disponible={disponible} cuenta="/flota/cuenta" base="/empresa/citas/" />
     </Pantalla>

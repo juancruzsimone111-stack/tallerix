@@ -168,6 +168,15 @@ export const navEmpresa: Nav[] = [
   { href: "/empresa/vehiculos", label: "Vehículos", icon: "car" },
   { href: "/perfil", label: "Perfil", icon: "user" },
 ];
+/** Gestor de flota en el celular: lo urgente primero (pendientes). Lo pesado queda en /flota (computadora). */
+export const navGestor: Nav[] = [
+  { href: "/empresa", label: "Inicio", icon: "home" },
+  { href: "/empresa/pendientes", label: "Pendientes", icon: "campana" },
+  { href: "/empresa/citas", label: "Citas", icon: "calendar" },
+  { href: "/empresa/vehiculos", label: "Vehículos", icon: "car" },
+  { href: "/perfil", label: "Perfil", icon: "user" },
+];
+export const navDe = (rol: string) => (rol === "admin" ? navGestor : navEmpresa);
 export const navParticular: Nav[] = [
   { href: "/mi", label: "Inicio", icon: "home" },
   { href: "/mi/citas", label: "Citas", icon: "calendar" },

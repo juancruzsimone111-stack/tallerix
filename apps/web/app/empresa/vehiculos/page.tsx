@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Aviso, Boton, Campo, Pantalla, Tarjeta, Vacio, input, navEmpresa } from "@/components/app";
+import { Aviso, Boton, Campo, Pantalla, Tarjeta, Vacio, input, navDe } from "@/components/app";
 import { CampoVin } from "@/components/campo-vin";
 import { Icon } from "@/components/ui";
 import { db } from "@/lib/db";
@@ -13,7 +13,7 @@ export default async function Vehiculos({ searchParams }: { searchParams: Promis
   const { data } = await db().from("vehicles").select("id, fleet_code, brand, model, year, plate, mileage_km").eq("company_id", empresa.id).is("archived_at", null).order("fleet_code");
   const lista = (data ?? []).filter((v) => !visibles || visibles.includes(v.id));
   return (
-    <Pantalla titulo="Vehículos" sub={empresa.nombre} nav={navEmpresa} activo="/empresa/vehiculos">
+    <Pantalla titulo="Vehículos" sub={empresa.nombre} nav={navDe(empresa.rol)} activo="/empresa/vehiculos">
       <Aviso error={e} ok={ok ? "Agregamos el vehículo." : undefined} />
       {lista.length === 0 ? (
         <Vacio>Todavía no hay vehículos.</Vacio>

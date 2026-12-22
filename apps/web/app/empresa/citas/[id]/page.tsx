@@ -6,7 +6,7 @@ import { Galeria } from "@/components/galeria";
 import { enlaceComoLlegar } from "@/lib/mapas";
 import { mediosDeCita } from "@/lib/media";
 import { APROBACION } from "@/lib/ordenes";
-import { Aviso, Boton, Estado, Pantalla, Tarjeta, Titulo, fechaHora, input, navEmpresa, pesos } from "@/components/app";
+import { Aviso, Boton, Estado, Pantalla, Tarjeta, Titulo, fechaHora, input, navDe, pesos } from "@/components/app";
 import { BotonEnvio } from "@/components/boton-envio";
 import { cita, esTarde, fotos, seguimiento } from "@/lib/citas";
 import { CodigoQR } from "@/components/qr";
@@ -63,7 +63,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
   const garantiaVigente = garantia && !garantia.claimed_at && new Date(garantia.expires_at) > new Date();
 
   return (
-    <Pantalla titulo={c.servicio} sub={c.vehiculo} nav={navEmpresa} activo="/empresa/citas" atras="/empresa/citas">
+    <Pantalla titulo={c.servicio} sub={c.vehiculo} nav={navDe(empresa.rol)} activo="/empresa/citas" atras="/empresa/citas">
       <Aviso error={e} ok={ok ? OK[ok] : undefined} />
       <Tarjeta>
         <div className="flex items-center justify-between"><Estado status={c.status} /><b className="cifra text-[22px] text-ind-d">{pesos(c.price)}</b></div>

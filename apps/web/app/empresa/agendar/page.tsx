@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Aviso, Boton, Campo, Pantalla, Tarjeta, Titulo, Vacio, hora, hoyCdmx, input, navEmpresa, pesos } from "@/components/app";
+import { Aviso, Boton, Campo, Pantalla, Tarjeta, Titulo, Vacio, hora, hoyCdmx, input, navDe, pesos } from "@/components/app";
 import { diaLargo, libres, proximoDiaLibre } from "@/lib/agenda";
 import { urlsFirmadas } from "@/lib/archivos";
 import { db } from "@/lib/db";
@@ -25,7 +25,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
 
   if (!misVehiculos.length) {
     return (
-      <Pantalla titulo="Pedir servicio" nav={navEmpresa} activo="/empresa" atras="/empresa">
+      <Pantalla titulo="Pedir servicio" nav={navDe(empresa.rol)} activo="/empresa" atras="/empresa">
         <Vacio>{visibles ? "No tienes vehículos asignados. Pídele a tu gestor de flota que te asigne uno." : "Primero agrega un vehículo en Vehículos."}</Vacio>
       </Pantalla>
     );
@@ -35,7 +35,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
   if (q.servicio && vehiculo) {
     const { data: s } = await db().from("workshop_services").select("id, price, duration_min, workshops!inner(name, address, status), service_catalog(name, code)").eq("id", q.servicio).eq("active", true).maybeSingle();
     const serv = s as unknown as { id: string; price: number; duration_min: number; workshops: { name: string; address: string; status: string }; service_catalog: { name: string; code: string } } | null;
-    if (!serv || serv.workshops.status !== "activo") return <Pantalla titulo="Pedir servicio" nav={navEmpresa} activo="/empresa" atras="/empresa"><Vacio>Ese servicio ya no está disponible.</Vacio></Pantalla>;
+    if (!serv || serv.workshops.status !== "activo") return <Pantalla titulo="Pedir servicio" nav={navDe(empresa.rol)} activo="/empresa" atras="/empresa"><Vacio>Ese servicio ya no está disponible.</Vacio></Pantalla>;
     const pedida = q.fecha && /^\d{4}-\d{2}-\d{2}$/.test(q.fecha) && q.fecha >= hoy ? q.fecha : null;
     let fecha = pedida ?? hoy;
     let horarios = pedida ? await libres(serv.id, pedida) : [];
@@ -44,7 +44,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
     const { data: emp } = await db().from("companies").select("requires_approval").eq("id", empresa.id).maybeSingle();
     const requiere = !esAdmin && (emp?.requires_approval ?? true);
     return (
-      <Pantalla titulo="Elige el horario" sub={serv.workshops.name} nav={navEmpresa} activo="/empresa" atras={url({ catalogo: serv.service_catalog.code })}>
+      <Pantalla titulo="Elige el horario" sub={serv.workshops.name} nav={navDe(empresa.rol)} activo="/empresa" atras={url({ catalogo: serv.service_catalog.code })}>
         <Aviso error={q.e} />
         <Tarjeta className="mb-4">
           <b className="block text-[16px]">{serv.service_catalog.name}</b>
@@ -100,7 +100,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
       orden === "precio" ? a.price - b.price : orden === "proxima" ? (a.proximo ?? "9").localeCompare(b.proximo ?? "9") : Number(b.workshops.score ?? 0) - Number(a.workshops.score ?? 0));
     const cuando = (iso: string) => new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso)).replace(/\./g, "");
     return (
-      <Pantalla titulo={cat?.name ?? "Talleres"} sub={nombreV(vehiculo)} nav={navEmpresa} activo="/empresa" atras={url({})}>
+      <Pantalla titulo={cat?.name ?? "Talleres"} sub={nombreV(vehiculo)} nav={navDe(empresa.rol)} activo="/empresa" atras={url({})}>
         <div className="mb-3 flex flex-wrap gap-2 text-[13px] font-bold">
           {[["recomendados", "Recomendados"], ["proxima", "Fecha más próxima"], ["precio", "Menor precio"]].map(([k, t]) => (
             <Link key={k} href={url({ catalogo: q.catalogo!, orden: k })} className={`rounded-full px-3 py-1.5 ${orden === k ? "bg-ind text-white" : "border border-line bg-card text-ink-2"}`}>{t}</Link>
@@ -138,7 +138,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
   const lista = (catalogo ?? []).filter((s) => !q.b || quita(`${s.name} ${s.category}`).includes(quita(q.b)));
   const cats = [...new Set(lista.map((s) => s.category))];
   return (
-    <Pantalla titulo="Pedir servicio" sub={esAdmin ? "Igual que tus conductores: servicio, taller y horario" : "Tu gestor de flota aprueba la cita"} nav={navEmpresa} activo="/empresa" atras="/empresa">
+    <Pantalla titulo="Pedir servicio" sub={esAdmin ? "Igual que tus conductores: servicio, taller y horario" : "Tu gestor de flota aprueba la cita"} nav={navDe(empresa.rol)} activo="/empresa" atras="/empresa">
       <Aviso error={q.e} />
       <form method="get">
         <Campo label="Vehículo">

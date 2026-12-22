@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Aviso, Boton, Campo, Pantalla, Tarjeta, Vacio, fechaHora, hora, hoyCdmx, input, navEmpresa } from "@/components/app";
+import { Aviso, Boton, Campo, Pantalla, Tarjeta, Vacio, fechaHora, hora, hoyCdmx, input, navDe } from "@/components/app";
 import { diaLargo, libres, proximoDiaLibre } from "@/lib/agenda";
 import { cita, esTarde } from "@/lib/citas";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
@@ -24,7 +24,7 @@ export default async function Reprogramar({ params, searchParams }: { params: Pr
   horarios = horarios.filter((h) => h.inicio !== c.scheduled_at);
 
   return (
-    <Pantalla titulo="Reprogramar cita" sub={c.taller} nav={navEmpresa} activo="/empresa/citas" atras={`/empresa/citas/${c.id}`}>
+    <Pantalla titulo="Reprogramar cita" sub={c.taller} nav={navDe(empresa.rol)} activo="/empresa/citas" atras={`/empresa/citas/${c.id}`}>
       <Aviso error={q.e} />
       <Tarjeta className="mb-4">
         <p className="text-[13px] text-muted">Horario actual</p>

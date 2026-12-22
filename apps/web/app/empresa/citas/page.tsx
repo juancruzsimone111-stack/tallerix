@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Estado, Pantalla, Tarjeta, Vacio, fechaHora, navEmpresa, pesos } from "@/components/app";
+import { Estado, Pantalla, Tarjeta, Vacio, fechaHora, navDe, pesos } from "@/components/app";
 import { citas } from "@/lib/citas";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
 import { db } from "@/lib/db";
@@ -23,7 +23,7 @@ export default async function CitasEmpresa({ searchParams }: { searchParams: Pro
   const prioridad = (s: string) => (s === "terminada" || s === "pendiente_pago" || s === "en_disputa" ? 0 : 1);
   if (f[0] === "abiertas") lista.sort((a, b) => prioridad(a.status) - prioridad(b.status) || a.scheduled_at.localeCompare(b.scheduled_at));
   return (
-    <Pantalla titulo="Citas" sub={empresa.rol === "admin" ? "Todas las citas de tu flota" : "Las citas de tus unidades"} nav={navEmpresa} activo="/empresa/citas">
+    <Pantalla titulo="Citas" sub={empresa.rol === "admin" ? "Todas las citas de tu flota" : "Las citas de tus unidades"} nav={navDe(empresa.rol)} activo="/empresa/citas">
       <nav className="mb-4 flex flex-wrap gap-2">
         {FILTROS.map(([k, t]) => (
           <Link key={k} href={`/empresa/citas?ver=${k}`} className={`rounded-full border px-3.5 py-1.5 text-[14px] font-semibold ${k === f[0] ? "border-ink bg-ind text-white" : "border-line bg-card"}`}>{t}</Link>

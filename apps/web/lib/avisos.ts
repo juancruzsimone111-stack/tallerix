@@ -70,7 +70,7 @@ export async function avisarGestores(empresa: string, bookingId: string) {
     const asunto = `Cita por aprobar · ${r.work_order}`;
     const cuerpo = `<p>${quien} pidió una cita que espera tu aprobación.</p><table style="width:100%;border-collapse:collapse;border-top:1px dashed #DCD8CF;border-bottom:1px dashed #DCD8CF;margin:12px 0">${
       fila("Orden", escapar(r.work_order)) + fila("Servicio", escapar(r.workshop_services?.service_catalog?.name ?? "")) + fila("Unidad", escapar(`${r.vehicles?.fleet_code ?? ""} ${r.vehicles?.brand ?? ""} ${r.vehicles?.model ?? ""}`.trim())) +
-      fila("Taller", escapar(r.workshops?.name ?? "")) + fila("Cuándo", fecha(r.scheduled_at)) + fila("Precio", pesos(Number(r.price)))}</table>${boton("https://tallerix.mx/flota/pendientes", "Revisar y aprobar")}`;
+      fila("Taller", escapar(r.workshops?.name ?? "")) + fila("Cuándo", fecha(r.scheduled_at)) + fila("Precio", pesos(Number(r.price)))}</table>${boton("https://tallerix.mx/empresa/pendientes", "Revisar y aprobar")}`;
     await enviarCorreo({ para, asunto, html: plantilla(asunto, cuerpo) });
   } catch (e) {
     console.error("aviso gestores", e instanceof Error ? e.message : e);
