@@ -36,6 +36,7 @@ export const menuAdmin: (ItemMenu & { area: string })[] = [
   { href: "/admin", label: "Inicio", icon: "home", area: "inicio" },
   { href: "/admin/metricas", label: "Métricas", icon: "grafica", area: "metricas" },
   { href: "/admin/citas", label: "Citas", icon: "calendar", area: "citas" },
+  { href: "/admin/traslados", label: "Traslados", icon: "truck", area: "traslados" },
   { href: "/admin/disputas", label: "Disputas", icon: "alert", area: "disputas" },
   { href: "/admin/garantias", label: "Garantías", icon: "shield", area: "garantias" },
   { href: "/admin/talleres", label: "Talleres", icon: "llave", area: "talleres" },

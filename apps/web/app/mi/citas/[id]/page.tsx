@@ -11,6 +11,8 @@ import { Aviso, Boton, Estado, Pantalla, Tarjeta, Titulo, fechaHora, input, navP
 import { BotonEnvio } from "@/components/boton-envio";
 import { cita, esTarde, fotos, seguimiento } from "@/lib/citas";
 import { CodigoQR } from "@/components/qr";
+import { TrasladosCliente } from "@/components/traslado";
+import { trasladosDeCita } from "@/lib/traslados";
 import { Refrescar } from "@/components/refrescar";
 import { Adicionales, Checklist, SelectorEtiquetas } from "@/components/seguimiento";
 import { db } from "@/lib/db";
@@ -35,6 +37,8 @@ const OK: Record<string, string> = {
   garantia: "Registramos tu reclamo de garantía. El taller y Tallerix te contactan para revisarlo.",
   reprogramada: "Listo, cambiamos tu cita al nuevo horario. El taller ya lo sabe.",
   guardado: "Agregamos tus archivos.",
+  traslado: "Guardamos el traslado. Si es externo, ya le mandamos el enlace.",
+  traslado_quitado: "Quitamos el traslado.",
 };
 
 export default async function DetalleCita({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; e?: string }> }) {
@@ -57,6 +61,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
     db().from("disputes").select("id, reason, status, resolution, created_at, workshop_response, workshop_responded_at, respond_by, decide_by").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const tarde = esTarde(c.scheduled_at);
+  const traslados = await trasladosDeCita(c.id);
   const [medios, comprobante, alternativas] = await Promise.all([
     mediosDeCita(c.id),
     c.status === "cancelada" ? comprobanteDevolucion(c.id) : Promise.resolve(null),
@@ -118,6 +123,10 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
             <Boton type="submit" variante="secundario">Cambiar de horario o taller</Boton>
           </form>
         </>
+      )}
+
+      {["pendiente_pago", "confirmada", "en_taller", "en_proceso", "terminada", "aprobada"].includes(c.status) && (
+        <TrasladosCliente citaId={c.id} origen="mi" traslados={traslados} vehiculo={c.vehiculo} fecha={fechaHora(c.scheduled_at)} editable={c.status !== "aprobada"} />
       )}
 
       {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="cliente" metodo="tarjeta" comprobante={comprobante} alternativas={alternativas} sinPago={pago?.status === "fallido" || pago?.status === "pendiente"} reagendar={`/mi/diagnostico?auto=${c.vehicle_id}`} />}

@@ -4,6 +4,8 @@ import { CampoArchivos } from "@/components/archivos";
 import { BotonConfirmar } from "@/components/confirmar";
 import { Galeria } from "@/components/galeria";
 import { SubirFotos } from "@/components/subir-fotos";
+import { TrasladosTaller } from "@/components/traslado";
+import { trasladosDeCita } from "@/lib/traslados";
 import { Adicionales } from "@/components/seguimiento";
 import { CamposMotivo, CancelacionInfo, DisputaInfo, type Disputa } from "@/components/transparencia";
 import { cita, esTarde, fotos, seguimiento } from "@/lib/citas";
@@ -15,6 +17,7 @@ import { cancelarTaller, guardarReporteTaller, marcarTarea, proponerExtra, respo
 
 const OK: Record<string, string> = {
   llegada: "Vehículo recibido. El servicio quedó en proceso.",
+  traslado: "Traslado actualizado. El cliente ya lo ve.",
   fotos: "Guardamos tu reporte.",
   terminada: "Servicio terminado. El cliente tiene 24 h para aprobar; si no responde, se aprueba solo.",
   cancelada: "La cita se canceló y se avisó al cliente.",
@@ -51,6 +54,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
   const inicioTrim = new Date(hoyMx.getFullYear(), Math.floor(hoyMx.getMonth() / 3) * 3, 1);
   const { count: cancelMes } = await db().from("bookings").select("id", { count: "exact", head: true }).eq("workshop_id", taller.id).eq("cancelled_by", "taller").gte("cancelled_at", inicioTrim.toISOString());
   const tope = wk?.max_cancellations_quarter ?? 3;
+  const traslados = await trasladosDeCita(c.id);
   type MS = { id: string; price: number; kind: string; service_catalog: { name: string; price_min: number; price_max: number } | null };
   const termometro = (p: MS) => !p.service_catalog ? "" : p.price < p.service_catalog.price_min ? "🟦 debajo del mercado" : p.price > p.service_catalog.price_max ? "🟥 arriba del mercado" : "🟩 en rango";
 
@@ -68,6 +72,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
           <dt className="text-muted">Recibes</dt><dd className="cifra text-[16px] font-semibold">{pesos(recibes)}</dd>
         </dl>
       </Tarjeta>
+      <TrasladosTaller traslados={traslados} />
 
       {c.status === "pendiente_pago" && (
         <Tarjeta className="mt-3 border-senal"><p className="text-[14px]"><b>Horario reservado.</b> {c.approval_status === "pendiente" ? "Espera la aprobación del gestor de flota del cliente." : "El cliente está pagando."} No recibas el vehículo hasta que diga Confirmada.</p></Tarjeta>

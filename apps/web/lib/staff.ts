@@ -1,13 +1,13 @@
 import { redirect } from "next/navigation";
 import { requiereUsuario } from "./sesion";
 
-export type Area = "inicio" | "metricas" | "citas" | "disputas" | "garantias" | "talleres" | "empresas" | "usuarios" | "recargas" | "pagos" | "facturacion" | "contactos" | "ia" | "ayuda" | "equipo";
+export type Area = "inicio" | "metricas" | "citas" | "disputas" | "garantias" | "talleres" | "empresas" | "usuarios" | "recargas" | "pagos" | "facturacion" | "contactos" | "ia" | "ayuda" | "equipo" | "traslados";
 
 /** Qué ve cada rol del equipo de Tallerix. */
 export const PERMISOS: Record<string, Area[] | "todo"> = {
   superadmin: "todo",
-  operaciones: ["inicio", "metricas", "citas", "disputas", "garantias", "talleres", "empresas", "usuarios", "ia", "ayuda"],
-  soporte: ["inicio", "citas", "disputas", "garantias", "usuarios", "contactos", "ayuda"],
+  operaciones: ["inicio", "metricas", "citas", "traslados", "disputas", "garantias", "talleres", "empresas", "usuarios", "ia", "ayuda"],
+  soporte: ["inicio", "citas", "traslados", "disputas", "garantias", "usuarios", "contactos", "ayuda"],
   finanzas: ["inicio", "metricas", "recargas", "pagos", "facturacion", "empresas", "talleres"],
   comercial: ["inicio", "metricas", "contactos", "empresas", "talleres"],
 };

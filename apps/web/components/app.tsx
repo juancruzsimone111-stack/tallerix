@@ -39,6 +39,13 @@ export function Estado({ status }: { status: string }) {
 
 /* ---------- Mensajes de error de la base, en español ---------- */
 const ERRORES: Record<string, string> = {
+  traslado_no_disponible: "Esta cita ya no admite traslados.",
+  traslado_faltan_datos: "Para un trasladista externo pon su nombre y su celular o correo.",
+  traslado_falta_direccion: "Pon la dirección donde el taller recoge el vehículo.",
+  traslado_error: "No pudimos guardar el traslado. Intenta de nuevo.",
+  traslado_en_curso: "El traslado ya empezó: ya no se puede quitar.",
+  traslado_paso_invalido: "Ese paso ya se registró. Actualiza la página.",
+  traslado_foto_requerida: "Sube al menos una foto del vehículo.",
   vehicle_not_found: "Ese vehículo no existe o no es de tu empresa.",
   service_unavailable: "Ese servicio ya no está disponible.",
   booking_not_found: "No encontramos esa cita.",

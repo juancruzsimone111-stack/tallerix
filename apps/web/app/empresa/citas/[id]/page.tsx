@@ -15,6 +15,8 @@ import { Adicionales, Checklist, SelectorEtiquetas } from "@/components/seguimie
 import { db } from "@/lib/db";
 import { CamposMotivo, CancelacionInfo, DisputaInfo, type Disputa } from "@/components/transparencia";
 import { requiereEmpresa, vehiculosVisibles } from "@/lib/sesion";
+import { TrasladosCliente } from "@/components/traslado";
+import { trasladosDeCita } from "@/lib/traslados";
 import { agregarADisputaEmpresa, aprobar, calificar, cancelar, disputar, reclamarGarantia, resolverExtra } from "../../actions";
 
 const OK: Record<string, string> = {
@@ -30,6 +32,8 @@ const OK: Record<string, string> = {
   por_aprobar: "Listo. Tu cita espera la aprobación de tu gestor de flota.",
   reprogramada: "Cambiamos la cita al nuevo horario. El taller ya lo sabe.",
   guardado: "Agregamos tus archivos.",
+  traslado: "Guardamos el traslado. Si es externo, ya le mandamos el enlace.",
+  traslado_quitado: "Quitamos el traslado.",
 };
 
 export default async function DetalleCita({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; e?: string }> }) {
@@ -48,9 +52,10 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
     db().from("disputes").select("id, reason, status, resolution, created_at, workshop_response, workshop_responded_at, respond_by, decide_by").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const tarde = esTarde(c.scheduled_at);
-  const [medios, { data: gente }] = await Promise.all([
+  const [medios, { data: gente }, traslados] = await Promise.all([
     mediosDeCita(c.id),
     db().from("bookings").select("approval_note, solicito:profiles!bookings_requested_by_fkey(full_name, email), aprobo:profiles!bookings_approved_by_fkey(full_name, email)").eq("id", c.id).maybeSingle(),
+    trasladosDeCita(c.id),
   ]);
   const g = gente as unknown as { approval_note: string | null; solicito: { full_name: string | null; email: string | null } | null; aprobo: { full_name: string | null; email: string | null } | null } | null;
   const nombre = (p?: { full_name: string | null; email: string | null } | null) => p?.full_name ?? p?.email ?? "—";
@@ -85,6 +90,10 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           <p className="text-[13px] text-ink-2">{esAdmin ? "Apruébala o recházala desde Pendientes." : "Te avisamos por correo cuando la apruebe."}</p>
           {esAdmin && <Link href="/empresa/pendientes" className="mt-2 inline-block text-[14px] font-semibold text-link">Ir a Pendientes →</Link>}
         </Tarjeta>
+      )}
+
+      {["pendiente_pago", "confirmada", "en_taller", "en_proceso", "terminada", "aprobada"].includes(c.status) && (
+        <TrasladosCliente citaId={c.id} origen="empresa" traslados={traslados} vehiculo={c.vehiculo} fecha={fechaHora(c.scheduled_at)} editable={c.status !== "aprobada"} />
       )}
 
       {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="empresa" metodo="cuenta_corriente" reagendar={"/empresa/agendar"} />}
