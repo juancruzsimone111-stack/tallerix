@@ -27,7 +27,7 @@ export const escapar = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp
 /** Plantilla con la marca (sistema "Sello"): papel, tinta y la boleta. */
 export function plantilla(titulo: string, cuerpo: string) {
   return `<div style="background:#F5F3EE;padding:24px 12px"><div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#0E1726">
-<p style="margin:0 0 18px;font-size:22px;font-weight:700;letter-spacing:-0.5px">tallerix<span style="color:#FF5A1F">.</span></p>
+<p style="margin:0 0 18px"><img src="https://tallerix.mx/marca/tallerix-logo-tinta-transparente.png" alt="tallerix" width="132" height="44" style="display:block;border:0;height:auto"></p>
 <div style="background:#fff;border:1px solid #DCD8CF;padding:24px">
 <h2 style="margin:0 0 12px;font-size:22px;letter-spacing:-0.4px">${titulo}</h2>${cuerpo}</div>
 <p style="font-size:12px;color:#5B6472;margin-top:16px">Tallerix · Ciudad de México · tallerix.mx</p></div></div>`;

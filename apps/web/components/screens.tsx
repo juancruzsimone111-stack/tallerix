@@ -1,3 +1,4 @@
+import { Logotipo } from "./marca";
 import { AiTag, Body, BottomNav, Button, Card, FakeQr, Footer, H1, Icon, Logo, Screen, Tag, TopBar, navCliente, navTaller } from "./ui";
 
 const auto = "Nissan Versa 2021";
@@ -11,10 +12,7 @@ export function ClienteInicio() {
       <div className="rounded-b-[28px] bg-band px-5 pb-5 pt-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#ffffff] text-[#4F46E5]">
-              <Icon name="shield" size={18} />
-            </div>
-            <span className="tracking-[-0.02em] text-[20px] font-semibold leading-none text-white">tallerix</span>
+            <Logotipo alto={22} className="text-white" />
           </div>
           <div className="grid h-9 w-9 place-items-center rounded-full bg-band-card text-[13px] font-bold text-white">MG</div>
         </div>
