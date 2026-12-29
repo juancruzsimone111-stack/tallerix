@@ -40,6 +40,19 @@ export function Estado({ status }: { status: string }) {
 
 /* ---------- Mensajes de error de la base, en español ---------- */
 const ERRORES: Record<string, string> = {
+  factura_cancelada: "El SAT reporta esa factura como cancelada. Sube una vigente.",
+  factura_no_sat: "El SAT no encuentra esa factura. Revisa que esté timbrada y que el RFC y el total coincidan.",
+  traslado_pin: "El PIN no coincide. Pídeselo a la persona que te entrega o recibe el auto.",
+  traslado_ine: "Sube una foto de tu identificación para recoger el auto.",
+  recepcion_incompleta: "Escribe el kilometraje y elige el nivel de gasolina.",
+  recepcion_requerida: "Antes de terminar completa la recepción: 2 fotos del auto al llegar, kilometraje y gasolina.",
+  falta_xml: "Sube el XML de tu factura.",
+  xml_invalido: "Ese archivo no parece un CFDI timbrado. Sube el XML que te dio tu sistema de facturación.",
+  factura_otro_rfc: "La factura no está a nombre de la empresa de esta orden. Revisa el RFC del receptor.",
+  factura_otro_total: "El total de la factura no coincide con lo que se cobró en esta orden.",
+  falta_csf: "Antes de tu primera recarga sube la constancia de situación fiscal de la empresa.",
+  ya_pagado: "Ese cargo ya se te transfirió; para devolverlo escríbenos.",
+  acepta_terminos: "Para crear tu cuenta acepta los términos y el aviso de privacidad.",
   sin_seleccion: "Selecciona al menos un pago.",
   rastreo_requerido: "Escribe la clave de rastreo de cada pago que marques.",
   no_atiende_vehiculo: "Ese taller no atiende tu auto. Elige otro de la lista.",
@@ -131,6 +144,13 @@ const ERRORES: Record<string, string> = {
 };
 /* ---------- Mensajes de éxito ---------- */
 const OKS: Record<string, string> = {
+  recepcion: "Recepción guardada.",
+  factura_subida: "Factura recibida. Ya programamos tu transferencia.",
+  cargo_perdonado: "Perdonaste el cargo. Le devolvemos el 10% al cliente.",
+  garantia_agendada: "Cita de garantía agendada. El cliente ya recibió el aviso.",
+  reprogramada: "Listo, cambiamos el horario de tu cita.",
+  propuesta_enviada: "Enviamos tu propuesta al cliente. Te avisamos cuando responda.",
+  propuesta_rechazada: "Listo, mantienes tu horario original.",
   cuenta_verificada: "Cuenta verificada. Sus pagos en espera quedan programados.",
   cuenta_rechazada: "Cuenta rechazada. El taller recibe el motivo.",
   transferidos: "Pagos marcados como transferidos. El taller recibe el aviso con su clave de rastreo.",

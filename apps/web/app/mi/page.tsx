@@ -1,3 +1,4 @@
+import { iaActiva } from "@/lib/ia";
 import Link from "next/link";
 import { Aviso, BotonLink, Estado, Pantalla, Tarjeta, Titulo, Vacio, fechaHora, navParticular, pesos } from "@/components/app";
 import { citas } from "@/lib/citas";
@@ -41,7 +42,7 @@ export default async function MiInicio({ searchParams }: { searchParams: Promise
       {bienvenida && <Aviso ok="Bienvenido a Tallerix. Ya puedes agendar tu primer servicio." />}
 
       <Link href={`/mi/diagnostico${auto ? `?auto=${auto.id}` : ""}`} className="block rounded-2xl border-2 border-vio-b bg-vio-l p-4">
-        <span className="text-[12px] font-bold uppercase tracking-wide text-vio">Recomendación con IA</span>
+        <span className="text-[12px] font-bold uppercase tracking-wide text-vio">{iaActiva() ? "Recomendación con IA" : "Te ayudamos a elegir"}</span>
         <b className="mt-1 block text-[17px] text-ink">¿Qué le pasa a tu auto?</b>
         <span className="text-[14px] text-ink-2">Cuéntalo con tus palabras y te decimos qué servicio necesitas y cuánto cuesta.</span>
       </Link>

@@ -11,16 +11,18 @@ import { altaServicio, guardarServicios } from "../actions";
 import { PreciosPorAuto, type Regla } from "@/components/precios-auto";
 import { ShellPortal } from "../shell";
 
-type S = { id: string; price: number; duration_min: number; active: boolean; catalog_id: string; kind: string | null; max_per_day: number | null; stock: number | null; photo_path: string | null; service_catalog: { name: string; category: string; code: string } | null };
+type S = { id: string; parts_included: unknown; price: number; duration_min: number; active: boolean; catalog_id: string; kind: string | null; max_per_day: number | null; stock: number | null; photo_path: string | null; service_catalog: { name: string; category: string; code: string } | null };
 // Básicos que recomendamos tener desde el primer día
 const BASICOS = ["ACE-SINT", "FRE-DEL", "ALI-BAL", "AFI-MAY", "SRV-10K"];
 const L = ({ t, children }: { t: string; children: React.ReactNode }) => <label className="block"><span className="mb-1 block text-[13px] font-bold text-ink-2">{t}</span>{children}</label>;
+
+const piezasDe = (p: unknown): string[] => (Array.isArray(p) ? p.map((x) => (typeof x === "string" ? x : String((x as { nombre?: string })?.nombre ?? ""))).filter(Boolean) : []);
 
 export default async function Servicios({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string; alta?: string; abrir?: string }> }) {
   const { u, taller } = await requiereTaller();
   const q = await searchParams;
   const [{ data: propios }, { data: catalogo }] = await Promise.all([
-    db().from("workshop_services").select("id, price, duration_min, active, catalog_id, kind, max_per_day, stock, photo_path, service_catalog(name, category, code)").eq("workshop_id", taller.id),
+    db().from("workshop_services").select("id, price, duration_min, active, catalog_id, kind, max_per_day, stock, photo_path, parts_included, service_catalog(name, category, code)").eq("workshop_id", taller.id),
     db().from("service_catalog").select("id, code, name, category, price_min, price_max").or(`workshop_id.is.null,workshop_id.eq.${taller.id}`).order("category").order("name"),
   ]);
   const lista = ((propios ?? []) as unknown as S[]).sort((a, b) => (a.kind ?? "").localeCompare(b.kind ?? "") || (a.service_catalog?.name ?? "").localeCompare(b.service_catalog?.name ?? ""));
@@ -71,7 +73,7 @@ export default async function Servicios({ searchParams }: { searchParams: Promis
       </div>
       <div className="mt-4">
         <Panel titulo="Precios por marca, modelo y versión">
-          <PreciosPorAuto abrir={q.abrir} reglas={((reglas ?? []) as Regla[])} servicios={filas.map((f) => ({ id: f.id, nombre: f.nombre, precio: f.precio }))} />
+          <PreciosPorAuto abrir={q.abrir} reglas={((reglas ?? []) as Regla[])} servicios={filas.map((f) => ({ id: f.id, nombre: f.nombre, precio: f.precio, piezas: piezasDe(lista.find((x) => x.id === f.id)?.parts_included) }))} />
         </Panel>
       </div>
     </ShellPortal>

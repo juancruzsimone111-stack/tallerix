@@ -7,7 +7,6 @@ import { requiereAdminEmpresa } from "@/lib/sesion";
 import { guardarEmpresa, guardarReglas } from "../actions";
 import { ShellFlota } from "../shell";
 
-const MODO: Record<string, string> = { prepago: "Prepago (cuenta corriente)", limite: "Línea de crédito", mixto: "Mixto" };
 const REGIMENES = ["601 · General de Ley Personas Morales", "603 · Personas Morales con Fines no Lucrativos", "612 · Personas Físicas con Actividades Empresariales", "626 · Régimen Simplificado de Confianza"];
 const USOS = ["G03 · Gastos en general", "I04 · Equipo de transporte", "S01 · Sin efectos fiscales"];
 const L = ({ t, children }: { t: string; children: React.ReactNode }) => <label className="block"><span className="mb-1 block text-[13px] font-bold text-ink-2">{t}</span>{children}</label>;
@@ -19,7 +18,7 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
     db().from("companies").select("legal_name, rfc, billing_mode, credit_limit, tax_regime, tax_zip, cfdi_use, requires_approval, card_allowed, business_rules, csf_path").eq("id", empresa.id).single(),
     db().from("api_clients").select("id", { count: "exact", head: true }).eq("company_id", empresa.id),
   ]);
-  const r = (c?.business_rules ?? {}) as { limite_por_cita?: number | null; limite_mensual_conductor?: number | null; notas?: string | null };
+  const r = (c?.business_rules ?? {}) as { aprobar_desde?: number | null; limite_por_cita?: number | null; limite_mensual_conductor?: number | null; notas?: string | null };
   return (
     <ShellFlota empresa={empresa.nombre} esAdmin={u.esAdmin} activo="/flota/configuracion" titulo="Configuración">
       <Aviso error={q.e} ok={q.ok} />
@@ -38,6 +37,7 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
         <Panel titulo="Reglas de la empresa">
           <form action={guardarReglas} className="space-y-3">
             <label className="flex items-start gap-3 text-[14px]"><input type="checkbox" name="aprobacion" defaultChecked={c?.requires_approval ?? true} className="mt-0.5 h-5 w-5 accent-[#0E1726]" /><span><b>Las citas de los conductores necesitan aprobación</b><span className="block text-[12.5px] text-muted">Recomendado. Si lo apagas, se confirman solas con el saldo.</span></span></label>
+            <L t="Pedir aprobación solo desde (MXN)"><input name="aprobar_desde" inputMode="decimal" defaultValue={r.aprobar_desde ?? ""} placeholder="Todas las citas" className={campo} /></L>
             <L t="Monto máximo por cita sin escalar (MXN)"><input name="limite_cita" inputMode="decimal" defaultValue={r.limite_por_cita ?? ""} placeholder="Sin límite" className={campo} /></L>
             <L t="Gasto máximo mensual por conductor (MXN)"><input name="limite_conductor" inputMode="decimal" defaultValue={r.limite_mensual_conductor ?? ""} placeholder="Sin límite" className={campo} /></L>
             <L t="Otras reglas o notas internas"><textarea name="notas" rows={2} defaultValue={r.notas ?? ""} className={`${campo} h-auto py-2`} /></L>
@@ -46,8 +46,7 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
         </Panel>
         <Panel titulo="Cobro y facturación">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[15px]">
-            <dt className="text-muted">Modalidad</dt><dd className="font-bold">{MODO[c?.billing_mode ?? "prepago"]}</dd>
-            {c?.billing_mode !== "prepago" && <><dt className="text-muted">Línea de crédito</dt><dd className="font-bold">{pesos(c?.credit_limit ?? 0)}</dd></>}
+            <dt className="text-muted">Modalidad</dt><dd className="font-bold">Prepago (cuenta corriente) <span className="block text-[12.5px] font-normal text-muted">La línea de crédito con estado de cuenta mensual llega después del lanzamiento.</span></dd>
             <dt className="text-muted">Tarjeta corporativa</dt><dd>{c?.card_allowed ? "Autorizada" : "No autorizada"}</dd>
           </dl>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-[13px] text-ink-2">

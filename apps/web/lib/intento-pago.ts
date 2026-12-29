@@ -10,7 +10,7 @@ export const pkStripe = () => process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.tr
 export async function intentoDePago(o: { cita: string; monto: number; descripcion: string; correo?: string | null; extra?: string }) {
   const s = stripe();
   if (!s || !pkStripe()) return null;
-  const clave = o.extra ? `extra-${o.extra}` : `cita-${o.cita}`;
+  const clave = `${o.extra ? `extra-${o.extra}` : `cita-${o.cita}`}-${Math.round(o.monto * 100)}`;
   try {
     const pi = await s.paymentIntents.create({
       amount: Math.round(o.monto * 100), currency: "mxn",

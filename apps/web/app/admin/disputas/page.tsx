@@ -26,6 +26,8 @@ export default async function Disputas({ searchParams }: { searchParams: Promise
   const lista = (data ?? []) as unknown as D[];
   const [evidencias, medios] = await Promise.all([Promise.all(lista.map((d) => fotos(d.booking_id))), Promise.all(lista.map((d) => mediosDeCita(d.booking_id)))]);
   const ahora = new Date().toISOString();
+  const { data: sug } = lista.length ? await db().from("ai_decisions").select("subject_id, output, created_at").eq("agent", "arbitro").in("subject_id", lista.map((d) => d.booking_id)).order("created_at", { ascending: false }) : { data: [] };
+  const sugerencia = (id: string) => (sug ?? []).find((x) => x.subject_id === id)?.output as { decision: string; reembolso_sugerido: number; razon: string; confianza: number } | undefined;
 
   return (
     <ShellAdmin activo="/admin/disputas" titulo="Disputas" sub={abiertas ? `${lista.length} abiertas · el pago queda retenido hasta resolver` : "Historial de disputas resueltas"}
@@ -47,6 +49,9 @@ export default async function Disputas({ searchParams }: { searchParams: Promise
                   {abiertas && d.decide_by && <span className={d.decide_by < ahora ? "font-semibold text-err-ink" : "text-muted"}>Decidir antes de {fechaHora(d.decide_by)}</span>}
                   <Link href={`/admin/citas/${d.booking_id}`} className="font-semibold text-link">Ver cita completa →</Link>
                 </div>
+                {abiertas && sugerencia(d.booking_id) && (() => { const g = sugerencia(d.booking_id)!; return (
+                  <p className="mt-3 rounded-xl border border-vio-b bg-vio-l px-3 py-2 text-[13.5px]"><b className="text-vio">Sugerencia de la IA ({Math.round(g.confianza * 100)}%):</b> {g.decision === "cliente" ? "a favor del cliente" : g.decision === "taller" ? "a favor del taller" : `parcial, devolver ${pesos(g.reembolso_sugerido)}`}. {g.razon} <span className="text-muted">La decisión es tuya.</span></p>
+                ); })()}
                 <div className="mt-3 grid gap-3 md:grid-cols-2">
                   <div className="rounded-xl bg-surf p-3">
                     <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">Cliente · {cliente}</p>

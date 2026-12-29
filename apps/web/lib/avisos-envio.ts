@@ -15,6 +15,11 @@ const CANALES: Record<string, { correo: boolean; wa?: string }> = {
   agenda_dia: { correo: true, wa: "tlx_taller_agenda" },
   recordatorio: { correo: false, wa: "tlx_cliente_recordatorio" },
   servicio_aprobado: { correo: true },
+  horario_propuesto: { correo: true, wa: "tlx_cliente_propuesta" },
+  propuesta_rechazada: { correo: true },
+  garantia_cita: { correo: true, wa: "tlx_taller_garantia" },
+  saldo_bajo: { correo: true },
+  factura_pendiente: { correo: true },
   adicional_aprobado: { correo: true, wa: "tlx_taller_adicional" },
   adicional_rechazado: { correo: true },
   no_llego: { correo: false, wa: "tlx_cliente_no_llego" },
@@ -44,7 +49,7 @@ export async function procesarAvisos(limite = 50) {
     const link = a.link ? `${SITIO}${a.link}` : SITIO;
     let correo = a.correo, wa = a.whatsapp;
     if (correo === "pendiente") {
-      const toca = canal.correo && (a.rol === "taller" || a.evento === "no_llego") && p?.email && p.notify_email !== false && !p.deleted_at;
+      const toca = canal.correo && (a.rol === "taller" || ["no_llego", "horario_propuesto", "saldo_bajo"].includes(a.evento)) && p?.email && p.notify_email !== false && !p.deleted_at;
       correo = toca ? ((await enviarCorreo({ para: p!.email!, asunto: a.titulo,
         html: plantilla(escapar(a.titulo), `<p>${escapar(a.cuerpo)}</p><p><a href="${link}" style="display:inline-block;background:#0E1726;color:#F5F3EE;padding:12px 18px;text-decoration:none;font-weight:600">Abrir en Tallerix</a></p><p style="font-size:12px;color:#5B6472">Puedes elegir cómo recibir tus avisos en Mi perfil.</p>`) })).ok ? "enviado" : "error") : "omitido";
     }

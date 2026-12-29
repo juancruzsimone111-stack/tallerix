@@ -1,3 +1,5 @@
+import { FacturaCliente } from "@/components/factura-orden";
+import { PropuestaHorario } from "@/components/propuesta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotonConfirmar } from "@/components/confirmar";
@@ -60,7 +62,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
   const g = gente as unknown as { approval_note: string | null; solicito: { full_name: string | null; email: string | null } | null; aprobo: { full_name: string | null; email: string | null } | null } | null;
   const nombre = (p?: { full_name: string | null; email: string | null } | null) => p?.full_name ?? p?.email ?? "—";
   const cargoTarde = Math.round(c.price * 10) / 100;
-  const garantiaVigente = garantia && !garantia.claimed_at && new Date(garantia.expires_at) > new Date();
+  const garantiaVigente = garantia && garantia.status !== "reclamada" && new Date(garantia.expires_at) > new Date();
 
   return (
     <Pantalla titulo={c.servicio} sub={c.vehiculo} nav={navDe(empresa.rol)} activo="/empresa/citas" atras="/empresa/citas">
@@ -98,6 +100,8 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
 
       {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="empresa" metodo="cuenta_corriente" reagendar={"/empresa/agendar"} />}
 
+      {c.status === "aprobada" && <FacturaCliente cita={c.id} />}
+      {c.status === "confirmada" && <PropuestaHorario cita={c.id} propuesto={c.proposed_at} nota={c.proposed_note} volver="/empresa" />}
       {c.status === "confirmada" && (
         <>
           <Titulo>Código de llegada</Titulo>
@@ -203,7 +207,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           )}
 
           <Titulo>Garantía de 90 días</Titulo>
-          {garantia?.claimed_at ? (
+          {garantia?.status === "reclamada" ? (
             <Tarjeta>
               <p className="text-[12px] font-semibold uppercase tracking-wide text-warn-ink">Garantía reclamada · {garantia.status === "resuelta" ? "resuelta" : "en revisión"}</p>
               <p className="mt-1 text-[14px]">{fechaHora(garantia.claimed_at)}: {garantia.claim_reason}</p>

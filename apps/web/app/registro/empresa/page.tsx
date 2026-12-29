@@ -38,7 +38,7 @@ export default async function RegistroEmpresa({ searchParams }: { searchParams: 
             <L t="Código postal fiscal"><input name="cp" defaultValue={q.v_cp} inputMode="numeric" maxLength={5} className={campo} placeholder="5 dígitos" /></L>
             <L t="Régimen fiscal" ancho><select name="regimen" className={campo} defaultValue={q.v_regimen ?? ""}><option value="">Elegir…</option>{REGIMENES.map((r) => <option key={r}>{r}</option>)}</select></L>
             <div className="sm:col-span-2">
-              <CampoArchivos name="csf" bucket="documentos" carpeta="csf" acepta="application/pdf,image/*" max={1} requerido etiqueta="Constancia de situación fiscal (PDF)" ayuda="Descárgala del SAT. La usamos para validar la empresa." />
+              <CampoArchivos name="csf" bucket="documentos" carpeta="csf" acepta="application/pdf,image/*" max={1} etiqueta="Constancia de situación fiscal (PDF) · puedes subirla después, antes de tu primera recarga" ayuda="Descárgala del SAT. La usamos para validar la empresa." />
               <CampoArchivos name="adjuntos" bucket="documentos" carpeta="empresa" acepta="application/pdf,image/*" max={4} etiqueta="Otros documentos (opcional)" ayuda="Acta constitutiva, poder del representante u otros." />
             </div>
             <L t="¿Cuántas unidades tiene tu flota?" ancho>

@@ -121,7 +121,7 @@ export async function prepararFotos(citaId: string, tipos: string[]) {
 }
 
 /** Paso 2: registra las fotos ya subidas (se verifica que existan y se calcula su huella en el servidor). */
-export async function registrarFotos(citaId: string, rutas: string[]) {
+export async function registrarFotos(citaId: string, rutas: string[], tipo: "antes" | "despues" = "despues") {
   const { u, taller } = await requiereTaller();
   const c = await cita(citaId, { taller: taller.id });
   if (!c || c.status !== "en_proceso") return { error: "invalid_state" as const };
@@ -132,11 +132,12 @@ export async function registrarFotos(citaId: string, rutas: string[]) {
     if (!data) continue;
     const bytes = Buffer.from(await data.arrayBuffer());
     await db().from("evidence").insert({
-      booking_id: c.id, workshop_id: taller.id, kind: "despues", url: `evidencias/${ruta}`,
+      booking_id: c.id, workshop_id: taller.id, kind: tipo === "antes" ? "antes" : "despues", url: `evidencias/${ruta}`,
       sha256: createHash("sha256").update(bytes).digest("hex"), uploaded_by: u.id,
     });
     n++;
   }
+  if (n && tipo === "despues") { const { after } = await import("next/server"); after(async () => { const { revisarEvidencia } = await import("@/lib/automaticos"); await revisarEvidencia(c.id); }); }
   revalidatePath(`/taller/citas/${c.id}`);
   return n ? { n } : { error: "foto_invalida" as const };
 }
@@ -148,6 +149,7 @@ export async function responderDisputa(form: FormData) {
   if (respuesta.length < 10) redirect(`/taller/citas/${c.id}?e=respuesta_corta`);
   const { error } = await db().rpc("taller_responder_disputa", { p_workshop: taller.id, p_booking: c.id, p_respuesta: respuesta.slice(0, 2000) });
   if (!error) await guardarMedia({ cita: c.id, sujeto: "respuesta_taller", usuario: u.id, rol: "taller", valor: form.get("medios") });
+  if (!error) { const { after } = await import("next/server"); after(async () => { const { sugerirArbitraje } = await import("@/lib/automaticos"); await sugerirArbitraje(c.id); }); }
   revalidatePath(`/taller/citas/${c.id}`);
   redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=respuesta"}`);
 }
@@ -170,4 +172,82 @@ export async function noLlego(form: FormData) {
   if (!error) { const { reembolsarCita } = await import("@/lib/reembolsos"); await reembolsarCita(c.id); }
   revalidatePath("/taller");
   redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=no_llego"}`);
+}
+
+/** El taller retira un adicional que el cliente no ha respondido. */
+export async function retirarExtra(form: FormData) {
+  const { c } = await citaDelTaller(form);
+  await db().from("booking_extras").update({ status: "rechazado", decided_at: new Date().toISOString() })
+    .eq("id", String(form.get("extra"))).eq("booking_id", c.id).eq("status", "propuesto");
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}`);
+}
+
+/** Propone otro horario al cliente (no penaliza si lo acepta). */
+export async function proponerHorario(form: FormData) {
+  const { taller, c } = await citaDelTaller(form);
+  const fecha = String(form.get("fecha") ?? ""), hora = String(form.get("hora") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora)) redirect(`/taller/citas/${c.id}?e=datos_invalidos`);
+  const nota = String(form.get("nota") ?? "").trim().slice(0, 200);
+  const { error } = await db().rpc("taller_proponer_horario", { p_workshop: taller.id, p_booking: c.id, p_nueva: `${fecha}T${hora}:00-06:00`, p_nota: nota });
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=propuesta_enviada"}`);
+}
+
+/** Cita de garantía a $0 con el mismo taller. */
+export async function darCitaGarantia(form: FormData) {
+  const { taller, c } = await citaDelTaller(form);
+  const fecha = String(form.get("fecha") ?? ""), hora = String(form.get("hora") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora)) redirect(`/taller/citas/${c.id}?e=datos_invalidos`);
+  const { data, error } = await db().rpc("taller_cita_garantia", { p_workshop: taller.id, p_booking: c.id, p_inicio: `${fecha}T${hora}:00-06:00` });
+  revalidatePath("/taller");
+  redirect(error ? `/taller/citas/${c.id}?e=${codigoDeError(error.message)}` : `/taller/citas/${data}?ok=garantia_agendada`);
+}
+
+/** Perdonar el cargo de 10% (cancelación tardía o no llegó): se le devuelve al cliente completo. */
+export async function perdonarCargo(form: FormData) {
+  const { taller, c } = await citaDelTaller(form);
+  const { data, error } = await db().rpc("taller_perdonar_cargo", { p_workshop: taller.id, p_booking: c.id });
+  if (!error && data) { const { reembolsarExtra } = await import("@/lib/reembolsos"); await reembolsarExtra(c.id, Number(data), "perdon"); }
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=cargo_perdonado"}`);
+}
+
+/** Sube el CFDI de la orden. Se revisa que sea a nombre de la empresa y por el total cobrado. */
+export async function subirFactura(form: FormData) {
+  const { u, taller, c } = await citaDelTaller(form);
+  const { rutasDe } = await import("@/lib/archivos");
+  const xml = rutasDe(form.get("xml"), u.id)[0], pdf = rutasDe(form.get("pdf"), u.id)[0];
+  if (!xml) redirect(`/taller/citas/${c.id}?e=falta_xml`);
+  const { data: archivo } = await db().storage.from("documentos").download(xml);
+  const texto = archivo ? await archivo.text() : "";
+  const { datosCfdi, consultarCfdi } = await import("@/lib/sat");
+  const x = datosCfdi(texto);
+  const uuid = x.uuid, total = Number(x.total ?? NaN), receptor = x.receptor;
+  if (!uuid || !Number.isFinite(total) || !x.emisor || !receptor) redirect(`/taller/citas/${c.id}?e=xml_invalido`);
+  const [{ data: pago }, { data: emp }] = await Promise.all([
+    db().from("payments").select("amount").eq("booking_id", c.id).maybeSingle(),
+    c.company_id ? db().from("companies").select("rfc").eq("id", c.company_id).maybeSingle() : Promise.resolve({ data: null as { rfc: string } | null }),
+  ]);
+  if (emp?.rfc && receptor && emp.rfc.toUpperCase() !== receptor) redirect(`/taller/citas/${c.id}?e=factura_otro_rfc`);
+  if (pago && Math.abs(Number(pago.amount) - total) > 1) redirect(`/taller/citas/${c.id}?e=factura_otro_total`);
+  // Validación contra el SAT: cancelada se rechaza. Una factura recién timbrada puede tardar en aparecer: queda en revisión y se reintenta.
+  const sat = await consultarCfdi({ emisor: x.emisor!, receptor: receptor!, total: x.total!, uuid: uuid! });
+  if (sat === "Cancelado") redirect(`/taller/citas/${c.id}?e=factura_cancelada`);
+  const { error } = await db().from("booking_invoices").insert({ booking_id: c.id, workshop_id: taller.id, xml_path: `documentos/${xml}`, pdf_path: pdf ? `documentos/${pdf}` : null,
+    cfdi_uuid: uuid, total, receptor_rfc: receptor, emisor_rfc: x.emisor, sat_status: sat, sat_checked_at: new Date().toISOString(), uploaded_by: u.id });
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}?${error ? "e=desconocido" : "ok=factura_subida"}`);
+}
+
+/** Recepción del auto: kilometraje y gasolina (las fotos "antes" se suben aparte). */
+export async function guardarRecepcion(form: FormData) {
+  const { c } = await citaDelTaller(form);
+  const km = Math.round(Number(String(form.get("km") ?? "").replace(/\D/g, "")));
+  const gas = String(form.get("gasolina") ?? "");
+  if (!(km > 0 && km < 3_000_000) || !["reserva", "1/4", "1/2", "3/4", "lleno"].includes(gas)) redirect(`/taller/citas/${c.id}?e=recepcion_incompleta`);
+  await db().from("bookings").update({ reception_km: km, reception_fuel: gas }).eq("id", c.id).eq("status", "en_proceso");
+  if (c.vehicle_id) await db().from("vehicles").update({ mileage_km: km }).eq("id", c.vehicle_id).lt("mileage_km", km);
+  revalidatePath(`/taller/citas/${c.id}`);
+  redirect(`/taller/citas/${c.id}?ok=recepcion`);
 }

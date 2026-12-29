@@ -16,6 +16,12 @@ export async function solicitarRecarga(form: FormData) {
   const { u, empresa } = await requiereAdminEmpresa();
   const monto = Number(String(form.get("monto") ?? "").replace(/[^\d.]/g, ""));
   if (!Number.isFinite(monto) || monto < 500 || monto > 5_000_000) volver("/flota/cuenta", { e: "monto_invalido" });
+  // La constancia fiscal se pide antes de la primera recarga (para facturar a nombre correcto)
+  const { rutasDe } = await import("@/lib/archivos");
+  const csfNueva = rutasDe(form.get("csf"), u.id)[0];
+  const { data: emp } = await db().from("companies").select("csf_path").eq("id", empresa.id).maybeSingle();
+  if (!emp?.csf_path && !csfNueva) volver("/flota/cuenta", { e: "falta_csf" });
+  if (!emp?.csf_path && csfNueva) await db().from("companies").update({ csf_path: `documentos/${csfNueva}` }).eq("id", empresa.id);
   const { data, error } = await db().rpc("solicitar_recarga", { p_company: empresa.id, p_amount: monto, p_profile: u.id });
   if (error) volver("/flota/cuenta", { e: codigoDeError(error.message) });
   revalidatePath("/flota/cuenta");
@@ -35,7 +41,7 @@ const esquemaVehiculo = z.object({
   unidad: z.string().trim().max(20).optional(),
   marca: z.string().trim().min(2).max(40),
   modelo: z.string().trim().min(1).max(40),
-  anio: z.coerce.number().int().min(1980).max(new Date().getFullYear() + 1),
+  anio: z.coerce.number().int().min(1900).max(new Date().getFullYear() + 1),
   placas: z.string().trim().toUpperCase().max(12).optional(),
   vin: z.string().trim().toUpperCase().max(17).optional(),
   km: z.coerce.number().int().min(0).max(3_000_000).optional().or(z.literal("")),
@@ -79,7 +85,7 @@ export async function archivarVehiculo(form: FormData) {
 }
 
 /* ---------- Equipo ---------- */
-/** Invitación con código de 8 caracteres que vence en 24 h. Se manda por correo; también se acepta sola al entrar con ese correo. */
+/** Invitación con código de 8 caracteres que vence en 7 días. Se manda por correo; también se acepta sola al entrar con ese correo. */
 export async function invitar(form: FormData) {
   const { u, empresa } = await requiereAdminEmpresa();
   const correo = z.email().safeParse(String(form.get("correo") ?? "").trim().toLowerCase());
@@ -94,7 +100,7 @@ export async function invitar(form: FormData) {
   await enviarCorreo({ para: [correo.data], asunto, html: plantilla(asunto,
     `<p>${escapar(nombre || "Hola")}, ${escapar(empresa.nombre)} te dio acceso como <b>${rol === "admin" ? "gestor de flota" : "conductor"}</b>.</p>
      <p>Tu código de invitación es:</p><p style="font-family:Menlo,monospace;font-size:26px;letter-spacing:6px;font-weight:700">${escapar(String(token))}</p>
-     <p>Entra a <a href="https://tallerix.mx/entrar?destino=/registro">tallerix.mx</a> con este correo, elige “Soy conductor de una flota” y escribe el código. Vence en 24 horas.</p>`) }).catch(() => null);
+     <p>Entra a <a href="https://tallerix.mx/entrar?destino=/registro">tallerix.mx</a> con este correo, elige “Soy conductor de una flota” y escribe el código. Vence en 7 días.</p>`) }).catch(() => null);
   revalidatePath("/flota/equipo");
   volver("/flota/equipo", { ok: "invitacion_enviada", codigo: String(token) });
 }
@@ -212,7 +218,7 @@ export async function cargaMasivaVehiculos(form: FormData) {
     if (n === 1) return;
     const marca = val(r, "marca"), modelo = val(r, "modelo"), anio = Number(val(r, "anio"));
     if (!marca && !modelo) return;
-    if (marca.length < 2 || !modelo || !(anio >= 1980 && anio <= new Date().getFullYear() + 1)) { errores.push(n); return; }
+    if (marca.length < 2 || !modelo || !(anio >= 1900 && anio <= new Date().getFullYear() + 1)) { errores.push(n); return; }
     const km = Number(val(r, "km").replace(/\D/g, ""));
     filas.push({
       company_id: empresa.id, fleet_code: val(r, "unidad") || null, brand: marca, model: modelo, year: anio,
@@ -264,10 +270,20 @@ export async function agendarMasivo(form: FormData) {
 export async function guardarReglas(form: FormData) {
   const { empresa } = await requiereAdminEmpresa();
   const num = (k: string) => { const n = Number(String(form.get(k) ?? "").replace(/[^\d.]/g, "")); return n > 0 ? n : null; };
+  const { data: actual } = await db().from("companies").select("business_rules").eq("id", empresa.id).maybeSingle();
   await db().from("companies").update({
     requires_approval: form.get("aprobacion") === "on",
-    business_rules: { limite_por_cita: num("limite_cita"), limite_mensual_conductor: num("limite_conductor"), notas: String(form.get("notas") ?? "").trim().slice(0, 500) || null },
+    business_rules: { ...((actual?.business_rules as object) ?? {}), aprobar_desde: num("aprobar_desde"), limite_por_cita: num("limite_cita"), limite_mensual_conductor: num("limite_conductor"), notas: String(form.get("notas") ?? "").trim().slice(0, 500) || null },
   }).eq("id", empresa.id);
   revalidatePath("/flota/configuracion");
   volver("/flota/configuracion", { ok: "guardado" });
+}
+
+/** Reenvía la misma invitación con un código nuevo y 7 días más. */
+export async function reenviarInvitacion(form: FormData) {
+  const { empresa } = await requiereAdminEmpresa();
+  const { data: i } = await db().from("company_invites").select("email, full_name, member_role").eq("company_id", empresa.id).eq("id", String(form.get("id"))).is("accepted_at", null).maybeSingle();
+  if (!i) volver("/flota/equipo", { e: "datos_invalidos" });
+  const f = new FormData(); f.set("correo", i!.email); f.set("nombre", i!.full_name ?? ""); f.set("rol", i!.member_role);
+  return invitar(f);
 }

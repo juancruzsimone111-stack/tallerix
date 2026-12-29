@@ -8,7 +8,7 @@ export type Traslado = {
   id: string; booking_id: string; leg: "ida" | "vuelta"; mode: Modo; status: string;
   driver_name: string | null; driver_phone: string | null; driver_email: string | null;
   pickup_address: string | null; pickup_at: string | null; dropoff_address: string | null;
-  token: string | null; fee: number; notes: string | null; odometer_pickup: number | null; fuel_pickup: string | null;
+  token: string | null; pin?: string | null; id_photo?: string | null; fee: number; notes: string | null; odometer_pickup: number | null; fuel_pickup: string | null;
   photos_pickup: string[]; photos_delivery: string[]; picked_up_at: string | null; delivered_at: string | null; created_at: string;
 };
 

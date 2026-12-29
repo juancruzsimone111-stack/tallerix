@@ -74,6 +74,13 @@ export default async function TrasladoPublico({ params, searchParams }: { params
               <select name="gasolina" className={input} defaultValue=""><option value="">Gasolina</option><option>Reserva</option><option>1/4</option><option>1/2</option><option>3/4</option><option>Lleno</option></select>
             </div>
           )}
+          {t.pin && (paso.estado === "recogido" || paso.estado === "entregado") && (
+            <input name="pin" required inputMode="numeric" maxLength={4} placeholder={paso.estado === "recogido" ? "PIN que te da quien entrega el auto" : "PIN que te da quien recibe el auto"} className={`${input} cifra tracking-[0.3em]`} />
+          )}
+          {paso.estado === "recogido" && (
+            <label className="block text-[14px] font-semibold">Foto de tu identificación (INE o licencia)
+              <input type="file" name="identificacion" accept="image/*" capture="environment" required className="mt-1 block w-full text-[14px]" /></label>
+          )}
           {(paso.estado === "recogido" || paso.estado === "entregado") && <FotosComprimidas etiqueta={paso.estado === "recogido" ? "Fotos del vehículo al recogerlo" : "Fotos del vehículo al entregarlo"} />}
           <Boton className="w-full">{paso.texto}</Boton>
           <p className="text-center text-[12.5px] text-muted">Las fotos protegen a quien lleva el vehículo: quedan como evidencia del estado en que lo recibiste y lo entregaste.</p>

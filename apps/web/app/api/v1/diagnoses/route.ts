@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { auth, body, fail, isResponse, ok } from "@/lib/api";
 import { db } from "@/lib/db";
-import { clasificar } from "@/lib/ia";
+import { clasificar, clasificarPorPalabras } from "@/lib/ia";
 
 const Entrada = z.object({
   vehicle_id: z.uuid(),
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     r = await clasificar({ descripcion: e.description, vehiculo: v, imagenes: e.image_urls });
   } catch (err) {
     console.error("Clasificador", err);
-    return fail(503, "ai_unavailable", "El diagnóstico con IA no está disponible. Usa el catálogo.");
+    r = await clasificarPorPalabras(e.description);
   }
 
   const { data: serv } = await db().from("service_catalog").select("id, code, name, base_duration_min, price_min, price_max").eq("code", r.codigo).maybeSingle();

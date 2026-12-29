@@ -38,9 +38,10 @@ export default async function MisAutos({ searchParams }: { searchParams: Promise
         <div className="grid grid-cols-2 gap-3">
           <Campo label="Marca"><input name="marca" required className={input} /></Campo>
           <Campo label="Modelo"><input name="modelo" required className={input} /></Campo>
-          <Campo label="Año"><input name="anio" type="number" required min={1980} max={anio + 1} className={input} /></Campo>
+          <Campo label="Año"><input name="anio" type="number" required min={1900} max={anio + 1} className={input} /></Campo>
           <Campo label="Kilometraje"><input name="km" type="number" min={0} className={input} /></Campo>
         </div>
+          <label className="mb-4 flex items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-[14px]"><input type="checkbox" name="coleccion" className="h-5 w-5 accent-[#0E1726]" /><span>Es auto de colección<span className="block text-[12.5px] text-muted">Te mostramos primero talleres especialistas en clásicos.</span></span></label>
         <Campo label="Placas (opcional)"><input name="placas" maxLength={12} className={`${input} uppercase`} /></Campo>
         <Boton type="submit">Guardar vehículo</Boton>
       </form>

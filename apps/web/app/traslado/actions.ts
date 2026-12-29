@@ -44,7 +44,7 @@ export async function asignarTraslado(form: FormData) {
   if (v.mode === "externo" && (!v.nombre || (!v.telefono && !v.correo))) redirect(`${base}?e=traslado_faltan_datos`);
   if (v.mode === "taller" && !v.direccion) redirect(`${base}?e=traslado_falta_direccion`);
 
-  const { data: previo } = await db().from("vehicle_transfers").select("token").eq("booking_id", c.id).eq("leg", v.leg).maybeSingle();
+  const { data: previo } = await db().from("vehicle_transfers").select("token, pin").eq("booking_id", c.id).eq("leg", v.leg).maybeSingle();
   const fila = {
     booking_id: c.id, leg: v.leg, mode: v.mode, status: "programado",
     driver_name: v.nombre || null, driver_phone: v.telefono || null, driver_email: v.correo || null,
@@ -53,6 +53,8 @@ export async function asignarTraslado(form: FormData) {
     pickup_at: v.hora ? new Date(v.hora).toISOString() : null,
     notes: v.notas || null,
     token: v.mode === "externo" ? previo?.token ?? nuevoToken() : null,
+    // R1 · PIN de 4 dígitos: quien entrega o recibe el auto se lo da al trasladista en persona
+    pin: v.mode === "externo" ? previo?.pin ?? String(Math.floor(1000 + Math.random() * 9000)) : null,
     created_by: creador,
   };
   const { data, error } = await db().from("vehicle_transfers").upsert(fila, { onConflict: "booking_id,leg" }).select("*").single();
@@ -91,15 +93,21 @@ async function subirFotos(trasladoId: string, etapa: string, archivos: File[]) {
   return rutas;
 }
 
-async function avanzar(t: Traslado, estado: string, form: FormData) {
+async function avanzar(t: Traslado, estado: string, form: FormData, porEnlace = false) {
   const paso = SIGUIENTE[t.status];
   if (!paso || paso.estado !== estado) return "traslado_paso_invalido";
+  if (porEnlace && t.pin && (estado === "recogido" || estado === "entregado") && String(form.get("pin") ?? "").trim() !== t.pin) return "traslado_pin";
   const cambio: Record<string, unknown> = { status: estado };
   if (estado === "en_camino") cambio.started_at = new Date().toISOString();
   if (estado === "recogido") {
     const km = Number(String(form.get("km") ?? "").replace(/\D/g, ""));
     const fotos = await subirFotos(t.id, "recogida", form.getAll("fotos") as File[]);
     if (!fotos.length) return "traslado_foto_requerida";
+    if (porEnlace) {
+      const ine = await subirFotos(t.id, "identificacion", form.getAll("identificacion") as File[]);
+      if (!ine.length) return "traslado_ine";
+      cambio.id_photo = ine[0];
+    }
     Object.assign(cambio, { picked_up_at: new Date().toISOString(), odometer_pickup: km || null, fuel_pickup: String(form.get("gasolina") ?? "") || null, photos_pickup: [...t.photos_pickup, ...fotos] });
   }
   if (estado === "entregado") {
@@ -117,7 +125,7 @@ export async function avanzarPorEnlace(form: FormData) {
   if (!/^[\w-]{8,40}$/.test(token)) redirect("/");
   const { data } = await db().from("vehicle_transfers").select("*").eq("token", token).neq("status", "cancelado").maybeSingle();
   if (!data) redirect(`/traslado/${token}`);
-  const e = await avanzar(data as Traslado, String(form.get("estado") ?? ""), form);
+  const e = await avanzar(data as Traslado, String(form.get("estado") ?? ""), form, true);
   revalidatePath(`/traslado/${token}`);
   redirect(`/traslado/${token}?${e ? `e=${e}` : "ok=avance"}`);
 }

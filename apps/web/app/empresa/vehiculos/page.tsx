@@ -48,7 +48,7 @@ export default async function Vehiculos({ searchParams }: { searchParams: Promis
           <Campo label="Modelo"><input name="modelo" required className={input} placeholder="NV200" /></Campo>
         </div>
         <div className="grid grid-cols-2 gap-x-3">
-          <Campo label="Año"><input name="anio" type="number" required min={1980} max={new Date().getFullYear() + 1} className={input} placeholder="2023" /></Campo>
+          <Campo label="Año"><input name="anio" type="number" required min={1900} max={new Date().getFullYear() + 1} className={input} placeholder="2023" /></Campo>
           <Campo label="Kilometraje"><input name="km" type="number" min={0} className={input} /></Campo>
         </div>
         <Boton type="submit">Guardar vehículo</Boton>

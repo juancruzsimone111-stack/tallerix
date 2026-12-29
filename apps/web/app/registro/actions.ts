@@ -37,7 +37,6 @@ export async function registrarEmpresa(form: FormData) {
   }).safeParse(Object.fromEntries(form));
   if (!d.success) volver("/registro/empresa", form, primerCampo(d.error));
   const csf = rutasDe(form.get("csf"), u.id);
-  if (!csf.length) volver("/registro/empresa", form, "csf");
   await db().from("profiles").update({ full_name: d.data.nombre, terms_accepted_at: new Date().toISOString() }).eq("id", u.id);
   const { data: empresa, error } = await db().rpc("registrar_empresa", {
     p_profile: u.id, p_razon: d.data.razon, p_rfc: d.data.rfc, p_telefono: d.data.telefono, p_flota: d.data.flota ?? null,
@@ -45,7 +44,7 @@ export async function registrarEmpresa(form: FormData) {
   });
   if (error) { console.error("registrar_empresa", error.message); redirect(`/registro/empresa?e=${codigoDeError(error.message)}`); }
   const adjuntos = rutasDe(form.get("adjuntos"), u.id);
-  await db().from("companies").update({ csf_path: `documentos/${csf[0]}`, business_rules: { adjuntos: adjuntos.map((r) => `documentos/${r}`) } }).eq("id", empresa as string);
+  await db().from("companies").update({ csf_path: csf[0] ? `documentos/${csf[0]}` : null, business_rules: { adjuntos: adjuntos.map((r) => `documentos/${r}`) } }).eq("id", empresa as string);
   await avisarEquipo("Nueva empresa registrada", [["Empresa", d.data.razon], ["RFC", d.data.rfc], ["Flota", d.data.flota], ["Contacto", d.data.nombre], ["Correo", u.email], ["Teléfono", d.data.telefono]]);
   redirect("/flota?bienvenida=1");
 }
@@ -75,6 +74,14 @@ export async function registrarTaller(form: FormData) {
   const fotos = [...ext.map((p) => ({ kind: "exterior", p })), ...int.map((p) => ({ kind: "interior", p })), ...equipo.map((p) => ({ kind: "equipo", p }))];
   await db().from("workshop_photos").insert(fotos.map((f) => ({ workshop_id: id, kind: f.kind, path: `medios/${f.p}` })));
   await db().from("workshops").update({ csf_path: `documentos/${csf[0]}` }).eq("id", id);
+  // Horario y bahías que eligió en el alta (si no, queda el de lunes a sábado de 9 a 18 con 1 bahía)
+  const abre = String(form.get("abre") ?? ""), cierra = String(form.get("cierra") ?? "");
+  const bahias = Math.min(20, Math.max(1, Number(form.get("bahias") ?? 1) || 1));
+  const dias = form.getAll("dias").map(Number).filter((n) => n >= 0 && n <= 6);
+  if (/^\d\d:\d\d$/.test(abre) && /^\d\d:\d\d$/.test(cierra) && abre < cierra && dias.length) {
+    await db().from("schedules").delete().eq("workshop_id", id);
+    await db().from("schedules").insert(dias.map((weekday) => ({ workshop_id: id, weekday, opens: abre, closes: cierra, parallel_slots: bahias })));
+  }
   await avisarEquipo("Nuevo taller por aprobar", [["Taller", d.data.taller], ["Dirección", d.data.direccion], ["RFC", d.data.rfc], ["Responsable", d.data.nombre], ["Correo", u.email], ["Teléfono", d.data.telefono], ["Fotos", String(fotos.length)]]);
   redirect("/portal?bienvenida=1");
 }

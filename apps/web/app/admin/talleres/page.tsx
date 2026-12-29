@@ -18,7 +18,7 @@ export default async function Talleres({ searchParams }: { searchParams: Promise
   type T = { id: string; name: string; address: string; status: string; tier: string; tier_locked: boolean; score: number | null; is_demo: boolean; created_at: string; parent_workshop_id: string | null; csf_path: string | null; location_confirmed_at: string | null; profiles: { email: string } | null };
   const nFotos = (id: string) => (fotos ?? []).filter((f) => f.workshop_id === id).length;
   return (
-    <ShellAdmin activo="/admin/talleres" titulo="Talleres" sub={`${data?.length ?? 0} talleres`}>
+    <ShellAdmin activo="/admin/talleres" titulo="Talleres" sub={`${data?.length ?? 0} talleres`} acciones={<a href="/admin/talleres/asistida" className={btn}>Alta asistida</a>}>
       <Aviso error={q.e} ok={q.ok} />
       <form className="mb-4 flex flex-wrap gap-2">
         <input name="b" defaultValue={q.b} placeholder="Buscar taller" className={`${campo} w-60`} />

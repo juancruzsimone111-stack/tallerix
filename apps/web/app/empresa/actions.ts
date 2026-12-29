@@ -86,7 +86,7 @@ export async function agregarVehiculo(form: FormData) {
       unidad: z.string().trim().max(20).optional(),
       marca: z.string().trim().min(2).max(40),
       modelo: z.string().trim().min(1).max(40),
-      anio: z.coerce.number().int().min(1980).max(anioActual),
+      anio: z.coerce.number().int().min(1900).max(anioActual),
       placas: z.string().trim().toUpperCase().max(12).optional(),
       vin: z.string().trim().toUpperCase().regex(/^([A-HJ-NPR-Z0-9]{17})?$/).optional(),
       km: z.coerce.number().int().min(0).max(3_000_000).optional().or(z.literal("")),

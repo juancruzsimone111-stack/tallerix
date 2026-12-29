@@ -47,6 +47,22 @@ export default async function RegistroTaller({ searchParams }: { searchParams: P
             <ElegirUbicacion direccionInicial={q.v_direccion ?? ""} />
           </section>
           <section className="rounded-xl border border-line bg-card p-6 sm:p-8">
+            <h2 className="text-[18px] font-bold">Horario y bahías</h2>
+            <p className="mb-4 mt-1 text-[14px] text-muted">Con esto calculamos cuántas citas puedes recibir a la vez. Lo cambias cuando quieras en Horarios.</p>
+            <div className="mb-3 flex flex-wrap gap-2">
+              {["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"].map((d, i) => (
+                <label key={d} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[14px] has-[:checked]:border-ink has-[:checked]:bg-surf">
+                  <input type="checkbox" name="dias" value={i} defaultChecked={i >= 1 && i <= 6} className="accent-[#0E1726]" />{d}
+                </label>
+              ))}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <L t="Abre"><input name="abre" type="time" defaultValue="09:00" className={campo} /></L>
+              <L t="Cierra"><input name="cierra" type="time" defaultValue="18:00" className={campo} /></L>
+              <L t="Bahías (autos a la vez)"><input name="bahias" type="number" min={1} max={20} defaultValue={2} className={campo} /></L>
+            </div>
+          </section>
+          <section className="rounded-xl border border-line bg-card p-6 sm:p-8">
             <h2 className="text-[18px] font-bold">Fotos del lugar</h2>
             <p className="mb-4 mt-1 text-[14px] text-muted">Revisamos que el taller cumpla condiciones básicas: espacio, limpieza y bahías para los servicios que ofreces. Si dices que haces 4 servicios a la vez, deben verse 4 lugares.</p>
             <CampoArchivos name="fotos_exterior" carpeta="taller-exterior" acepta="image/*" max={3} requerido etiqueta="Fachada y entrada" />

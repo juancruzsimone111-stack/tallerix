@@ -3,6 +3,7 @@ import { BotonEnvio } from "@/components/boton-envio";
 import { Kpi, Panel, Tabla, btnPeligro, campo, td } from "@/components/backoffice";
 import { db } from "@/lib/db";
 import { requiereAdminEmpresa } from "@/lib/sesion";
+import { CampoArchivos } from "@/components/archivos";
 import { cancelarRecarga, solicitarRecarga } from "../actions";
 import { ShellFlota } from "../shell";
 
@@ -14,6 +15,7 @@ const ESTADO_RECARGA: Record<string, string> = { pendiente: "Esperando transfere
 
 export default async function Cuenta({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string; recarga?: string; tipo?: string; desde?: string; hasta?: string }> }) {
   const { u, empresa } = await requiereAdminEmpresa();
+  const empresaCsf = Boolean((await db().from("companies").select("csf_path").eq("id", empresa.id).maybeSingle()).data?.csf_path);
   const q = await searchParams;
   const { data: w } = await db().from("wallets").select("id, balance, frozen").eq("company_id", empresa.id).maybeSingle();
   const [{ data: movs }, { data: recargas }] = await Promise.all([
@@ -60,6 +62,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
             </div>
           ) : (
             <form action={solicitarRecarga} className="space-y-3">
+              {!empresaCsf && <CampoArchivos name="csf" bucket="documentos" carpeta="csf" acepta="application/pdf,image/*" max={1} requerido etiqueta="Constancia de situación fiscal (PDF)" ayuda="La pedimos una sola vez, antes de la primera recarga." />}
               <label className="block">
                 <span className="mb-1 block text-[14px] font-bold text-ink-2">Monto a cargar (MXN)</span>
                 <input name="monto" inputMode="decimal" required placeholder="20,000" className={campo} />

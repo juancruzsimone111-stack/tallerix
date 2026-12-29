@@ -1,3 +1,6 @@
+import { SITIO } from "@/lib/stripe";
+import { FacturaCliente } from "@/components/factura-orden";
+import { PropuestaHorario } from "@/components/propuesta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotonConfirmar } from "@/components/confirmar";
@@ -18,7 +21,7 @@ import { Adicionales, Checklist, SelectorEtiquetas } from "@/components/seguimie
 import { db } from "@/lib/db";
 import { CamposMotivo, CancelacionInfo, DisputaInfo, type Disputa } from "@/components/transparencia";
 import { requiereParticular } from "@/lib/sesion";
-import { aprobarParticular as aprobar, agregarADisputa, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, reportarSiLlegue, simularPago, pagarConTarjeta, resolverExtraParticular as resolverExtra, simularPagoExtra, pagarExtraConTarjeta } from "../../actions";
+import { aprobarParticular as aprobar, agregarADisputa, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, linkDePago, reportarSiLlegue, simularPago, pagarConTarjeta, resolverExtraParticular as resolverExtra, simularPagoExtra, pagarExtraConTarjeta } from "../../actions";
 import { Cuenta } from "./cuenta";
 import { modoStripe, stripe } from "@/lib/stripe";
 import { intentoDePago, pkStripe } from "@/lib/intento-pago";
@@ -41,10 +44,10 @@ const OK: Record<string, string> = {
   traslado_quitado: "Quitamos el traslado.",
 };
 
-export default async function DetalleCita({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; e?: string }> }) {
+export default async function DetalleCita({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; e?: string; link?: string }> }) {
   const u = await requiereParticular();
   const { id } = await params;
-  const { ok, e } = await searchParams;
+  const { ok, e, link } = await searchParams;
   const c = await cita(id, { cliente: u.id });
   if (!c) notFound();
   const esAdmin = true; // el particular decide sobre sus propias citas
@@ -70,9 +73,10 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
   const cargoTarde = Math.round(c.price * 10) / 100;
   // Pago dentro de Tallerix: real para todos con cobro activo; en modo prueba solo el equipo
   const puedeTarjeta = !!stripe() && !!pkStripe() && (modoStripe() === "real" || u.esAdmin);
+  const credito = c.status === "pendiente_pago" && !c.company_id ? Number((await db().rpc("aplicar_credito", { p_booking: c.id })).data ?? 0) : 0;
   const intento = puedeTarjeta && c.status === "pendiente_pago"
-    ? await intentoDePago({ cita: c.id, monto: c.price, descripcion: `${c.servicio} · ${c.taller}`, correo: u.email }) : null;
-  const garantiaVigente = garantia && !garantia.claimed_at && new Date(garantia.expires_at) > new Date();
+    ? await intentoDePago({ cita: c.id, monto: c.price - credito, descripcion: `${c.servicio} · ${c.taller}${credito ? ` (crédito ${credito})` : ""}`, correo: u.email }) : null;
+  const garantiaVigente = garantia && garantia.status !== "reclamada" && new Date(garantia.expires_at) > new Date();
 
   return (
     <Pantalla titulo={c.servicio} sub={c.vehiculo} nav={navParticular} activo="/mi/citas" atras="/mi/citas">
@@ -95,16 +99,16 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           <Titulo>Pago</Titulo>
           <Tarjeta>
             {apartado?.slot_hold_until && <Cuenta hasta={apartado.slot_hold_until} />}
-            <p className="mt-2 text-[14px] text-ink-2">Pagas <b>{pesos(c.price)}</b> con tarjeta. Tallerix guarda el dinero y se lo libera al taller solo cuando apruebes el servicio.</p>
+            <p className="mt-2 text-[14px] text-ink-2">Pagas <b>{pesos(c.price - credito)}</b> con tarjeta{credito ? <> (aplicamos tu crédito de {pesos(credito)})</> : ""}. Tallerix guarda el dinero y se lo libera al taller solo cuando apruebes el servicio.</p>
             {intento ? (
               <div className="mt-4">
                 {modoStripe() === "prueba" && <p className="mb-2 rounded-lg bg-warn-l px-3 py-2 text-[12.5px] text-warn-ink">Modo prueba: usa 4242 4242 4242 4242, cualquier fecha futura y CVC. No se cobra nada.</p>}
-                <PagoEmbebido pk={pkStripe()!} secreto={intento.secreto} regreso={intento.regreso} monto={pesos(c.price)} />
+                <PagoEmbebido pk={pkStripe()!} secreto={intento.secreto} regreso={intento.regreso} monto={pesos(c.price - credito)} />
               </div>
             ) : stripe() && modoStripe() === "real" ? (
               <form action={pagarConTarjeta} className="mt-3">
                 <input type="hidden" name="cita" value={c.id} />
-                <BotonEnvio enviando="Abriendo pago seguro…">Pagar {pesos(c.price)} con tarjeta</BotonEnvio>
+                <BotonEnvio enviando="Abriendo pago seguro…">Pagar {pesos(c.price - credito)} con tarjeta</BotonEnvio>
                 {modoStripe() === "prueba" && <p className="mt-1 text-center text-[12px] text-muted">Modo prueba de Stripe: usa la tarjeta 4242 4242 4242 4242, cualquier fecha futura y CVC.</p>}
               </form>
             ) : u.esAdmin ? (
@@ -117,6 +121,15 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
               <p className="mt-3 rounded-xl border border-ind-b bg-ind-l px-4 py-3 text-[14px] text-link">El pago con tarjeta se activa muy pronto. Te avisaremos por correo para completar tu cita.</p>
             )}
           </Tarjeta>
+          {stripe() && (link ? (
+            <div className="mt-3 rounded-2xl border border-line bg-card p-4 text-[14px]">
+              <p className="font-semibold">Link de pago listo · apartamos tu horario 2 h</p>
+              <p className="mt-1 break-all font-mono text-[13px]">{SITIO}/pagar/{link}</p>
+              <a target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`¿Me ayudas a pagar mi servicio en Tallerix? ${SITIO}/pagar/${link}`)}`} className="mt-2 inline-block font-semibold text-link">Enviar por WhatsApp</a>
+            </div>
+          ) : (
+            <form action={linkDePago} className="mt-3 text-center"><input type="hidden" name="cita" value={c.id} /><button className="text-[14px] font-semibold text-link">¿Paga otra persona? Generar link de pago</button></form>
+          ))}
           <form action={cancelar} className="mt-4">
             <input type="hidden" name="cita" value={c.id} />
             <input type="hidden" name="motivo_opcion" value="Cambio de horario o taller" />
@@ -144,6 +157,8 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
       )}
       {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="cliente" metodo="tarjeta" comprobante={comprobante} alternativas={alternativas} sinPago={pago?.status === "fallido" || pago?.status === "pendiente"} reagendar={`/mi/diagnostico?auto=${c.vehicle_id}`} />}
 
+      {c.status === "aprobada" && <FacturaCliente cita={c.id} />}
+      {c.status === "confirmada" && <PropuestaHorario cita={c.id} propuesto={c.proposed_at} nota={c.proposed_note} volver="/mi" />}
       {c.status === "confirmada" && (
         <>
           <Titulo>Código de llegada</Titulo>
@@ -257,7 +272,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
           )}
 
           <Titulo>Garantía de 90 días</Titulo>
-          {garantia?.claimed_at ? (
+          {garantia?.status === "reclamada" ? (
             <Tarjeta><p className="text-[14px]">Reclamo registrado el {fechaHora(garantia.claimed_at)}: {garantia.claim_reason}</p><div className="mt-2"><Galeria medios={medios.filter((m) => m.subject === "garantia")} /></div></Tarjeta>
           ) : garantiaVigente ? (
             <details className="rounded-xl border border-line bg-card">

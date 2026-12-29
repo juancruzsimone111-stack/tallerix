@@ -19,6 +19,8 @@ export type Cita = {
   telefono_taller: string | null;
   approval_status: string | null;
   work_order: string | null;
+  proposed_at: string | null;
+  proposed_note: string | null;
   reschedule_count: number;
   workshop_service_id: string | null;
   vehiculo: string;
@@ -29,7 +31,7 @@ export type Cita = {
 };
 
 const SELECT =
-  "id, status, scheduled_at, price, qr_code, approval_deadline, checkin_at, completed_at, company_id, workshop_id, vehicle_id, cancelled_by, cancel_reason, cancelled_at, approval_status, work_order, reschedule_count, workshop_service_id," +
+  "id, status, scheduled_at, proposed_at, proposed_note, price, qr_code, approval_deadline, checkin_at, completed_at, company_id, workshop_id, vehicle_id, cancelled_by, cancel_reason, cancelled_at, approval_status, work_order, reschedule_count, workshop_service_id," +
   " workshops(name, address, lat, lng, phone), workshop_services(service_catalog(name)), vehicles(fleet_code, brand, model, plate)";
 
 type Fila = Omit<Cita, "servicio" | "taller" | "direccion" | "vehiculo" | "lat" | "lng" | "telefono_taller"> & {
@@ -39,7 +41,7 @@ type Fila = Omit<Cita, "servicio" | "taller" | "direccion" | "vehiculo" | "lat" 
 };
 
 const plana = (f: Fila): Cita => ({
-  id: f.id, status: f.status, scheduled_at: f.scheduled_at, price: Number(f.price), qr_code: f.qr_code,
+  id: f.id, status: f.status, scheduled_at: f.scheduled_at, proposed_at: f.proposed_at ?? null, proposed_note: f.proposed_note ?? null, price: Number(f.price), qr_code: f.qr_code,
   approval_deadline: f.approval_deadline, checkin_at: f.checkin_at, completed_at: f.completed_at,
   company_id: f.company_id, workshop_id: f.workshop_id, vehicle_id: f.vehicle_id,
   cancelled_by: f.cancelled_by, cancel_reason: f.cancel_reason, cancelled_at: f.cancelled_at,

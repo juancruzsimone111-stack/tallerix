@@ -29,7 +29,7 @@ export type Pago = { id: string; booking_id: string; gross: number; subtotal: nu
   person_type: string | null; scheduled_for: string; status: string; tracking_key: string | null; paid_at: string | null; created_at: string; orden: string | null; servicio: string };
 
 export const ESTADO_PAGO: Record<string, { txt: string; tono: "ok" | "warn" | "err" | "gray" }> = {
-  programado: { txt: "Programado", tono: "gray" }, sin_cuenta: { txt: "Falta tu cuenta", tono: "warn" }, en_proceso: { txt: "Enviando", tono: "gray" },
+  programado: { txt: "Programado", tono: "gray" }, sin_cuenta: { txt: "Falta tu cuenta", tono: "warn" }, sin_factura: { txt: "Falta la factura", tono: "warn" }, en_proceso: { txt: "Enviando", tono: "gray" },
   pagado: { txt: "Transferido", tono: "ok" }, fallido: { txt: "Rebotó", tono: "err" },
 };
 

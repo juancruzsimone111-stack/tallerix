@@ -1,3 +1,6 @@
+import { Recepcion } from "@/components/recepcion";
+import { FacturaTaller } from "@/components/factura-orden";
+import { GarantiaTaller } from "@/components/garantia-taller";
 import { notFound } from "next/navigation";
 import { Aviso, Boton, Estado, Pantalla, Tarjeta, Titulo, fechaHora, input, navTaller, pesos } from "@/components/app";
 import { CampoArchivos } from "@/components/archivos";
@@ -13,7 +16,7 @@ import { db } from "@/lib/db";
 import { DIAS_DEPOSITO, masDiasHabiles, neto } from "@/lib/dinero";
 import { mediosDeCita } from "@/lib/media";
 import { requiereTaller } from "@/lib/sesion";
-import { cancelarTaller, guardarReporteTaller, noLlego, marcarTarea, proponerExtra, responderDisputa, terminar } from "../../actions";
+import { cancelarTaller, guardarReporteTaller, noLlego, perdonarCargo, retirarExtra, proponerHorario, marcarTarea, proponerExtra, responderDisputa, terminar } from "../../actions";
 
 const OK: Record<string, string> = {
   llegada: "Vehículo recibido. El servicio quedó en proceso.",
@@ -37,7 +40,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
     seguimiento(c.id), mediosDeCita(c.id),
     db().from("bookings").select("commission_rate, approval_deadline, workshop_notes, approved_at, cliente:profiles!bookings_customer_profile_id_fkey(full_name, phone, email), companies(legal_name), payments(status, released_at)").eq("id", c.id).maybeSingle(),
     db().from("disputes").select("id, reason, status, resolution, created_at, workshop_response, workshop_responded_at, respond_by, decide_by").eq("booking_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    c.status === "cancelada" ? db().from("penalties").select("target, amount").eq("booking_id", c.id) : Promise.resolve({ data: [] as { target: string; amount: number }[] }),
+    c.status === "cancelada" || c.status === "no_show" ? db().from("penalties").select("target, amount").eq("booking_id", c.id).eq("status", "aplicada") : Promise.resolve({ data: [] as { target: string; amount: number }[] }),
     db().from("workshop_services").select("id, price, kind, service_catalog(name, price_min, price_max)").eq("workshop_id", taller.id).eq("active", true),
     db().from("workshops").select("max_cancellations_quarter").eq("id", taller.id).maybeSingle(),
   ]);
@@ -78,6 +81,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
         <Tarjeta className="mt-3 border-senal"><p className="text-[14px]"><b>Horario reservado.</b> {c.approval_status === "pendiente" ? "Espera la aprobación del gestor de flota del cliente." : "El cliente está pagando."} No recibas el vehículo hasta que diga Confirmada.</p></Tarjeta>
       )}
 
+      {c.status === "en_proceso" && <Recepcion cita={c.id} />}
       {c.status === "en_proceso" && (
         <>
           <Titulo>Avance del servicio</Titulo>
@@ -97,7 +101,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
           </div>
 
           <Titulo>Trabajo adicional</Titulo>
-          <Adicionales adicionales={seg.adicionales} citaId={c.id} puedeDecidir={false} vista="taller" precioBase={c.price} />
+          <Adicionales adicionales={seg.adicionales} citaId={c.id} puedeDecidir={false} vista="taller" precioBase={c.price} retirar={retirarExtra} />
           {seg.adicionales.some((a) => a.status === "propuesto") && <p className="mt-2 rounded-lg bg-warn-l px-3 py-2 text-[13px] text-warn-ink">En espera de respuesta del cliente (máximo 24 h). Le avisamos en la app y por correo. No hagas el trabajo hasta que lo apruebe.</p>}
           {!pendienteExtra && (
             <details className="mt-2 rounded-xl border border-dashed border-line bg-card">
@@ -154,6 +158,15 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
         </>
       )}
 
+      <GarantiaTaller cita={c.id} />
+      {c.status === "aprobada" && Number(c.price) > 0 && <FacturaTaller cita={c.id} empresa={!!c.company_id} />}
+      {(c.status === "no_show" || (c.status === "cancelada" && (c.cancelled_by === "cliente" || c.cancelled_by === "empresa"))) && (penal ?? []).some((p) => p.target !== "taller") && (
+        <form action={perdonarCargo} className="mt-4 rounded-2xl border border-line bg-card p-4">
+          <input type="hidden" name="cita" value={c.id} />
+          <p className="text-[14px] text-ink-2">Al cliente se le cobró el 10% ({pesos((penal ?? []).filter((p) => p.target !== "taller").reduce((t, p) => t + Number(p.amount), 0))}). Si fue una emergencia, puedes perdonarlo: se le devuelve completo y tu 5% se cancela.</p>
+          <div className="mt-2"><BotonConfirmar titulo="¿Perdonar el cargo?" confirmar="Sí, perdonar" variante="primario" mensaje={<>El cliente recibe la devolución completa y tú dejas de recibir tu parte de ese cargo.</>}>Perdonar el cargo</BotonConfirmar></div>
+        </form>
+      )}
       {c.status === "confirmada" && (
         <>
           <p className="mt-6 text-[14px] text-ink-2">Cuando llegue el vehículo, escanea su QR o escribe su código en la Agenda.</p>
@@ -169,6 +182,19 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
             </details>
           ) : (
             <p className="mt-2 text-[13px] text-muted">Si el cliente no llega, podrás registrarlo desde 30 minutos después de la hora de la cita.</p>
+          )}
+          {c.proposed_at ? (
+            <p className="mt-6 rounded-xl bg-surf px-4 py-3 text-[14px] text-ink-2">Propusiste el <b>{fechaHora(c.proposed_at)}</b>. Esperando la respuesta del cliente.</p>
+          ) : (
+            <details className="mt-6 rounded-2xl border border-line bg-card px-4 py-3">
+              <summary className="cursor-pointer list-none text-[15px] font-semibold">Proponer otro horario <span className="block text-[13px] font-normal text-muted">Si el cliente acepta, no cuenta como cancelación.</span></summary>
+              <form action={proponerHorario} className="mt-3 space-y-2">
+                <input type="hidden" name="cita" value={c.id} />
+                <div className="grid grid-cols-2 gap-2"><input type="date" name="fecha" required className={input} /><input type="time" name="hora" required step={1800} className={input} /></div>
+                <input name="nota" maxLength={200} placeholder="Motivo (ej. falla del elevador)" className={input} />
+                <Boton type="submit" variante="secundario">Enviar propuesta</Boton>
+              </form>
+            </details>
           )}
           <details className="mt-6">
             <summary className="cursor-pointer list-none text-center text-[15px] font-semibold text-err-ink">Cancelar cita</summary>

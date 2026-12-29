@@ -4,7 +4,7 @@ import { requiereTaller } from "@/lib/sesion";
 import { ShellPortal } from "../shell";
 
 const FACTORES: [string, string, number, string][] = [
-  ["puntualidad", "Puntualidad", 25, "Recibes el auto a la hora de la cita (15 min de tolerancia)."],
+  ["puntualidad", "Puntualidad", 25, "Entregas el auto en el tiempo que prometiste (15 min de tolerancia). Si el cliente llega tarde, no te afecta."],
   ["evidencia", "Evidencia", 20, "Fotos claras del trabajo terminado en cada servicio."],
   ["calificacion", "Calificación", 20, "Promedio de estrellas de tus clientes."],
   ["sin_disputas", "Sin disputas", 15, "Servicios que el cliente aprobó sin abrir disputa."],
@@ -14,7 +14,7 @@ const FACTORES: [string, string, number, string][] = [
 ];
 const NIVEL = (s: number) => (s >= 90 ? ["Élite", "6%"] : s >= 70 ? ["Premium", "7%"] : ["Estándar", "8%"]);
 const CONSEJO: Record<string, string> = {
-  puntualidad: "Recibe los autos a la hora: escanea el QR en cuanto llegan.",
+  puntualidad: "Cumple el tiempo prometido: escanea el QR al recibir el auto y marca «listo» al terminar.",
   evidencia: "Sube 3 o más fotos nítidas (antes y después) y un video corto si cambiaste piezas.",
   calificacion: "Explica al cliente qué hiciste y entrega el auto limpio.",
   sin_disputas: "Responde rápido cualquier reporte con tu versión y fotos.",

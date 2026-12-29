@@ -31,8 +31,9 @@ export async function avisarCliente(bookingId: string, evento: Evento, extra?: {
       if (r.vehicles?.driver_profile_id) ids.add(r.vehicles.driver_profile_id);
     } else if (r.customer_profile_id) ids.add(r.customer_profile_id);
     if (!ids.size) return;
-    const { data: perfiles } = await db().from("profiles").select("email").in("id", [...ids]);
-    const para = (perfiles ?? []).map((p) => p.email).filter(Boolean) as string[];
+    const { data: perfiles } = await db().from("profiles").select("email, notify_email, notify_cc").in("id", [...ids]);
+    // Respeta "no quiero correos" y agrega la copia a otro correo (pareja, asistente) si la pidió
+    const para = [...new Set((perfiles ?? []).filter((p) => p.notify_email !== false).flatMap((p) => [p.email, p.notify_cc]).filter(Boolean) as string[])];
     if (!para.length) return;
 
     const servicio = escapar(r.workshop_services?.service_catalog?.name ?? "Servicio");

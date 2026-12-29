@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { requiereAdminTallerix } from "@/lib/sesion";
 import { requiereStaff } from "@/lib/staff";
 import { guardarMedia } from "@/lib/media";
+import { reembolsarCita, reembolsarMonto } from "@/lib/reembolsos";
 
 function volver(ruta: string, q: Record<string, string>): never {
   redirect(`${ruta}?${new URLSearchParams(q)}`);
@@ -31,7 +32,11 @@ export async function resolverDisputa(form: FormData) {
   const nota = String(form.get("nota") ?? "").trim().slice(0, 1000);
   if (nota.length < 5) volver("/admin/disputas", { e: "nota_requerida" });
   await guardarMedia({ cita: String(form.get("cita")), sujeto: "disputa", usuario: u.id, rol: "tallerix", valor: form.get("medios") });
-  const { error } = await db().rpc("resolver_disputa", { p_booking: String(form.get("cita")), p_admin: u.id, p_decision: decision, p_refund: reembolso, p_note: nota });
+  const cita = String(form.get("cita"));
+  const { error } = await db().rpc("resolver_disputa", { p_booking: cita, p_admin: u.id, p_decision: decision, p_refund: reembolso, p_note: nota });
+  // Devolución real en Stripe (la base solo registra el estado)
+  if (!error && decision === "cliente") await reembolsarCita(cita);
+  if (!error && decision === "parcial") await reembolsarMonto(cita, reembolso);
   revalidatePath("/admin");
   volver("/admin/disputas", error ? { e: codigoDeError(error.message) } : { ok: "resuelta" });
 }
@@ -200,4 +205,20 @@ export async function marcarFallido(form: FormData) {
   await db().from("workshop_payouts").update({ status: "fallido", note: nota }).eq("id", String(form.get("id")));
   revalidatePath("/admin/transferencias");
   volver("/admin/transferencias", { ok: "pago_fallido" });
+}
+
+/** Alta asistida: arma el link de registro con los datos ya llenos y se lo manda al taller. */
+export async function altaAsistida(form: FormData) {
+  await requiereStaff("talleres");
+  const v = (k: string) => String(form.get(k) ?? "").trim().slice(0, 200);
+  const correo = v("correo").toLowerCase(), tel = v("telefono").replace(/\D/g, "").slice(-10);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) || tel.length !== 10 || v("taller").length < 3 || v("rfc").length < 12) volver("/admin/talleres/asistida", { e: "datos_invalidos" });
+  const destino = `/registro/taller?${new URLSearchParams({ v_nombre: v("nombre"), v_telefono: tel, v_taller: v("taller"), v_razon: v("razon"), v_rfc: v("rfc").toUpperCase(), v_direccion: v("direccion") })}`;
+  const { enviarCorreo, plantilla, escapar } = await import("@/lib/correo");
+  const url = `https://tallerix.mx/entrar?destino=${encodeURIComponent(destino)}`;
+  await enviarCorreo({ para: correo, asunto: "Tu alta en Tallerix ya está casi lista", html: plantilla("Tu alta en Tallerix ya está casi lista",
+    `<p>Hola ${escapar(v("nombre"))}, ya llenamos los datos de <b>${escapar(v("taller"))}</b>. Solo falta que confirmes la ubicación, subas tu constancia fiscal y unas fotos del taller.</p>
+     <p><a href="${url}" style="display:inline-block;background:#0E1726;color:#F5F3EE;padding:12px 18px;text-decoration:none;font-weight:600">Terminar mi alta</a></p>
+     <p style="font-size:13px;color:#5B6472">Entra con este correo (${escapar(correo)}); te mandamos un código de 6 dígitos.</p>`) }).catch(() => null);
+  volver("/admin/talleres/asistida", { ok: "Listo: mandamos el link al taller.", link: destino, tel });
 }

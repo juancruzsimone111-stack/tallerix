@@ -1,3 +1,4 @@
+import { rangosPorCodigo, textoRango } from "@/lib/rangos";
 import { conPrecioDelAuto, preciosParaAuto } from "@/lib/precios";
 import Link from "next/link";
 import { Aviso, Boton, Campo, Pantalla, Tarjeta, Titulo, Vacio, hora, hoyCdmx, input, navDe, pesos } from "@/components/app";
@@ -137,7 +138,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
   }
 
   // Paso 1: vehículo y servicio
-  const { data: catalogo } = await db().from("service_catalog").select("code, name, category, price_min").is("workshop_id", null).order("category").order("name");
+  const [{ data: catalogo }, rangos] = await Promise.all([db().from("service_catalog").select("code, name, category, price_min").is("workshop_id", null).order("category").order("name"), rangosPorCodigo()]);
   const quita = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const lista = (catalogo ?? []).filter((s) => !q.b || quita(`${s.name} ${s.category}`).includes(quita(q.b)));
   const cats = [...new Set(lista.map((s) => s.category))];
@@ -163,7 +164,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
           <div className="space-y-2">
             {lista.filter((s) => s.category === c).map((s) => (
               <Link key={s.code} href={url({ catalogo: s.code })} className="flex items-center justify-between rounded-2xl border border-line bg-card px-4 py-3">
-                <b className="text-[15px]">{s.name}</b><span className="whitespace-nowrap text-[13px] text-ink-2">desde {pesos(s.price_min)}</span>
+                <b className="text-[15px]">{s.name}</b><span className="whitespace-nowrap text-[13px] text-ink-2">{textoRango(rangos[s.code])}</span>
               </Link>
             ))}
           </div>

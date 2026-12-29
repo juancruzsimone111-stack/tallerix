@@ -7,7 +7,7 @@ import { borrarCuenta, guardarPerfil } from "./actions";
 export default async function Perfil({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
   const u = await requiereUsuario();
   const { ok, e } = await searchParams;
-  const { data: p } = await db().from("profiles").select("phone, notify_email, notify_whatsapp").eq("id", u.id).maybeSingle();
+  const { data: p } = await db().from("profiles").select("phone, notify_email, notify_whatsapp, notify_cc").eq("id", u.id).maybeSingle();
   const nav = u.empresas.length ? navEmpresa : u.talleres.length ? navTaller : u.autosPropios ? navParticular : undefined;
   return (
     <Pantalla titulo="Perfil" sub={u.email} nav={nav} activo="/perfil">
@@ -31,6 +31,9 @@ export default async function Perfil({ searchParams }: { searchParams: Promise<{
             <span>Por WhatsApp<span className="block text-[12.5px] text-muted">Solo lo importante: citas, servicio terminado, plazo para aprobar, pagos y reportes. Necesita tu teléfono.</span></span>
           </label>
         </fieldset>
+        <Campo label="Copiar mis avisos a otro correo (opcional)" ayuda="Por ejemplo, la persona que paga o te ayuda con el auto.">
+          <input name="copia" type="email" defaultValue={p?.notify_cc ?? ""} placeholder="otra@correo.com" className={input} />
+        </Campo>
         <fieldset className="mb-5">
           <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Apariencia</legend>
           <div className="grid grid-cols-3 gap-2">

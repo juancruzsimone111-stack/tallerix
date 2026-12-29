@@ -21,7 +21,7 @@ const Nuevo = z.object({
   fleet_code: z.string().max(40).optional(),
   brand: z.string().min(1).max(40),
   model: z.string().min(1).max(60),
-  year: z.number().int().min(1980).max(2100),
+  year: z.number().int().min(1900).max(2100),
   version: z.string().max(60).optional(),
   plate: z.string().max(15).optional(),
   vin: z.string().length(17).optional(),

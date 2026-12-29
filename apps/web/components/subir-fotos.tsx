@@ -25,7 +25,7 @@ async function comprimir(f: File): Promise<File> {
 const TIPOS = ["image/jpeg", "image/png", "image/webp", "image/heic"];
 
 /** Subida directa a Storage con URLs firmadas: funciona con fotos grandes y muestra el avance. */
-export function SubirFotos({ citaId }: { citaId: string }) {
+export function SubirFotos({ citaId, tipo = "despues" }: { citaId: string; tipo?: "antes" | "despues" }) {
   const ref = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [archivos, setArchivos] = useState<File[]>([]);
@@ -64,7 +64,7 @@ export function SubirFotos({ citaId }: { citaId: string }) {
         rutas.push(prep.urls[i].ruta);
       }
       setAvance("Guardando…");
-      const res = await registrarFotos(citaId, rutas);
+      const res = await registrarFotos(citaId, rutas, tipo);
       if ("error" in res) throw new Error(res.error);
       setArchivos([]);
       if (ref.current) ref.current.value = "";

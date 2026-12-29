@@ -17,7 +17,7 @@ export default async function Transferencias({ searchParams }: { searchParams: P
   const [cuentasR, pagosR, hechosR] = await Promise.all([
     db().from("workshop_bank_accounts").select("id, holder_name, rfc, clabe, bank_name, proof_path, created_at, workshops(name)").eq("status", "pendiente").order("created_at"),
     db().from("workshop_payouts").select("id, net, gross, scheduled_for, status, tracking_key, paid_at, workshops(name), bookings(work_order), workshop_bank_accounts(clabe, bank_name)")
-      .in("status", ["programado", "en_proceso", "sin_cuenta", "fallido"]).order("scheduled_for").limit(300),
+      .in("status", ["programado", "en_proceso", "sin_cuenta", "sin_factura", "fallido"]).order("scheduled_for").limit(300),
     db().from("workshop_payouts").select("id, net, gross, scheduled_for, status, tracking_key, paid_at, workshops(name), bookings(work_order), workshop_bank_accounts(clabe, bank_name)")
       .eq("status", "pagado").order("paid_at", { ascending: false }).limit(30),
   ]);

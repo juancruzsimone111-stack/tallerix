@@ -7,7 +7,7 @@ import { z } from "zod";
 import { codigoDeError } from "@/components/app";
 import { cita } from "@/lib/citas";
 import { db } from "@/lib/db";
-import { clasificar } from "@/lib/ia";
+import { clasificar, clasificarPorPalabras } from "@/lib/ia";
 import { requiereParticular, requiereUsuario } from "@/lib/sesion";
 import { avisarCliente } from "@/lib/avisos";
 import { SITIO, modoStripe, stripe } from "@/lib/stripe";
@@ -26,10 +26,11 @@ function volver(ruta: string, q: Record<string, string>): never {
 const auto = z.object({
   marca: z.string().trim().min(2).max(40),
   modelo: z.string().trim().min(1).max(40),
-  anio: z.coerce.number().int().min(1980).max(new Date().getFullYear() + 1),
+  anio: z.coerce.number().int().min(1900).max(new Date().getFullYear() + 1),
   placas: z.string().trim().toUpperCase().max(12).optional(),
   km: z.coerce.number().int().min(0).max(3_000_000).optional().or(z.literal("")),
   vin: z.string().trim().toUpperCase().regex(/^([A-HJ-NPR-Z0-9]{17})?$/).optional(),
+  coleccion: z.literal("on").optional(),
 });
 
 /** Alta de cliente particular con su primer auto. */
@@ -37,6 +38,7 @@ export async function registrarParticular(form: FormData) {
   const u = await requiereUsuario();
   const d = z.object({ nombre: z.string().trim().min(2).max(120), telefono: z.string().trim().transform((t) => t.replace(/\D/g, "")).pipe(z.string().regex(/^\d{10}$/)) })
     .and(auto).safeParse(Object.fromEntries(form));
+  if (form.get("acepto") !== "on") volver("/registro/particular", { e: "acepta_terminos" });
   if (!d.success) volver("/registro/particular", { e: "registro_invalido" });
   const v = d.data;
   const { data: autoId, error } = await db().rpc("registrar_particular", {
@@ -44,7 +46,8 @@ export async function registrarParticular(form: FormData) {
     p_placas: v.placas ?? "", p_km: v.km === "" || v.km === undefined ? null : v.km,
   });
   if (error) volver("/registro/particular", { e: codigoDeError(error.message) });
-  if (v.vin && autoId) await db().from("vehicles").update({ vin: v.vin }).eq("id", autoId as string);
+  if (autoId) await db().from("vehicles").update({ vin: v.vin || null, is_classic: v.coleccion === "on" }).eq("id", autoId as string);
+  await db().from("profiles").update({ terms_accepted_at: new Date().toISOString(), terms_version: "2026-12" }).eq("id", u.id);
   redirect("/mi?bienvenida=1");
 }
 
@@ -55,6 +58,7 @@ export async function agregarAuto(form: FormData) {
   await db().from("vehicles").insert({
     owner_profile_id: u.id, brand: d.data.marca, model: d.data.modelo, year: d.data.anio,
     plate: d.data.placas || null, vin: d.data.vin || null, mileage_km: d.data.km === "" || d.data.km === undefined ? null : d.data.km,
+    is_classic: d.data.coleccion === "on",
   });
   revalidatePath("/mi/autos");
   volver("/mi/autos", { ok: "vehiculo_creado" });
@@ -80,7 +84,8 @@ export async function diagnosticar(form: FormData) {
   const { data: v } = await db().from("vehicles").select("brand, model, year, mileage_km").eq("id", autoId).eq("owner_profile_id", u.id).maybeSingle();
   if (!v) volver("/mi/diagnostico", { e: "vehicle_not_found" });
   try {
-    const r = await clasificar({ descripcion: descripcion.slice(0, 1000), vehiculo: v });
+    // Siempre intenta con la IA; sin saldo o sin respuesta, orienta por palabras clave
+    const r = await clasificar({ descripcion: descripcion.slice(0, 1000), vehiculo: v }).catch(() => clasificarPorPalabras(descripcion));
     // Registro de la decisión del agente (auditoría de IA)
     await db().from("ai_decisions").insert({ agent: "clasificador", subject_type: "vehicle", subject_id: autoId, input: { descripcion, vehiculo: v }, output: r, confidence: r.confianza, model: r.modelo, outcome: r.umbral, escalated: r.umbral === "catalogo" });
     volver("/mi/diagnostico", { auto: autoId, codigo: r.codigo, conf: String(Math.round(r.confianza * 100)), razon: r.razon.slice(0, 240), alt: r.alternativas.join(",") });
@@ -232,13 +237,14 @@ export async function pagarConTarjeta(form: FormData) {
   if (c.status !== "pendiente_pago") volver(`/mi/citas/${c.id}`, { e: "invalid_state" });
   // El apartado cubre la ventana de Checkout (mínimo 30 minutos en Stripe)
   await db().from("bookings").update({ slot_hold_until: new Date(Date.now() + 32 * 60 * 1000).toISOString() }).eq("id", c.id).eq("status", "pendiente_pago");
+  const credito = Number((await db().rpc("aplicar_credito", { p_booking: c.id })).data ?? 0);
   let url: string | null = null;
   try {
     const sesion = await s!.checkout.sessions.create({
       mode: "payment",
       locale: "es-419",
       customer_email: u.email ?? undefined,
-      line_items: [{ quantity: 1, price_data: { currency: "mxn", unit_amount: Math.round(Number(c.price) * 100), product_data: { name: `${c.servicio} · ${c.taller}`, description: "Precio cerrado. Tallerix retiene el pago hasta que apruebes el servicio." } } }],
+      line_items: [{ quantity: 1, price_data: { currency: "mxn", unit_amount: Math.round((Number(c.price) - credito) * 100), product_data: { name: `${c.servicio} · ${c.taller}`, description: "Precio cerrado. Tallerix retiene el pago hasta que apruebes el servicio." } } }],
       payment_intent_data: { metadata: { booking: c.id }, transfer_group: c.id, statement_descriptor_suffix: "SERVICIO" },
       metadata: { booking: c.id },
       expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
@@ -307,4 +313,16 @@ export async function reportarSiLlegue(form: FormData) {
   await db().from("contact_leads").insert({ name: u.nombre ?? u.email, email: u.email, kind: "otro", category: "no_show", source: `cita:${c.id}`,
     message: `El cliente dice que sí llegó a su cita ${c.work_order ?? c.id}. ${texto}`.trim() });
   volver(`/mi/citas/${c.id}`, { ok: "reporte_enviado" });
+}
+
+/** Link de pago para que pague otra persona: aparta el horario 2 h. */
+export async function linkDePago(form: FormData) {
+  const { c } = await miCita(form);
+  if (c.status !== "pendiente_pago") volver(`/mi/citas/${c.id}`, { e: "invalid_state" });
+  const { randomBytes } = await import("node:crypto");
+  const token = randomBytes(18).toString("base64url").replace(/[^A-Za-z0-9]/g, "").slice(0, 24).padEnd(24, "x");
+  const hasta = new Date(Math.min(Date.now() + 2 * 3600_000, new Date(c.scheduled_at).getTime() - 30 * 60_000)).toISOString();
+  await db().from("bookings").update({ pay_token: token, slot_hold_until: hasta }).eq("id", c.id).eq("status", "pendiente_pago");
+  revalidatePath(`/mi/citas/${c.id}`);
+  volver(`/mi/citas/${c.id}`, { link: token });
 }

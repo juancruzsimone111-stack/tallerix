@@ -1,3 +1,4 @@
+import { kpisFlota } from "@/lib/kpis-flota";
 import Link from "next/link";
 import { Aviso, pesos } from "@/components/app";
 import { Barras, Kpi, Panel, SelectorPeriodo, btn, btn2, periodo } from "@/components/backoffice";
@@ -24,6 +25,7 @@ export default async function TableroFlota({ searchParams }: { searchParams: Pro
     db().from("vehicles").select("id", { count: "exact", head: true }).eq("company_id", empresa.id).is("archived_at", null),
   ]);
   const k = t as Tablero;
+  const kf = await kpisFlota(empresa.id, per.desde, per.hasta, flota ?? 0).catch(() => null);
   const disponible = Number(w?.balance ?? 0) - Number(w?.frozen ?? 0);
 
   return (
@@ -51,6 +53,12 @@ export default async function TableroFlota({ searchParams }: { searchParams: Pro
         <Kpi label="Vehículos atendidos" valor={`${k.vehiculos_atendidos} / ${flota ?? 0}`} nota="De la flota activa" />
         <Kpi label="Citas activas" valor={k.citas_activas} />
         <Kpi label="Disputas abiertas" valor={k.disputas} tono={k.disputas ? "err" : undefined} />
+        {kf && <>
+          <Kpi label="Flota activa hoy" valor={`${kf.flotaActiva}%`} nota={`${kf.enTaller} en el taller ahora`} tono={kf.flotaActiva < 90 ? "warn" : "ok"} />
+          <Kpi label="Días fuera de servicio" valor={kf.diasFuera.toLocaleString("es-MX")} nota="Suma del periodo, de la llegada a la entrega" />
+          <Kpi label="Preventivos al día" valor={`${kf.preventivos}%`} nota="Unidades sin servicio vencido" tono={kf.preventivos < 80 ? "warn" : undefined} />
+          {process.env.FLOTA_COSTO_KM === "1" && <Kpi label="Costo por km" valor={kf.costoKm ? `$${kf.costoKm.toFixed(2)}` : "—"} nota="Gasto aprobado entre km recorridos" />}
+        </>}
         <Kpi label="Penalizaciones" valor={pesos(k.penalizaciones)} nota={`${k.canceladas} canceladas`} tono={k.penalizaciones ? "warn" : undefined} />
       </div>
 

@@ -26,6 +26,7 @@ function Resumen({ t }: { t: Traslado }) {
       {(t.pickup_address || t.dropoff_address) && <><dt className="text-muted">{t.leg === "ida" ? "Recoge en" : "Entrega en"}</dt><dd>{t.pickup_address ?? t.dropoff_address}</dd></>}
       {t.pickup_at && <><dt className="text-muted">Hora</dt><dd>{fechaHora(t.pickup_at)}</dd></>}
       <dt className="text-muted">Estado</dt><dd className="font-semibold">{ESTADO_TRASLADO[t.status]}</dd>
+      {t.pin && t.status !== "entregado" && <><dt className="text-muted">PIN de entrega</dt><dd><b className="cifra text-[16px] tracking-[0.2em]">{t.pin}</b> <span className="text-muted">· dáselo a quien lleva el auto solo cuando lo tengas enfrente</span></dd></>}
       {t.odometer_pickup != null && <><dt className="text-muted">Kilometraje</dt><dd className="cifra">{t.odometer_pickup.toLocaleString("es-MX")} km{t.fuel_pickup ? ` · gasolina ${t.fuel_pickup}` : ""}</dd></>}
       {t.notes && <><dt className="text-muted">Notas</dt><dd>{t.notes}</dd></>}
     </dl>

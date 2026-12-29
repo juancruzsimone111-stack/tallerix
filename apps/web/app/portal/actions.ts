@@ -305,3 +305,13 @@ export async function quitarPrecioAuto(form: FormData) {
   revalidatePath("/portal/servicios");
   volver("/portal/servicios", { ok: "guardado", abrir: String(r?.workshop_service_id ?? "") });
 }
+
+/** Piezas que incluye un servicio (el cliente las ve en la tarjeta del taller). */
+export async function guardarPiezas(form: FormData) {
+  const { taller } = await requiereTaller();
+  const id = String(form.get("servicio") ?? "");
+  const piezas = String(form.get("piezas") ?? "").split(",").map((x) => x.trim().slice(0, 80)).filter(Boolean).slice(0, 12);
+  await db().from("workshop_services").update({ parts_included: piezas }).eq("id", id).eq("workshop_id", taller.id);
+  revalidatePath("/portal/servicios");
+  redirect(`/portal/servicios?ok=guardado&abrir=${id}`);
+}

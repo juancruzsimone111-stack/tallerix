@@ -1,7 +1,7 @@
 import { pesos } from "@/components/app";
 import { campo } from "@/components/backoffice";
 import { BotonEnvio } from "@/components/boton-envio";
-import { guardarPrecioAuto, quitarPrecioAuto } from "@/app/portal/actions";
+import { guardarPiezas, guardarPrecioAuto, quitarPrecioAuto } from "@/app/portal/actions";
 import { MARCAS } from "@/lib/marcas";
 
 export type Regla = { id: string; workshop_service_id: string; brand: string; model: string | null; version: string | null; year_from: number | null; year_to: number | null; price: number | null; not_served: boolean };
@@ -9,7 +9,7 @@ export type Regla = { id: string; workshop_service_id: string; brand: string; mo
 const anios = (r: Regla) => (r.year_from || r.year_to ? `${r.year_from ?? "…"}–${r.year_to ?? "…"}` : "Todos");
 
 /** Precios por marca, modelo y versión para cada servicio del taller. */
-export function PreciosPorAuto({ servicios, reglas, abrir }: { servicios: { id: string; nombre: string; precio: number }[]; reglas: Regla[]; abrir?: string }) {
+export function PreciosPorAuto({ servicios, reglas, abrir }: { servicios: { id: string; nombre: string; precio: number; piezas: string[] }[]; reglas: Regla[]; abrir?: string }) {
   return (
     <div className="space-y-2">
       <datalist id="marcas">{MARCAS.map((m) => <option key={m} value={m} />)}</datalist>
@@ -49,6 +49,12 @@ export function PreciosPorAuto({ servicios, reglas, abrir }: { servicios: { id: 
                   <label className="flex items-center gap-1.5 text-[12px] font-semibold"><input type="checkbox" name="no_atiende" /> No atiendo</label>
                   <BotonEnvio enviando="…">Agregar</BotonEnvio>
                 </div>
+              </form>
+              <form action={guardarPiezas} className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3">
+                <input type="hidden" name="servicio" value={s.id} />
+                <label className="min-w-[260px] flex-1 text-[12px] font-bold text-ink-2">Piezas incluidas (marca y si son originales o genéricas; separadas por coma)
+                  <input name="piezas" defaultValue={s.piezas.join(", ")} className={campo} placeholder="Balatas Brembo (originales), líquido DOT 4" /></label>
+                <BotonEnvio enviando="…">Guardar piezas</BotonEnvio>
               </form>
             </div>
           </details>

@@ -23,8 +23,8 @@ export function Checklist({ tareas }: { tareas: Tarea[] }) {
 const ESTADO: Record<Adicional["status"], string> = { propuesto: "Espera tu respuesta", por_pagar: "Aprobado · falta pagar", aprobado: "Aprobado", rechazado: "Rechazado" };
 
 /** Trabajos adicionales: el taller no puede cobrar nada que el cliente no apruebe aquí. */
-export function Adicionales({ adicionales, citaId, resolver, puedeDecidir, vista = "cliente", precioBase }: {
-  adicionales: Adicional[]; citaId: string; resolver?: (f: FormData) => Promise<void>; puedeDecidir: boolean; vista?: "cliente" | "taller"; precioBase?: number;
+export function Adicionales({ adicionales, citaId, resolver, puedeDecidir, vista = "cliente", precioBase, retirar }: {
+  adicionales: Adicional[]; citaId: string; resolver?: (f: FormData) => Promise<void>; puedeDecidir: boolean; vista?: "cliente" | "taller"; precioBase?: number; retirar?: (f: FormData) => Promise<void>;
 }) {
   const aprobados = adicionales.filter((a) => a.status === "aprobado" || a.status === "por_pagar").reduce((s, a) => s + a.price, 0);
   if (!adicionales.length) return null;
@@ -56,7 +56,12 @@ export function Adicionales({ adicionales, citaId, resolver, puedeDecidir, vista
               <form action={resolver}><input type="hidden" name="cita" value={citaId} /><input type="hidden" name="extra" value={a.id} /><input type="hidden" name="aprobar" value="si" /><button className="h-11 w-full rounded-full bg-ind text-[15px] font-semibold text-white">Aprobar</button></form>
             </div>
           )}
-          {a.status === "propuesto" && vista === "taller" && <p className="mt-2 text-[13px] text-muted">Esperando la respuesta del cliente. No hagas este trabajo hasta que lo apruebe.</p>}
+          {a.status === "propuesto" && vista === "taller" && (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[13px] text-muted">Esperando la respuesta del cliente. No hagas este trabajo hasta que lo apruebe. Si no responde en 2 h, cuenta como rechazado y puedes terminar el servicio original.</p>
+              {retirar && <form action={retirar}><input type="hidden" name="cita" value={citaId} /><input type="hidden" name="extra" value={a.id} /><button className="text-[13px] font-semibold text-err-ink">Retirar propuesta</button></form>}
+            </div>
+          )}
           {a.status === "por_pagar" && vista === "taller" && <p className="mt-2 text-[13px] text-muted">El cliente lo aprobó y está pagándolo.</p>}
           {a.status === "propuesto" && vista === "cliente" && !puedeDecidir && <p className="mt-2 text-[13px] text-muted">Un administrador de tu empresa debe aprobarlo.</p>}
           {a.status === "propuesto" && vista === "cliente" && <p className="mt-2 text-[12.5px] text-muted">Si no lo apruebas, el taller termina el servicio original al precio acordado.</p>}

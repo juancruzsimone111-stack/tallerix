@@ -1,3 +1,4 @@
+import { rangosPorCodigo, textoRango } from "@/lib/rangos";
 import Link from "next/link";
 import { Aviso, BotonLink, Campo, Pantalla, Tarjeta, Titulo, input, navParticular, pesos } from "@/components/app";
 import { BotonEnvio } from "@/components/boton-envio";
@@ -10,9 +11,10 @@ type Q = { auto?: string; codigo?: string; conf?: string; razon?: string; alt?: 
 export default async function Diagnostico({ searchParams }: { searchParams: Promise<Q> }) {
   const u = await requiereParticular();
   const q = await searchParams;
-  const [{ data: autos }, { data: catalogo }] = await Promise.all([
+  const [{ data: autos }, { data: catalogo }, rangos] = await Promise.all([
     db().from("vehicles").select("id, brand, model, year").eq("owner_profile_id", u.id).is("company_id", null).is("archived_at", null).order("created_at"),
     db().from("service_catalog").select("code, name, category, price_min, price_max").order("category").order("name"),
+    rangosPorCodigo(),
   ]);
   const auto = (autos ?? []).find((a) => a.id === q.auto) ?? autos?.[0];
   // Recomendaciones según el historial del auto (ej. servicio de los 3 años)
@@ -38,7 +40,7 @@ export default async function Diagnostico({ searchParams }: { searchParams: Prom
           <span className="text-[12px] font-bold uppercase tracking-wide text-vio">Sugerencia del asistente · {conf}% de confianza</span>
           <b className="mt-1 block text-[18px]">{sugerido.name}</b>
           {q.razon && <p className="mt-1 text-[14px] text-ink-2">{q.razon}</p>}
-          <p className="mt-2 text-[14px] text-muted">Desde {pesos(sugerido.price_min)} hasta {pesos(sugerido.price_max)}, según el taller.</p>
+          <p className="mt-2 text-[14px] text-muted">{rangos[sugerido.code] ? <>{textoRango(rangos[sugerido.code]).replace(/^d/, "D")}. Cada taller te da el precio cerrado de tu auto.</> : "Aún no hay talleres con este servicio."}</p>
           <div className="mt-3"><BotonLink href={link(sugerido.code)}>Ver talleres y precios</BotonLink></div>
           {(conf < 85 || alternativas.length > 0) && alternativas.length > 0 && (
             <div className="mt-3 text-[14px]">
@@ -93,7 +95,7 @@ export default async function Diagnostico({ searchParams }: { searchParams: Prom
             className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${(q.cat ?? "") === v ? "bg-ind text-white" : "border border-line bg-card text-ink-2"}`}>{t}</Link>
         ))}
       </div>
-      {filtrados.length === 0 ? <p className="text-[14px] text-muted">No encontramos ese servicio. Descríbelo arriba y la IA te recomienda.</p> : (
+      {filtrados.length === 0 ? <p className="text-[14px] text-muted">No encontramos ese servicio. Descríbelo arriba y te orientamos.</p> : (
         categorias.filter((c) => filtrados.some((s) => s.category === c)).map((c) => (
           <div key={c} className="mb-4">
             <p className="cifra mb-1.5 text-[11.5px] uppercase tracking-[0.08em] text-muted">{c}</p>
@@ -101,7 +103,7 @@ export default async function Diagnostico({ searchParams }: { searchParams: Prom
               {filtrados.filter((s) => s.category === c).map((s) => (
                 <Link key={s.code} href={link(s.code)} className="flex items-center justify-between rounded-2xl border border-line bg-card px-4 py-3">
                   <b className="text-[15px]">{s.name}</b>
-                  <span className="whitespace-nowrap text-[13px] text-ink-2">desde {pesos(s.price_min)}</span>
+                  <span className="whitespace-nowrap text-[13px] text-ink-2">{textoRango(rangos[s.code])}</span>
                 </Link>
               ))}
             </div>
