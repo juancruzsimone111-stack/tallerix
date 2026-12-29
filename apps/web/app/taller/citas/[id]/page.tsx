@@ -13,7 +13,7 @@ import { db } from "@/lib/db";
 import { DIAS_DEPOSITO, masDiasHabiles, neto } from "@/lib/dinero";
 import { mediosDeCita } from "@/lib/media";
 import { requiereTaller } from "@/lib/sesion";
-import { cancelarTaller, guardarReporteTaller, marcarTarea, proponerExtra, responderDisputa, terminar } from "../../actions";
+import { cancelarTaller, guardarReporteTaller, noLlego, marcarTarea, proponerExtra, responderDisputa, terminar } from "../../actions";
 
 const OK: Record<string, string> = {
   llegada: "Vehículo recibido. El servicio quedó en proceso.",
@@ -149,7 +149,7 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
             <li className={c.status === "terminada" ? "font-semibold" : "text-muted"}>1. El cliente aprueba{c.approval_deadline ? ` (a más tardar ${fechaHora(c.approval_deadline)}; si no responde, se aprueba solo)` : ""}.</li>
             <li className={pago?.status === "liberado" ? "text-muted" : c.status === "aprobada" ? "font-semibold" : ""}>2. Se libera el pago: <b>{pesos(recibes)}</b>{pago?.released_at ? ` · liberado ${fechaHora(pago.released_at)}` : ""}.</li>
             <li>3. Llega a tu cuenta registrada {pago?.released_at ? <>el <b>{corto(masDiasHabiles(pago.released_at, DIAS_DEPOSITO))}</b></> : `${DIAS_DEPOSITO} días hábiles después de liberado`}. Te avisamos por correo.</li>
-            <li className="text-muted">Si el cliente abre un reporte antes de aprobar, el pago se detiene hasta que Tallerix decida. Los reclamos de garantía (15 días) no detienen un pago ya liberado.</li>
+            <li className="text-muted">Si el cliente abre un reporte antes de aprobar, el pago se detiene hasta que Tallerix decida. Los reclamos de garantía (90 días) no detienen un pago ya liberado.</li>
           </ol>
         </>
       )}
@@ -157,6 +157,19 @@ export default async function CitaTaller({ params, searchParams }: { params: Pro
       {c.status === "confirmada" && (
         <>
           <p className="mt-6 text-[14px] text-ink-2">Cuando llegue el vehículo, escanea su QR o escribe su código en la Agenda.</p>
+          {Date.now() >= new Date(c.scheduled_at).getTime() + 30 * 60_000 ? (
+            <details className="mt-4 rounded-2xl border border-line bg-card px-4 py-3">
+              <summary className="cursor-pointer list-none text-[15px] font-semibold">El cliente no llegó</summary>
+              <form action={noLlego} className="mt-3 space-y-3">
+                <input type="hidden" name="cita" value={c.id} />
+                <p className="text-[13.5px] text-ink-2">Ya pasaron 30 minutos de la hora. Al confirmarlo: se libera el horario, al cliente se le cobra el <b>10% ({pesos(Math.round(c.price * 10) / 100)})</b> y se le devuelve el resto. La mitad de ese cargo es para ti y te llega con tus pagos. No afecta tu puntuación.</p>
+                <textarea name="nota" maxLength={300} rows={2} placeholder="Opcional: le llamamos y no contestó, etc." className={`${input} h-auto py-2`} />
+                <BotonConfirmar titulo="¿Confirmas que no llegó?" confirmar="Sí, no llegó" mensaje={<>El cliente recibe un aviso y puede reportarlo si sí llegó; Tallerix lo revisa.</>}>Registrar que no llegó</BotonConfirmar>
+              </form>
+            </details>
+          ) : (
+            <p className="mt-2 text-[13px] text-muted">Si el cliente no llega, podrás registrarlo desde 30 minutos después de la hora de la cita.</p>
+          )}
           <details className="mt-6">
             <summary className="cursor-pointer list-none text-center text-[15px] font-semibold text-err-ink">Cancelar cita</summary>
             <form action={cancelarTaller} className="mt-3">

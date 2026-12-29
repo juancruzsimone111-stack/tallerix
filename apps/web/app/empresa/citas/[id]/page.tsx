@@ -22,7 +22,7 @@ import { agregarADisputaEmpresa, aprobar, calificar, cancelar, disputar, reclama
 const OK: Record<string, string> = {
   agendada: "Listo. Tu cita quedó confirmada y el pago está protegido.",
   cancelada: "La cita se canceló. El dinero apartado regresó a tu saldo.",
-  aprobada: "Aprobaste el servicio. Se liberó el pago al taller y arrancó tu garantía de 15 días.",
+  aprobada: "Aprobaste el servicio. Se liberó el pago al taller y arrancó tu garantía de 90 días.",
   disputa: "Abrimos la disputa. El pago queda retenido mientras el equipo de Tallerix la revisa.",
   calificada: "Gracias por calificar. Ayuda a otros a elegir buenos talleres.",
   extra_aprobado: "Aprobaste el adicional. El taller ya puede hacerlo.",
@@ -202,7 +202,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
             </form>
           )}
 
-          <Titulo>Garantía de 15 días</Titulo>
+          <Titulo>Garantía de 90 días</Titulo>
           {garantia?.claimed_at ? (
             <Tarjeta>
               <p className="text-[12px] font-semibold uppercase tracking-wide text-warn-ink">Garantía reclamada · {garantia.status === "resuelta" ? "resuelta" : "en revisión"}</p>

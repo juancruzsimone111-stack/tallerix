@@ -162,9 +162,9 @@ Este mecanismo resuelve simultáneamente el precio sorpresa (el taller sabe exac
 
 Cinco agentes de inteligencia artificial trabajan en simultáneo para hacer el sistema completamente automático. El Clasificador NLP identifica qué servicio necesita el vehículo a partir de texto libre. La Visión IA verifica las fotos de evidencia. El Árbitro resuelve disputas en menos de 48 horas. El Motor de Scoring calcula el score de cada taller en tiempo real. El Agente Predictivo proyecta el próximo servicio de cada vehículo. Los humanos sólo intervienen cuando un agente escala un caso porque su confianza es insuficiente.
 
-### Pilar 4 — Garantía de 15 días verificable
+### Pilar 4 — Garantía de 90 días verificable
 
-Cada servicio completado viene con garantía de 15 días para el mismo problema. Si el problema reaparece, el taller lo resuelve sin costo. La garantía está registrada en la plataforma y es vinculante: si el taller se niega, el árbitro de IA activa el reembolso. Esto crea un incentivo muy concreto a hacer bien el trabajo la primera vez.
+Cada servicio completado viene con garantía de 90 días para el mismo problema. Si el problema reaparece, el taller lo resuelve sin costo. La garantía está registrada en la plataforma y es vinculante: si el taller se niega, el árbitro de IA activa el reembolso. Esto crea un incentivo muy concreto a hacer bien el trabajo la primera vez.
 
 Los 4 pilares se refuerzan entre sí: el precio fijo funciona porque el escrow lo hace cumplible; el escrow funciona porque la IA verifica la evidencia; la garantía funciona porque el scoring castiga a los talleres que la activan con frecuencia; el scoring funciona porque determina quién aparece primero en los resultados.
 
@@ -261,7 +261,7 @@ Lista de talleres ordenada por score verificado. Cada taller pone su precio; el 
 
 ### Paso 4 — Pagar con dinero protegido
 
-El usuario paga antes de ir al taller. El dinero entra al escrow de Stripe Connect y no llega al taller hasta que el servicio esté validado. Medios de pago: tarjeta, OXXO, SPEI. Al pagar recibe un QR de check-in único y la confirmación de la cita. La garantía de 15 días se activa en este momento. Si cancela con más de 24h de anticipación, el reembolso es automático.
+El usuario paga antes de ir al taller. El dinero entra al escrow de Stripe Connect y no llega al taller hasta que el servicio esté validado. Medios de pago: tarjeta, OXXO, SPEI. Al pagar recibe un QR de check-in único y la confirmación de la cita. La garantía de 90 días se activa en este momento. Si cancela con más de 24h de anticipación, el reembolso es automático.
 
 ### Paso 5 — Llevar el auto y seguir el avance
 
@@ -375,7 +375,7 @@ Nombre del taller en header con flecha atrás. Mini mapa de la zona del taller. 
 
 ### Pantalla 11 — Pago con escrow
 
-Header "Pago seguro". Tabla resumen con filas: Servicio, Taller, Cuando, y fila Total con el monto en indigo 16pt bold. Tarjeta de escrow en fondo indigoL: título "Tu dinero está protegido" en bold, tres bullets explicando la protección (no llega al taller hasta confirmar, garantía 15 días, reembolso si algo sale mal). Tarjeta activa de la tarjeta guardada con borde doble indigo. Otras opciones de pago en borde gris. Botón primario "Pagar $X MXN".
+Header "Pago seguro". Tabla resumen con filas: Servicio, Taller, Cuando, y fila Total con el monto en indigo 16pt bold. Tarjeta de escrow en fondo indigoL: título "Tu dinero está protegido" en bold, tres bullets explicando la protección (no llega al taller hasta confirmar, garantía 90 días, reembolso si algo sale mal). Tarjeta activa de la tarjeta guardada con borde doble indigo. Otras opciones de pago en borde gris. Botón primario "Pagar $X MXN".
 
 ### Pantalla 12 — Confirmación + QR de check-in
 
@@ -397,7 +397,7 @@ Título "¿Cómo estuvo?" con nombre del taller y servicio. Estrellas de calific
 
 ### Pantalla 16 — Ciclo completo
 
-Ícono check en círculo indigo. Título "Todo listo". Texto "Pago liberado al taller. Garantía activa por 15 días." Tarjeta en indigoL: Servicio (Completado ✓ verde), Garantía (15 días activa en indigo), Próx. service (En \~5,000 km en indigo). Dos botones secundarios en fila: "Historial" y "Factura PDF". Botón primario "Nuevo servicio".
+Ícono check en círculo indigo. Título "Todo listo". Texto "Pago liberado al taller. Garantía activa por 90 días." Tarjeta en indigoL: Servicio (Completado ✓ verde), Garantía (90 días activa en indigo), Próx. service (En \~5,000 km en indigo). Dos botones secundarios en fila: "Historial" y "Factura PDF". Botón primario "Nuevo servicio".
 
 ## Módulos adicionales de la app cliente
 

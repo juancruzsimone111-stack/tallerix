@@ -3,7 +3,7 @@ import { entregarPendientes } from "@/lib/webhooks";
 import { auth, dbFail, fail, isResponse, ok } from "@/lib/api";
 import { db } from "@/lib/db";
 
-/** Aprueba un servicio terminado: libera el pago al taller y activa la garantía de 15 días. */
+/** Aprueba un servicio terminado: libera el pago al taller y activa la garantía de 90 días. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const c = await auth(req, "bookings:write");
   if (isResponse(c)) return c;

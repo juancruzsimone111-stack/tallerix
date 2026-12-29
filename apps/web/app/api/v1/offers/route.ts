@@ -1,5 +1,6 @@
 import { auth, fail, isResponse, ok } from "@/lib/api";
 import { db } from "@/lib/db";
+import { preciosParaAuto } from "@/lib/precios";
 
 const TZ_OFFSET = "-06:00"; // CDMX sin horario de verano
 
@@ -33,6 +34,14 @@ export async function GET(req: Request) {
     .eq("workshops.status", "activo")
     .gte("workshops.score", 70);
   if (error) return fail(500, "internal_error", "No se pudieron consultar las ofertas.");
+  // Con vehicle_id, cada taller cotiza para esa unidad (precio por marca, modelo y versión) y se omiten los que no la atienden.
+  const vehiculo = u.searchParams.get("vehicle_id");
+  let precios = new Map<string, { precio: number; atiende: boolean; regla: string }>();
+  if (vehiculo) {
+    const { data: v } = await db().from("vehicles").select("id").eq("id", vehiculo).eq("company_id", c.company_id).maybeSingle();
+    if (!v) return fail(404, "not_found", "Vehículo no encontrado.");
+    precios = await preciosParaAuto((ofertas ?? []).map((o) => o.id), vehiculo);
+  }
 
   const weekday = new Date(`${date}T12:00:00${TZ_OFFSET}`).getUTCDay();
   const inicioDia = new Date(`${date}T00:00:00${TZ_OFFSET}`), finDia = new Date(`${date}T23:59:59${TZ_OFFSET}`);
@@ -72,14 +81,14 @@ export async function GET(req: Request) {
       workshop_service_id: o.id,
       workshop: { id: w.id, name: w.name, address: w.address, lat: w.lat, lng: w.lng, score: Number(w.score), tier: w.tier },
       service: o.service_catalog,
-      price: Number(o.price),
+      price: precios.get(o.id)?.precio ?? Number(o.price),
       currency: "MXN",
       duration_min: o.duration_min,
       distance_km: Number.isFinite(lat) && Number.isFinite(lng) && w.lat ? Math.round(km([lat, lng], [w.lat, w.lng]) * 10) / 10 : null,
       available_slots: libres,
     };
   })
-    .filter((o) => o.available_slots.length)
+    .filter((o) => o.available_slots.length && precios.get(o.workshop_service_id)?.atiende !== false)
     .sort((a, b) => b.workshop.score - a.workshop.score || (a.distance_km ?? 0) - (b.distance_km ?? 0));
 
   return ok({ data });

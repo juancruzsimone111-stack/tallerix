@@ -177,7 +177,7 @@ export function ClientePago() {
           </div>
           <ul className="mt-2 space-y-1.5 text-[13px] text-ink-2">
             <li className="flex gap-2"><Icon name="check" size={16} className="mt-0.5 shrink-0 text-link" />El taller cobra solo cuando confirmas el trabajo.</li>
-            <li className="flex gap-2"><Icon name="check" size={16} className="mt-0.5 shrink-0 text-link" />Garantía de 15 días.</li>
+            <li className="flex gap-2"><Icon name="check" size={16} className="mt-0.5 shrink-0 text-link" />Garantía de 90 días.</li>
             <li className="flex gap-2"><Icon name="check" size={16} className="mt-0.5 shrink-0 text-link" />Si algo sale mal, te devolvemos tu dinero.</li>
           </ul>
         </div>

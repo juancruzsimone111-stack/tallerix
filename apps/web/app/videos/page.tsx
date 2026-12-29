@@ -15,7 +15,7 @@ const FLUJOS: { id: string; titulo: string; sub: string; escenas: Escena[] }[] =
       { icono: "calendar", titulo: "Agendas y pagas protegido", texto: "El dinero queda retenido. El taller todavía no lo recibe.", pantalla: ["Lun 21 · 08:00", "Pago retenido", "Confirmar"] },
       { icono: "qr", titulo: "Llegas con tu QR", texto: "El taller lo escanea y empieza el trabajo. Lo sigues en vivo.", pantalla: ["✓ Recepción", "✓ Diagnóstico", "… Trabajo", "Ver en vivo"] },
       { icono: "camera", titulo: "Algo extra, solo si apruebas", texto: "Si aparece otro trabajo, te llega con foto y precio. Tú decides.", pantalla: ["Rótula desgastada", "+$420", "Aprobar"] },
-      { icono: "check", titulo: "Apruebas y el taller cobra", texto: "Revisas las fotos del trabajo. Tienes 15 días de garantía.", pantalla: ["Fotos del trabajo", "Garantía 15 días", "Aprobar trabajo"] },
+      { icono: "check", titulo: "Apruebas y el taller cobra", texto: "Revisas las fotos del trabajo. Tienes 90 días de garantía.", pantalla: ["Fotos del trabajo", "Garantía 90 días", "Aprobar trabajo"] },
     ],
   },
   {

@@ -15,6 +15,8 @@ export async function guardarPerfil(form: FormData) {
   await db().from("profiles").update({
     full_name: nombre, theme: tema, phone: tel || null,
     notify_email: form.get("aviso_correo") === "on", notify_whatsapp: form.get("aviso_whatsapp") === "on",
+    // Marcar WhatsApp es el consentimiento explícito que pide Meta para mandar plantillas
+    whatsapp_opt_in: form.get("aviso_whatsapp") === "on" && Boolean(tel),
   }).eq("id", u.id);
   (await cookies()).set("tema", tema, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   redirect("/perfil?ok=1");

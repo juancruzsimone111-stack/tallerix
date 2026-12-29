@@ -1,3 +1,4 @@
+import { preciosParaAuto } from "@/lib/precios";
 import { redirect } from "next/navigation";
 import { Aviso, Boton, Campo, Pantalla, Tarjeta, Vacio, hora, hoyCdmx, input, navParticular, pesos } from "@/components/app";
 import Link from "next/link";
@@ -22,6 +23,9 @@ export default async function AgendarParticular({ searchParams }: { searchParams
   const serv = s as unknown as Serv | null;
   if (!serv || serv.workshops.status !== "activo") redirect("/mi/diagnostico");
   const auto = (autos ?? []).find((a) => a.id === q.auto) ?? autos?.[0];
+  const pa = auto ? (await preciosParaAuto([serv.id], auto.id)).get(serv.id) : undefined;
+  if (pa && !pa.atiende) redirect(`/mi/talleres?servicio=${serv.service_catalog.code}&auto=${auto?.id ?? ""}&e=no_atiende_vehiculo`);
+  if (pa) serv.price = pa.precio;
 
   const ahora = Date.now() + 60 * 60 * 1000; // al menos 1 h de anticipación
   const libresDe = async (f: string) => {
@@ -40,7 +44,7 @@ export default async function AgendarParticular({ searchParams }: { searchParams
         <b className="block text-[16px]">{serv.service_catalog.name}</b>
         <span className="block text-[14px] text-ink-2">{serv.workshops.name} · {serv.workshops.address}</span>
         <span className="mt-2 block cifra text-[26px] font-medium text-ind-d">{pesos(serv.price)}</span>
-        <span className="text-[13px] text-muted">Precio cerrado · tarda {serv.duration_min >= 60 ? `${Math.floor(serv.duration_min / 60)} h${serv.duration_min % 60 ? ` ${serv.duration_min % 60} min` : ""}` : `${serv.duration_min} min`} · garantía de 15 días. Si el servicio termina después del cierre, se entrega al día siguiente.</span>
+        <span className="text-[13px] text-muted">Precio cerrado · tarda {serv.duration_min >= 60 ? `${Math.floor(serv.duration_min / 60)} h${serv.duration_min % 60 ? ` ${serv.duration_min % 60} min` : ""}` : `${serv.duration_min} min`} · garantía de 90 días. Si el servicio termina después del cierre, se entrega al día siguiente.</span>
       </Tarjeta>
 
       <form method="get">

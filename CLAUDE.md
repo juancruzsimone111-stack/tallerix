@@ -1,7 +1,7 @@
 # Tallerix — contexto para Claude
 
 - Producto: marketplace B2B2C de mantenimiento vehicular (cliente final, taller, flota). Mercado inicial CDMX.
-- Pilares: precio cerrado, escrow con Stripe Connect, 5 agentes de IA, garantía de 15 días.
+- Pilares: precio cerrado, escrow con Stripe Connect, 5 agentes de IA, garantía de 90 días.
 - Modelo: bootstrap, sin ronda. Equipo: Juanchi (sin sueldo) + 2 contrataciones activadas por ingreso.
 - Keko es cliente ancla y paga 0%; la comisión la paga el taller.
 - Identidad (decidido 17-dic-2026, reemplaza Electric Indigo): sistema "Sello". Papel #F5F3EE, tinta #0E1726, señal #FF5A1F (<5% de la pantalla), acero #5B6472, línea #DCD8CF; violeta #5B4BC4 solo para IA. Logo: "tallerix" en Schibsted Grotesk con tuerca hexagonal como punto de la i. Figma: Afnb2V3l9cc6z5gcbkQRFg, página "Dirección 2 · Sello".

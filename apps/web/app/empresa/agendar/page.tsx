@@ -1,3 +1,4 @@
+import { conPrecioDelAuto, preciosParaAuto } from "@/lib/precios";
 import Link from "next/link";
 import { Aviso, Boton, Campo, Pantalla, Tarjeta, Titulo, Vacio, hora, hoyCdmx, input, navDe, pesos } from "@/components/app";
 import { diaLargo, libres, proximoDiaLibre } from "@/lib/agenda";
@@ -36,6 +37,9 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
     const { data: s } = await db().from("workshop_services").select("id, price, duration_min, workshops!inner(name, address, status), service_catalog(name, code)").eq("id", q.servicio).eq("active", true).maybeSingle();
     const serv = s as unknown as { id: string; price: number; duration_min: number; workshops: { name: string; address: string; status: string }; service_catalog: { name: string; code: string } } | null;
     if (!serv || serv.workshops.status !== "activo") return <Pantalla titulo="Pedir servicio" nav={navDe(empresa.rol)} activo="/empresa" atras="/empresa"><Vacio>Ese servicio ya no está disponible.</Vacio></Pantalla>;
+    const pa = (await preciosParaAuto([serv.id], vehiculo.id)).get(serv.id);
+    if (pa && !pa.atiende) return <Pantalla titulo="Pedir servicio" nav={navDe(empresa.rol)} activo="/empresa" atras="/empresa"><Vacio>Ese taller no atiende esta unidad. Elige otro taller.</Vacio></Pantalla>;
+    if (pa) serv.price = pa.precio;
     const pedida = q.fecha && /^\d{4}-\d{2}-\d{2}$/.test(q.fecha) && q.fecha >= hoy ? q.fecha : null;
     let fecha = pedida ?? hoy;
     let horarios = pedida ? await libres(serv.id, pedida) : [];
@@ -88,7 +92,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
   if (q.catalogo && vehiculo) {
     const { data: cat } = await db().from("service_catalog").select("id, name, description").eq("code", q.catalogo).maybeSingle();
     const { data } = cat ? await db().from("workshop_services").select("id, price, duration_min, workshops!inner(id, name, address, score, status)").eq("catalog_id", cat.id).eq("active", true).eq("workshops.status", "activo") : { data: [] };
-    const base = (data ?? []) as unknown as Taller[];
+    const base = await conPrecioDelAuto((data ?? []) as unknown as Taller[], vehiculo.id);
     const [prox, { data: fotosRaw }] = await Promise.all([
       Promise.all(base.map((f) => proximoDiaLibre(f.id, hoy, 14))),
       db().from("workshop_photos").select("workshop_id, path").eq("kind", "exterior").in("workshop_id", base.map((f) => f.workshops.id).concat("00000000-0000-0000-0000-000000000000")),

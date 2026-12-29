@@ -163,3 +163,41 @@ export async function cambiarStaff(form: FormData) {
   revalidatePath("/admin/equipo");
   volver("/admin/equipo", { ok: "guardado" });
 }
+
+/** Verifica o rechaza la cuenta bancaria de un taller (después de revisar la carátula). */
+export async function revisarCuentaBanco(form: FormData) {
+  const u = await requiereStaff("pagos");
+  const ok = !form.getAll("decision").includes("rechazar");
+  const nota = String(form.get("nota") ?? "").trim().slice(0, 300) || null;
+  if (!ok && !nota) volver("/admin/transferencias", { e: "nota_requerida" });
+  const { error } = await db().rpc("verificar_cuenta_banco", { p_cuenta: String(form.get("id")), p_admin: u.id, p_ok: ok, p_nota: nota });
+  revalidatePath("/admin/transferencias");
+  volver("/admin/transferencias", error ? { e: codigoDeError(error.message) } : { ok: ok ? "cuenta_verificada" : "cuenta_rechazada" });
+}
+
+/** Marca como transferidos los pagos de un lote SPEI, con la clave de rastreo de cada uno. */
+export async function marcarTransferidos(form: FormData) {
+  await requiereStaff("pagos");
+  const ids = form.getAll("pago").map(String);
+  if (!ids.length) volver("/admin/transferencias", { e: "sin_seleccion" });
+  const lote = `L${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  let hechos = 0;
+  for (const id of ids) {
+    const clave = String(form.get(`rastreo_${id}`) ?? "").trim().toUpperCase().slice(0, 30);
+    if (!clave) continue;
+    const { error } = await db().from("workshop_payouts").update({ status: "pagado", tracking_key: clave, paid_at: new Date().toISOString(), batch: lote })
+      .eq("id", id).in("status", ["programado", "en_proceso"]);
+    if (!error) hechos++;
+  }
+  revalidatePath("/admin/transferencias");
+  volver("/admin/transferencias", hechos ? { ok: "transferidos", n: String(hechos) } : { e: "rastreo_requerido" });
+}
+
+/** Marca un pago como fallido (el banco lo devolvió) para corregir la cuenta y reprogramarlo. */
+export async function marcarFallido(form: FormData) {
+  await requiereStaff("pagos");
+  const nota = String(form.get("nota") ?? "").trim().slice(0, 300) || "Devuelto por el banco";
+  await db().from("workshop_payouts").update({ status: "fallido", note: nota }).eq("id", String(form.get("id")));
+  revalidatePath("/admin/transferencias");
+  volver("/admin/transferencias", { ok: "pago_fallido" });
+}

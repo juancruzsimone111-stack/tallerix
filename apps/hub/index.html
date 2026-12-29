@@ -145,7 +145,7 @@ li{margin:3px 0}
     <tr><td>Altas</td><td>Empresa y taller con RFC y constancia fiscal obligatorios. Taller con punto en el mapa (OpenStreetMap) y fotos del lugar; servicios y precios se cargan ya aprobado. Conductor entra con código de invitación de 24 h</td><td class="mono">21-dic</td></tr>
     <tr><td>Agenda</td><td>Turnos alineados a la duración de cada servicio, cupo diario, hora de comida y días cerrados; si el día está lleno se ofrece el más próximo. Reprogramar sin costo hasta 24 h antes</td><td class="mono">21-dic</td></tr>
     <tr><td>Flotas</td><td>Mismo flujo que el particular + aprobación del gestor. Orden de trabajo siempre. El saldo solo lo ve el gestor; sin saldo o tarjeta autorizada no se aprueba. Citas masivas desde el back office</td><td class="mono">21-dic</td></tr>
-    <tr><td>Disputas y garantía</td><td>Reporte con texto + foto o video obligatorio. Taller responde en 72 h y Tallerix decide en 72 h más. Garantía de 15 días con evidencia</td><td class="mono">21-dic</td></tr>
+    <tr><td>Disputas y garantía</td><td>Reporte con texto + foto o video obligatorio. Taller responde en 72 h y Tallerix decide en 72 h más. Garantía de 90 días con evidencia</td><td class="mono">21-dic</td></tr>
     <tr><td>Pagos</td><td>Tarjeta dentro de Tallerix (Stripe Payment Element). Devolución inmediata con comprobante; en cuenta corriente se refleja al momento</td><td class="mono">21-dic</td></tr>
     <tr><td>Facturación</td><td>Tallerix factura solo comisiones (a talleres) y penalizaciones, con Facturapi. Cada taller factura su servicio al cliente</td><td class="mono">21-dic</td></tr>
     <tr><td>Puntuación</td><td>Talleres de 0 a 5 (estilo Google); clientes califican con estrellas. Nivel fijable a mano por Tallerix. 3 cancelaciones por trimestre sin efecto en la puntuación; desde la cuarta, cada una resta puntos (decidido 22-dic)</td><td class="mono">21-dic</td></tr>
@@ -181,7 +181,7 @@ li{margin:3px 0}
     <div class="kpi"><b>3</b><span>audiencias: cliente, taller, empresa/flota</span></div>
     <div class="kpi"><b>5</b><span>agentes de IA</span></div>
     <div class="kpi"><b>6–8%</b><span>comisión al taller por tier</span></div>
-    <div class="kpi"><b>15 días</b><span>garantía post-servicio</span></div>
+    <div class="kpi"><b>90 días</b><span>garantía post-servicio</span></div>
   </div>
   <p class="muted">Objetivo del founder: empresa 100% automatizada (alta de talleres y clientes, cobros, pagos, scoring), con Juanchi enfocado en conseguir clientes.</p>
 </section>
@@ -192,7 +192,7 @@ li{margin:3px 0}
     <div class="card"><h3>1 · Precio cerrado siempre</h3>El precio de la cita es el final. Un adicional solo existe si el cliente lo aprueba en la app; si no, el taller termina lo contratado al precio acordado.</div>
     <div class="card"><h3>2 · Escrow (Stripe Connect)</h3>El cliente paga al reservar. El dinero queda retenido y se libera al aprobar (o a las 24 h sin reporte): al taller menos la comisión.</div>
     <div class="card ai"><h3>3 · 5 agentes de IA</h3>Clasificador, Visión, Árbitro, Scoring y Predictivo. Un humano entra solo cuando el agente escala por baja confianza.</div>
-    <div class="card"><h3>4 · Garantía 15 días</h3>Si el mismo problema vuelve, el taller lo resuelve sin costo. Si se niega, el árbitro activa el reembolso.</div>
+    <div class="card"><h3>4 · Garantía 90 días</h3>Si el mismo problema vuelve, el taller lo resuelve sin costo. Si se niega, el árbitro activa el reembolso.</div>
   </div>
   <h3>Audiencias y barrera de salida</h3>
   <table>
@@ -361,7 +361,7 @@ li{margin:3px 0}
     <tr><td>Modelo</td><td>Marketplace: el cliente lleva el auto</td><td>Conductor busca el auto</td><td>SaaS IA para talleres (2025)</td></tr>
     <tr><td>Escrow</td><td>Sí, estructural</td><td>Parcial</td><td>No</td></tr>
     <tr><td>Árbitro IA</td><td>Sí</td><td>Manual</td><td>No</td></tr>
-    <tr><td>Garantía</td><td>15 días</td><td>No declarada</td><td>No declarada</td></tr>
+    <tr><td>Garantía</td><td>90 días</td><td>No declarada</td><td>No declarada</td></tr>
   </table>
   <div class="flag"><b>Riesgo:</b> Alfred ya tiene a Arval Colombia. Antes de ir a Arval, preparar 2 páginas de "qué tiene Tallerix que Alfred no".</div>
 </section>

@@ -245,3 +245,63 @@ export async function cambiarRolTaller(form: FormData) {
   revalidatePath("/portal/equipo");
   volver("/portal/equipo", { ok: "guardado" });
 }
+
+/** Cuenta para recibir pagos: la da de alta el dueño; Tallerix la revisa antes del primer pago. */
+export async function guardarCuentaBanco(form: FormData) {
+  const { u, taller } = await requiereTaller();
+  const ruta = String(form.get("volver") ?? "/portal/cobros").startsWith("/taller") ? "/taller/cobros" : "/portal/cobros";
+  if (taller.rol !== "dueno" && !u.esAdmin) volver(ruta, { e: "sin_permiso" });
+  const { validarClabe } = await import("@/lib/pagos-taller");
+  const titular = String(form.get("titular") ?? "").trim();
+  const rfc = String(form.get("rfc") ?? "").trim().toUpperCase();
+  const c = validarClabe(String(form.get("clabe") ?? ""));
+  if (titular.length < 3) volver(ruta, { e: "campo_titular" });
+  if (!rfcValido(rfc)) volver(ruta, { e: "campo_rfc" });
+  if (!c.ok) volver(ruta, { e: "clabe_invalida" });
+  const prueba = rutasDe(form.get("comprobante"), u.id);
+  if (!prueba.length) volver(ruta, { e: "campo_comprobante" });
+  await db().from("workshop_bank_accounts").update({ status: "reemplazada" }).eq("workshop_id", taller.id).in("status", ["pendiente", "rechazada"]);
+  const { error } = await db().from("workshop_bank_accounts").insert({
+    workshop_id: taller.id, holder_name: titular.slice(0, 120), rfc, clabe: c.clabe, bank_name: c.banco, proof_path: `documentos/${prueba[0]}`, created_by: u.id,
+  });
+  if (error) { console.error("cuenta_banco", error.message); volver(ruta, { e: "desconocido" }); }
+  const { enviarCorreo, plantilla, escapar } = await import("@/lib/correo");
+  await enviarCorreo({ para: (process.env.CONTACTO_DESTINO ?? "hola@tallerix.mx").split(",").map((x) => x.trim()), asunto: "Cuenta bancaria por verificar",
+    html: plantilla("Cuenta bancaria por verificar", `<p>${escapar(taller.nombre)} cargó su cuenta ${escapar(c.banco)} terminación ${c.clabe.slice(-4)}.</p><p><a href="https://tallerix.mx/admin/pagos">Revisarla</a></p>`) }).catch(() => null);
+  revalidatePath(ruta);
+  volver(ruta, { ok: "cuenta_enviada" });
+}
+
+/** Precio por auto para un servicio: marca, y opcionalmente modelo, versión y años. Sin precio + "no atiendo" = ese auto no ve el servicio. */
+export async function guardarPrecioAuto(form: FormData) {
+  const { taller } = await requiereTaller();
+  const d = z.object({
+    servicio: z.uuid(), marca: z.string().trim().min(2).max(40), modelo: z.string().trim().max(60).optional(), version: z.string().trim().max(60).optional(),
+    desde: z.coerce.number().int().min(1900).max(2100).optional().or(z.literal("")), hasta: z.coerce.number().int().min(1900).max(2100).optional().or(z.literal("")),
+    precio: z.coerce.number().positive().max(500000).optional().or(z.literal("")), no_atiende: z.string().optional(),
+  }).safeParse(Object.fromEntries(form));
+  if (!d.success) volver("/portal/servicios", { e: "datos_invalidos" });
+  const { data: s } = await db().from("workshop_services").select("id").eq("id", d.data.servicio).eq("workshop_id", taller.id).maybeSingle();
+  if (!s) volver("/portal/servicios", { e: "datos_invalidos" });
+  const noAtiende = d.data.no_atiende === "on";
+  const precio = d.data.precio === "" || d.data.precio === undefined ? null : d.data.precio;
+  if (!noAtiende && !precio) volver("/portal/servicios", { e: "precio_requerido", abrir: d.data.servicio });
+  const anio = (v: number | "" | undefined) => (v === "" || v === undefined ? null : v);
+  const { error } = await db().from("workshop_service_prices").insert({
+    workshop_service_id: d.data.servicio, brand: d.data.marca, model: d.data.modelo || null, version: d.data.version || null,
+    year_from: anio(d.data.desde), year_to: anio(d.data.hasta), price: noAtiende ? null : precio, not_served: noAtiende,
+  });
+  if (error) volver("/portal/servicios", { e: "datos_invalidos", abrir: d.data.servicio });
+  revalidatePath("/portal/servicios");
+  volver("/portal/servicios", { ok: "precio_auto", abrir: d.data.servicio });
+}
+
+export async function quitarPrecioAuto(form: FormData) {
+  const { taller } = await requiereTaller();
+  const id = String(form.get("id") ?? "");
+  const { data: r } = await db().from("workshop_service_prices").select("id, workshop_service_id, workshop_services!inner(workshop_id)").eq("id", id).maybeSingle();
+  const dueno = (r as unknown as { workshop_services: { workshop_id: string } } | null)?.workshop_services.workshop_id === taller.id;
+  if (r && dueno) await db().from("workshop_service_prices").delete().eq("id", id);
+  revalidatePath("/portal/servicios");
+  volver("/portal/servicios", { ok: "guardado", abrir: String(r?.workshop_service_id ?? "") });
+}

@@ -1,21 +1,31 @@
 import Link from "next/link";
-import { Pantalla, Tarjeta, Titulo, Vacio, fechaHora, navTaller, pesos } from "@/components/app";
+import { Aviso, Pantalla, Tarjeta, Titulo, Vacio, fechaHora, navTaller, pesos } from "@/components/app";
 import { TIPO_COBRO, cobrosDelTaller } from "@/lib/cobros";
 import { DIAS_DEPOSITO, masDiasHabiles } from "@/lib/dinero";
 import { requiereTaller } from "@/lib/sesion";
+import { CuentaBancaria, ExplicacionSat, TablaPagos } from "@/components/pagos-taller";
+import { cuentasDelTaller, pagosDelTaller, tasasRetencion } from "@/lib/pagos-taller";
 
 const corto = (d: Date) => new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", weekday: "short", day: "numeric", month: "short" }).format(d).replace(/\./g, "");
 
-export default async function Cobros({ searchParams }: { searchParams: Promise<{ desde?: string; hasta?: string }> }) {
+export default async function Cobros({ searchParams }: { searchParams: Promise<{ desde?: string; hasta?: string; e?: string; ok?: string }> }) {
   const { taller } = await requiereTaller();
   const q = await searchParams;
   const { cobros, neto, retenido, deudas, enEspera } = await cobrosDelTaller(taller.id, 300);
   const pendientes = deudas.filter((d) => Number(d.remaining) > 0);
   const lista = cobros.filter((c) => (!q.desde || (c.fecha ?? "") >= q.desde) && (!q.hasta || (c.fecha ?? "").slice(0, 10) <= q.hasta));
   const ahora = Date.now();
+  const [cuentas, pagos, tasas] = await Promise.all([cuentasDelTaller(taller.id), pagosDelTaller(taller.id, 30), tasasRetencion()]);
 
   return (
     <Pantalla titulo="Cobros" sub={taller.nombre} nav={navTaller} activo="/taller/cobros">
+      <Aviso error={q.e} ok={q.ok} />
+      <div className="mb-4 space-y-3">
+        <CuentaBancaria {...cuentas} puedeEditar={taller.rol === "dueno"} volver="/taller/cobros" />
+        <h2 className="pt-1 text-[16px] font-semibold">Transferencias</h2>
+        <TablaPagos pagos={pagos} compacta />
+        <details className="rounded-2xl border border-line bg-card"><summary className="cursor-pointer px-4 py-3 text-[14px] font-semibold">Facturas, IVA y retenciones del SAT</summary><div className="px-1 pb-1"><ExplicacionSat tasas={tasas} /></div></details>
+      </div>
       <div className="grid grid-cols-2 gap-2">
         <Tarjeta><p className="text-[12px] font-medium uppercase text-muted">Liberado</p><p className="cifra text-[22px] font-medium">{pesos(neto)}</p></Tarjeta>
         <Tarjeta><p className="text-[12px] font-medium uppercase text-muted">Retenido en citas</p><p className="cifra text-[22px] font-medium">{pesos(retenido)}</p></Tarjeta>

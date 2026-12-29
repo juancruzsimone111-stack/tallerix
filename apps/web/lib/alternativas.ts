@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { conPrecioDelAuto } from "./precios";
 import { proximoDiaLibre } from "./agenda";
 import { hoyCdmx } from "@/components/app";
 
@@ -8,7 +9,7 @@ export async function alternativasPara(servicioTaller: string, auto: string | nu
   if (!base) return [];
   const { data } = await db().from("workshop_services").select("id, price, workshops!inner(name, status, score)")
     .eq("catalog_id", base.catalog_id).eq("active", true).neq("workshop_id", base.workshop_id).eq("workshops.status", "activo").limit(8);
-  const lista = ((data ?? []) as unknown as { id: string; price: number; workshops: { name: string; score: number | null } }[])
+  const lista = (await conPrecioDelAuto((data ?? []) as unknown as { id: string; price: number; workshops: { name: string; score: number | null } }[], auto))
     .sort((a, b) => Number(b.workshops.score ?? 0) - Number(a.workshops.score ?? 0));
   const hoy = hoyCdmx();
   const out: { href: string; nombre: string; cuando: string; precio: number }[] = [];

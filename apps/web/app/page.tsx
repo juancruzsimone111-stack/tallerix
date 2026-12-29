@@ -11,10 +11,10 @@ import { db } from "@/lib/db";
 export const metadata: Metadata = {
   title: "Tallerix · Mantenimiento vehicular con precio cerrado en CDMX",
   description:
-    "Agenda el servicio de tu auto o de tu flota en talleres verificados de la Ciudad de México. Precio cerrado, pago protegido hasta que apruebas el trabajo y garantía de 15 días.",
+    "Agenda el servicio de tu auto o de tu flota en talleres verificados de la Ciudad de México. Precio cerrado, pago protegido hasta que apruebas el trabajo y garantía de 90 días.",
   openGraph: {
     title: "Tallerix · Precio cerrado. Pagas cuando apruebas.",
-    description: "Precio cerrado, pago protegido y garantía de 15 días en talleres verificados de CDMX.",
+    description: "Precio cerrado, pago protegido y garantía de 90 días en talleres verificados de CDMX.",
     url: "https://tallerix.mx",
     siteName: "Tallerix",
     locale: "es_MX",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 const PREGUNTAS: [string, string][] = [
   ["¿Cuánto cuesta usar Tallerix?", "Nada para clientes y empresas: pagas el precio del servicio. La comisión la paga el taller."],
   ["¿Qué pasa con mi dinero?", "Queda retenido desde que agendas y el taller lo recibe cuando apruebas el trabajo."],
-  ["¿Y si el trabajo no quedó bien?", "Abres un reporte con fotos o video antes de aprobar y el pago se detiene. Además tienes 15 días de garantía."],
+  ["¿Y si el trabajo no quedó bien?", "Abres un reporte con fotos o video antes de aprobar y el pago se detiene. Además tienes 90 días de garantía."],
   ["¿Puedo cambiar o cancelar?", "Sin costo hasta 24 horas antes. Con menos de 24 horas se cobra el 10% del servicio."],
   ["¿Necesito descargar una app?", "No. Funciona en el navegador y la puedes instalar en tu pantalla de inicio."],
   ["Tengo una flota, ¿cómo pago?", "Con saldo en cuenta corriente (SPEI) o tarjeta corporativa. Tú apruebas cada cita."],
@@ -88,7 +88,7 @@ export default async function Home() {
       {/* Tres sellos */}
       <section className="border-y border-line">
         <div className="mx-auto grid max-w-6xl sm:grid-cols-3">
-          {[["$0", "extra sin tu aprobación"], ["360°", "fotos, tiempos y estado en vivo"], ["15 días", "de garantía en cada servicio"]].map(([n, t], i) => (
+          {[["$0", "extra sin tu aprobación"], ["360°", "fotos, tiempos y estado en vivo"], ["90 días", "de garantía en cada servicio"]].map(([n, t], i) => (
             <div key={t} className={`px-5 py-8 ${i ? "border-t border-line sm:border-l sm:border-t-0" : ""}`}>
               <p className="cifra text-[36px] font-medium leading-none">{n}</p>
               <p className="mt-2 text-[15px] text-muted">{t}</p>
@@ -107,7 +107,7 @@ export default async function Home() {
               ["Elige", "Servicio y taller con precio y score a la vista.", "Balatas · $850"],
               ["Agenda", "Día y hora. Recibes tu QR de llegada.", "QR · 1E54 DD8F"],
               ["Sigue en vivo", "Ves cada paso. Nada extra sin tu OK.", "✓ Recepción  ✓ Trabajo"],
-              ["Aprueba", "Revisas fotos, apruebas y el taller cobra.", "Garantía 15 días"],
+              ["Aprueba", "Revisas fotos, apruebas y el taller cobra.", "Garantía 90 días"],
             ].map(([t, d, chip], i) => (
               <li key={t} className="bg-surf p-6">
                 <span className="cifra text-[13px] text-muted">0{i + 1}</span>

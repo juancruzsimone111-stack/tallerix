@@ -161,3 +161,13 @@ export async function guardarReporteTaller(form: FormData) {
   revalidatePath(`/taller/citas/${c.id}`);
   redirect(`/taller/citas/${c.id}?${n || nota ? "ok=fotos" : "e=evidencia_requerida"}`);
 }
+
+/** El cliente no llegó: desde 30 min después de la hora. Se cobra 10% (5% para el taller) y se devuelve el resto. */
+export async function noLlego(form: FormData) {
+  const { taller, c } = await citaDelTaller(form);
+  const nota = String(form.get("nota") ?? "").trim().slice(0, 300) || null;
+  const { error } = await db().rpc("taller_no_llego", { p_workshop: taller.id, p_booking: c.id, p_nota: nota });
+  if (!error) { const { reembolsarCita } = await import("@/lib/reembolsos"); await reembolsarCita(c.id); }
+  revalidatePath("/taller");
+  redirect(`/taller/citas/${c.id}?${error ? `e=${codigoDeError(error.message)}` : "ok=no_llego"}`);
+}

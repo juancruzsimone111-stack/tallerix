@@ -1,3 +1,4 @@
+import { conPrecioDelAuto } from "@/lib/precios";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Pantalla, Tarjeta, Vacio, hoyCdmx, navParticular, pesos } from "@/components/app";
@@ -24,7 +25,7 @@ export default async function Talleres({ searchParams }: { searchParams: Promise
   const yo: [number, number] | null = q.lat && q.lng && !Number.isNaN(+q.lat) && !Number.isNaN(+q.lng) ? [+q.lat, +q.lng] : null;
   const orden = (ORDENES.find(([k]) => k === q.orden)?.[0] ?? (yo ? "cerca" : "recomendados")) as (typeof ORDENES)[number][0];
   const hoy = hoyCdmx();
-  const base = (data ?? []) as unknown as Fila[];
+  const base = await conPrecioDelAuto((data ?? []) as unknown as Fila[], q.auto);
   const [proximos, { data: fotosRaw }] = await Promise.all([
     Promise.all(base.map((f) => proximoDiaLibre(f.id, hoy, 14))),
     db().from("workshop_photos").select("workshop_id, kind, path").in("workshop_id", base.map((f) => f.workshops.id).concat("00000000-0000-0000-0000-000000000000")).order("created_at"),
@@ -95,7 +96,7 @@ export default async function Talleres({ searchParams }: { searchParams: Promise
                       <a href={enlaceComoLlegar(f.workshops.lat, f.workshops.lng, f.workshops.address)} target="_blank" rel="noreferrer" className="rounded-full border border-line px-3 py-1.5 text-[13px] font-semibold">📍 Ver en el mapa</a>
                       {f.workshops.phone && <a href={`tel:${f.workshops.phone}`} className="rounded-full border border-line px-3 py-1.5 text-[13px] font-semibold">Llamar</a>}
                     </div>
-                    <p className="text-[12.5px] text-muted">Garantía de 15 días · pago protegido hasta que apruebes.</p>
+                    <p className="text-[12.5px] text-muted">Garantía de 90 días · pago protegido hasta que apruebes.</p>
                   </div>
                 </details>
                 <Link href={ag} className="mt-3 flex h-11 items-center justify-center rounded-full bg-ind text-[15px] font-semibold text-white">Elegir este taller</Link>

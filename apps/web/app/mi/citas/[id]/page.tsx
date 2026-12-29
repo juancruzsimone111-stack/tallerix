@@ -18,7 +18,7 @@ import { Adicionales, Checklist, SelectorEtiquetas } from "@/components/seguimie
 import { db } from "@/lib/db";
 import { CamposMotivo, CancelacionInfo, DisputaInfo, type Disputa } from "@/components/transparencia";
 import { requiereParticular } from "@/lib/sesion";
-import { aprobarParticular as aprobar, agregarADisputa, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, simularPago, pagarConTarjeta, resolverExtraParticular as resolverExtra, simularPagoExtra, pagarExtraConTarjeta } from "../../actions";
+import { aprobarParticular as aprobar, agregarADisputa, calificarParticular as calificar, cancelarParticular as cancelar, disputarParticular as disputar, garantiaParticular as reclamarGarantia, reportarSiLlegue, simularPago, pagarConTarjeta, resolverExtraParticular as resolverExtra, simularPagoExtra, pagarExtraConTarjeta } from "../../actions";
 import { Cuenta } from "./cuenta";
 import { modoStripe, stripe } from "@/lib/stripe";
 import { intentoDePago, pkStripe } from "@/lib/intento-pago";
@@ -28,7 +28,7 @@ const OK: Record<string, string> = {
   agendada: "Listo. Tu cita quedó confirmada y el pago está protegido.",
   cancelada: "La cita se canceló. Si ya habías pagado, el reembolso llega a tu tarjeta en 5 a 10 días hábiles.",
   pagada: "Pago recibido. Tu cita quedó confirmada y el dinero protegido hasta que apruebes.",
-  aprobada: "Aprobaste el servicio. Se liberó el pago al taller y arrancó tu garantía de 15 días.",
+  aprobada: "Aprobaste el servicio. Se liberó el pago al taller y arrancó tu garantía de 90 días.",
   disputa: "Abrimos la disputa. El pago queda retenido mientras el equipo de Tallerix la revisa.",
   calificada: "Gracias por calificar. Ayuda a otros a elegir buenos talleres.",
   extra_aprobado: "Aprobaste el adicional. El taller ya puede hacerlo.",
@@ -129,6 +129,19 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
         <TrasladosCliente citaId={c.id} origen="mi" traslados={traslados} vehiculo={c.vehiculo} fecha={fechaHora(c.scheduled_at)} editable={c.status !== "aprobada"} />
       )}
 
+      {c.status === "no_show" && (
+        <Tarjeta className="mt-4">
+          <p className="text-[15px] font-semibold">El taller registró que no llegaste</p>
+          <p className="mt-1 text-[14px] text-ink-2">Se cobró el 10% ({pesos(Math.round(c.price * 10) / 100)}) y te devolvemos el resto a tu tarjeta. {c.cancel_reason}</p>
+          <details className="mt-3"><summary className="cursor-pointer text-[14px] font-semibold text-link">Sí llegué: reportarlo</summary>
+            <form action={reportarSiLlegue} className="mt-2 space-y-2">
+              <input type="hidden" name="cita" value={c.id} />
+              <textarea name="detalle" rows={3} maxLength={1500} placeholder="A qué hora llegaste y con quién hablaste" className={`${input} h-auto py-2`} />
+              <Boton type="submit" variante="secundario">Enviar reporte</Boton>
+            </form>
+          </details>
+        </Tarjeta>
+      )}
       {c.status === "cancelada" && <CancelacionInfo c={c} penal={penal} vista="cliente" metodo="tarjeta" comprobante={comprobante} alternativas={alternativas} sinPago={pago?.status === "fallido" || pago?.status === "pendiente"} reagendar={`/mi/diagnostico?auto=${c.vehicle_id}`} />}
 
       {c.status === "confirmada" && (
@@ -243,7 +256,7 @@ export default async function DetalleCita({ params, searchParams }: { params: Pr
             </form>
           )}
 
-          <Titulo>Garantía de 15 días</Titulo>
+          <Titulo>Garantía de 90 días</Titulo>
           {garantia?.claimed_at ? (
             <Tarjeta><p className="text-[14px]">Reclamo registrado el {fechaHora(garantia.claimed_at)}: {garantia.claim_reason}</p><div className="mt-2"><Galeria medios={medios.filter((m) => m.subject === "garantia")} /></div></Tarjeta>
           ) : garantiaVigente ? (

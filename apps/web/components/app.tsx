@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logotipo } from "./marca";
+import { Campana } from "./campana";
 import type { ReactNode } from "react";
 import { Icon } from "./ui";
 
@@ -39,6 +40,14 @@ export function Estado({ status }: { status: string }) {
 
 /* ---------- Mensajes de error de la base, en español ---------- */
 const ERRORES: Record<string, string> = {
+  sin_seleccion: "Selecciona al menos un pago.",
+  rastreo_requerido: "Escribe la clave de rastreo de cada pago que marques.",
+  no_atiende_vehiculo: "Ese taller no atiende tu auto. Elige otro de la lista.",
+  no_show_temprano: "Podrás marcar que no llegó 30 minutos después de la hora de la cita.",
+  clabe_invalida: "Esa CLABE no es válida: son 18 dígitos y el último es de verificación. Revísala en tu estado de cuenta.",
+  campo_titular: "Escribe el nombre del titular de la cuenta.",
+  campo_comprobante: "Sube la carátula del estado de cuenta.",
+  precio_requerido: "Escribe el precio o marca \"No atiendo\".",
   traslado_no_disponible: "Esta cita ya no admite traslados.",
   traslado_faltan_datos: "Para un trasladista externo pon su nombre y su celular o correo.",
   traslado_falta_direccion: "Pon la dirección donde el taller recoge el vehículo.",
@@ -91,7 +100,7 @@ const ERRORES: Record<string, string> = {
   centro_en_uso: "Ese centro de costo tiene vehículos o citas. Reasígnalos antes de borrarlo.",
   rfc_invalido: "Revisa la razón social y el RFC (12 o 13 caracteres).",
   ya_calificada: "Esta cita ya tiene calificación.",
-  garantia_vencida: "La garantía de 15 días ya venció.",
+  garantia_vencida: "La garantía de 90 días ya venció.",
   recarga_no_encontrada: "No encontramos esa recarga.",
   sin_permiso: "No tienes permiso para hacer esto.",
   precio_fuera_de_rango: "Revisa el precio: debe ser mayor a cero.",
@@ -122,6 +131,15 @@ const ERRORES: Record<string, string> = {
 };
 /* ---------- Mensajes de éxito ---------- */
 const OKS: Record<string, string> = {
+  cuenta_verificada: "Cuenta verificada. Sus pagos en espera quedan programados.",
+  cuenta_rechazada: "Cuenta rechazada. El taller recibe el motivo.",
+  transferidos: "Pagos marcados como transferidos. El taller recibe el aviso con su clave de rastreo.",
+  pago_fallido: "Pago marcado como fallido.",
+  cuenta_enviada: "Recibimos tu cuenta. La revisamos y te avisamos en cuanto esté lista.",
+  precio_auto: "Precio por auto guardado.",
+  no_llego: "Registramos que el cliente no llegó. Se le cobró el 10% y la mitad es para ti.",
+  reporte_enviado: "Recibimos tu reporte. El equipo de Tallerix lo revisa y te contacta.",
+  avisos_guardados: "Guardamos cómo quieres recibir tus avisos.",
   recarga_cancelada: "Cancelamos la solicitud de recarga.",
   vehiculo_creado: "Agregamos el vehículo.",
   vehiculo_editado: "Guardamos los cambios del vehículo.",
@@ -215,9 +233,10 @@ export function Pantalla({ titulo, sub, nav, activo, atras, alertas, children }:
           )}
           <Logotipo alto={20} />
           <span className="flex-1" />
+          {nav && <Campana />}
           {alertas && (
-            <Link href={alertas.href} aria-label={`${alertas.n} pendientes`} className="relative grid h-9 w-9 place-items-center rounded-full">
-              <Icon name="bell" size={22} />
+            <Link href={alertas.href} aria-label={`${alertas.n} pendientes de aprobar`} className="relative grid h-9 w-9 place-items-center rounded-full">
+              <Icon name="lista" size={22} />
               {alertas.n > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-senal px-1 text-[11px] font-bold text-white">{alertas.n}</span>}
             </Link>
           )}

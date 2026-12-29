@@ -44,7 +44,7 @@ const GUIAS: Guia[] = [
       ["boleta", "Precio y tiempo cerrados", "Lo que ves al agendar es lo que pagas y lo que tarda."],
       ["shield", "Pago protegido", "El taller cobra cuando apruebas el trabajo terminado."],
       ["camera", "Nada extra sin tu OK", "Si aparece algo más, te llega con foto y precio. Tú decides."],
-      ["verificacion", "Garantía de 15 días", "Si algo falla, lo resolvemos con el taller."],
+      ["verificacion", "Garantía de 90 días", "Si algo falla, lo resolvemos con el taller."],
     ],
     cta: ["/#como-funciona", "Ver cómo funciona"], iconos: true, nota: "Sin costo para clientes: la comisión la paga el taller.",
   },

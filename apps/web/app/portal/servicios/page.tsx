@@ -8,14 +8,15 @@ import { db } from "@/lib/db";
 import { referenciaPrecio } from "@/lib/rfc";
 import { requiereTaller } from "@/lib/sesion";
 import { altaServicio, guardarServicios } from "../actions";
+import { PreciosPorAuto, type Regla } from "@/components/precios-auto";
 import { ShellPortal } from "../shell";
 
 type S = { id: string; price: number; duration_min: number; active: boolean; catalog_id: string; kind: string | null; max_per_day: number | null; stock: number | null; photo_path: string | null; service_catalog: { name: string; category: string; code: string } | null };
 // Básicos que recomendamos tener desde el primer día
-const BASICOS = ["ACE-SINT", "FRE-DEL", "ALI-BAL", "AFI-MAY", "SRV-10K", "VER-CDMX"];
+const BASICOS = ["ACE-SINT", "FRE-DEL", "ALI-BAL", "AFI-MAY", "SRV-10K"];
 const L = ({ t, children }: { t: string; children: React.ReactNode }) => <label className="block"><span className="mb-1 block text-[13px] font-bold text-ink-2">{t}</span>{children}</label>;
 
-export default async function Servicios({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string; alta?: string }> }) {
+export default async function Servicios({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string; alta?: string; abrir?: string }> }) {
   const { u, taller } = await requiereTaller();
   const q = await searchParams;
   const [{ data: propios }, { data: catalogo }] = await Promise.all([
@@ -30,6 +31,7 @@ export default async function Servicios({ searchParams }: { searchParams: Promis
     precio: Number(s.price), duracion: s.duration_min, cupo: s.max_per_day, stock: s.stock, activo: s.active,
     nivel: refs[s.catalog_id] ? referenciaPrecio(Number(s.price), refs[s.catalog_id]) : null, foto: s.photo_path ? fotos[s.photo_path.replace(/^medios\//, "")] ?? null : null,
   }));
+  const { data: reglas } = lista.length ? await db().from("workshop_service_prices").select("id, workshop_service_id, brand, model, version, year_from, year_to, price, not_served").in("workshop_service_id", lista.map((s) => s.id)).order("brand").order("model", { nullsFirst: true }) : { data: [] };
   const faltan = (catalogo ?? []).filter((c) => !lista.some((s) => s.catalog_id === c.id));
   const basicos = faltan.filter((c) => BASICOS.includes(c.code));
 
@@ -65,6 +67,11 @@ export default async function Servicios({ searchParams }: { searchParams: Promis
             <BotonEnvio enviando="Agregando…">Agregar al catálogo</BotonEnvio>
           </form>
           <p className="mt-3 text-[12.5px] text-muted">El precio es libre: tú decides. Lo que agregues aquí también se usa para proponer trabajos adicionales.</p>
+        </Panel>
+      </div>
+      <div className="mt-4">
+        <Panel titulo="Precios por marca, modelo y versión">
+          <PreciosPorAuto abrir={q.abrir} reglas={((reglas ?? []) as Regla[])} servicios={filas.map((f) => ({ id: f.id, nombre: f.nombre, precio: f.precio }))} />
         </Panel>
       </div>
     </ShellPortal>

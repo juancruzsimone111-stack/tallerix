@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./ui";
+import { Campana } from "./campana";
 import { Logotipo } from "./marca";
 
 export type ItemMenu = { href: string; label: string; icon: string };
@@ -44,6 +45,7 @@ export const menuAdmin: (ItemMenu & { area: string })[] = [
   { href: "/admin/usuarios", label: "Usuarios", icon: "user", area: "usuarios" },
   { href: "/admin/recargas", label: "Recargas", icon: "wallet", area: "recargas" },
   { href: "/admin/pagos", label: "Dinero en custodia", icon: "card", area: "pagos" },
+  { href: "/admin/transferencias", label: "Transferencias a talleres", icon: "card", area: "pagos" },
   { href: "/admin/facturacion", label: "Facturación", icon: "documento", area: "facturacion" },
   { href: "/admin/contactos", label: "Contactos y reclamos", icon: "campana", area: "contactos" },
   { href: "/admin/ia", label: "Monitor de IA", icon: "asistente", area: "ia" },
@@ -69,7 +71,7 @@ export function BackOffice({ area, menu, activo, titulo, sub, acciones, children
   return (
     <div className="min-h-dvh bg-surf text-ink lg:flex">
       <aside className="hidden w-64 shrink-0 flex-col bg-tinta px-4 py-5 text-white lg:flex">
-        <Link href="/inicio" className="px-3 text-white" aria-label="Tallerix"><Logotipo alto={26} /></Link>
+        <div className="flex items-center justify-between"><Link href="/inicio" className="px-3 text-white" aria-label="Tallerix"><Logotipo alto={26} /></Link><Campana oscura /></div>
         <p className="mb-6 px-3 text-[13px] text-tinta-muted">{area}</p>
         {lista}
         <div className="mt-auto space-y-1 border-t border-white/15 pt-4">

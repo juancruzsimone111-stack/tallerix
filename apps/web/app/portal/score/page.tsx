@@ -8,7 +8,7 @@ const FACTORES: [string, string, number, string][] = [
   ["evidencia", "Evidencia", 20, "Fotos claras del trabajo terminado en cada servicio."],
   ["calificacion", "Calificación", 20, "Promedio de estrellas de tus clientes."],
   ["sin_disputas", "Sin disputas", 15, "Servicios que el cliente aprobó sin abrir disputa."],
-  ["garantias", "Sin reclamos de garantía", 10, "Trabajos que no volvieron dentro de los 15 días."],
+  ["garantias", "Sin reclamos de garantía", 10, "Trabajos que no volvieron dentro de los 90 días."],
   ["respuesta_resenas", "Respuesta a reseñas", 5, "Contestas las reseñas de 3 estrellas o menos."],
   ["volumen", "Volumen", 5, "Servicios hechos en Tallerix (llega al máximo con 50)."],
 ];

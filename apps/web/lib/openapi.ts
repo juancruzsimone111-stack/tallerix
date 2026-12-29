@@ -78,6 +78,7 @@ export const openapi = {
           { name: "date", in: "query", required: true, schema: { type: "string", format: "date", example: "2027-01-15" } },
           { name: "lat", in: "query", schema: { type: "number" } },
           { name: "lng", in: "query", schema: { type: "number" } },
+          { name: "vehicle_id", in: "query", description: "Unidad de tu flota: el precio sale de las reglas del taller por marca, modelo y versión, y se omiten los talleres que no la atienden.", schema: { type: "string", format: "uuid" } },
         ],
         responses: { 200: lista("Oferta") },
       },
@@ -120,7 +121,7 @@ export const openapi = {
     "/bookings/{id}/approve": {
       post: {
         tags: ["Citas"], summary: "Aprueba el trabajo y libera el pago",
-        description: "Solo para citas en estado terminada. Activa la garantía de 15 días.",
+        description: "Solo para citas en estado terminada. Activa la garantía de 90 días.",
         parameters: [idPath], responses: { 200: json("Cita"), 409: err("La cita no está terminada") },
       },
     },

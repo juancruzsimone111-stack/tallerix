@@ -298,3 +298,13 @@ export async function reprogramarParticular(form: FormData) {
   revalidatePath(`/mi/citas/${c.id}`);
   volver(`/mi/citas/${c.id}`, { ok: "reprogramada" });
 }
+
+/** El taller marcó "no llegó" y el cliente dice que sí llegó: lo revisa Tallerix (Contactos y reclamos). */
+export async function reportarSiLlegue(form: FormData) {
+  const { u, c } = await miCita(form);
+  if (c.status !== "no_show") volver(`/mi/citas/${c.id}`, { e: "invalid_state" });
+  const texto = String(form.get("detalle") ?? "").trim().slice(0, 1500);
+  await db().from("contact_leads").insert({ name: u.nombre ?? u.email, email: u.email, kind: "otro", category: "no_show", source: `cita:${c.id}`,
+    message: `El cliente dice que sí llegó a su cita ${c.work_order ?? c.id}. ${texto}`.trim() });
+  volver(`/mi/citas/${c.id}`, { ok: "reporte_enviado" });
+}

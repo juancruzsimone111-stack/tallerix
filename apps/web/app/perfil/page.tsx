@@ -21,13 +21,14 @@ export default async function Perfil({ searchParams }: { searchParams: Promise<{
         </Campo>
         <fieldset className="mb-5">
           <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Avisos</legend>
+          <p className="mb-2 text-[13px] text-muted">En la plataforma siempre los ves en la campana. Aquí eliges si también te llegan por correo y WhatsApp. <a href="/avisos" className="font-semibold text-link">Ver mis avisos</a></p>
           <label className="mb-2 flex items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-[15px]">
             <input type="checkbox" name="aviso_correo" defaultChecked={p?.notify_email ?? true} className="h-5 w-5 accent-[#0E1726]" />
             <span>Por correo<span className="block text-[12.5px] text-muted">Citas, pagos, aprobaciones y disputas.</span></span>
           </label>
           <label className="flex items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-[15px]">
             <input type="checkbox" name="aviso_whatsapp" defaultChecked={p?.notify_whatsapp ?? false} className="h-5 w-5 accent-[#0E1726]" />
-            <span>Por WhatsApp<span className="block text-[12.5px] text-muted">Próximamente. Lo activamos cuando esté listo.</span></span>
+            <span>Por WhatsApp<span className="block text-[12.5px] text-muted">Solo lo importante: citas, servicio terminado, plazo para aprobar, pagos y reportes. Necesita tu teléfono.</span></span>
           </label>
         </fieldset>
         <fieldset className="mb-5">

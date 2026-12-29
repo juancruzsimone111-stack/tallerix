@@ -45,7 +45,7 @@ export async function avisarCliente(bookingId: string, evento: Evento, extra?: {
       confirmada: [`Cita confirmada · ${servicio}`, `<p>Tu cita quedó confirmada y el pago está retenido hasta que apruebes el trabajo.</p>${tabla(fila("Cuándo", fecha(r.scheduled_at)) + fila("Taller", taller) + fila("Auto", auto) + fila("Precio cerrado", pesos(Number(r.price))) + fila("Código de llegada", escapar(r.qr_code)))}${boton(link, "Ver mi cita")}`],
       terminada: [`Tu auto está listo · revisa y aprueba`, `<p>${taller} terminó <b>${servicio}</b> y subió las fotos del trabajo. Tienes <b>24 horas</b> para aprobar o reportar un problema; si no respondes, el pago se libera solo.</p>${boton(link, "Revisar y aprobar")}`],
       extra: [`El taller propone un trabajo adicional`, `<p>${taller} encontró algo más en tu ${auto}:</p>${tabla(fila(escapar(extra?.descripcion ?? "Trabajo adicional"), pesos(extra?.precio ?? 0)))}<p>No se hace ni se cobra nada sin tu aprobación. Si no lo apruebas, terminan el servicio original al precio acordado.</p>${boton(link, "Responder")}`],
-      aprobada: [`Servicio aprobado · garantía activa`, `<p>Aprobaste <b>${servicio}</b>. Tu garantía de 15 días ya está activa.</p>${boton(link, "Ver detalle")}`],
+      aprobada: [`Servicio aprobado · garantía activa`, `<p>Aprobaste <b>${servicio}</b>. Tu garantía de 90 días ya está activa.</p>${boton(link, "Ver detalle")}`],
       cancelada_taller: [`El taller canceló tu cita`, `<p>${taller} canceló tu cita de <b>${servicio}</b>.</p>${r.cancel_reason ? `<p><b>Motivo:</b> ${esc(r.cancel_reason)}</p>` : ""}<p>Te devolvemos el 100% de lo pagado.</p>${boton(base + r.id, "Ver detalle y agendar de nuevo")}`],
     };
     const [asunto, cuerpo] = m[evento];

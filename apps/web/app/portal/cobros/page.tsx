@@ -1,4 +1,6 @@
-import { fechaHora, pesos } from "@/components/app";
+import { Aviso, fechaHora, pesos } from "@/components/app";
+import { CuentaBancaria, ExplicacionSat, TablaPagos } from "@/components/pagos-taller";
+import { cuentasDelTaller, pagosDelTaller, tasasRetencion } from "@/lib/pagos-taller";
 import { Kpi, Panel, Tabla, btn2, td } from "@/components/backoffice";
 import { DIAS_DEPOSITO, masDiasHabiles } from "@/lib/dinero";
 import { db } from "@/lib/db";
@@ -6,8 +8,11 @@ import { TIPO_COBRO, cobrosDelTaller } from "@/lib/cobros";
 import { requiereTaller } from "@/lib/sesion";
 import { ShellPortal } from "../shell";
 
-export default async function CobrosPortal() {
+export default async function CobrosPortal({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string }> }) {
+  const q = await searchParams;
   const { u, taller } = await requiereTaller();
+  const [cuentas, pagos, tasas] = await Promise.all([cuentasDelTaller(taller.id), pagosDelTaller(taller.id), tasasRetencion()]);
+  const porTransferir = pagos.filter((p) => p.status !== "pagado").reduce((t, p) => t + p.net, 0);
   const { cobros, neto, comision, retenido, deudas } = await cobrosDelTaller(taller.id);
   const pendiente = deudas.reduce((t, d) => t + Number(d.remaining), 0);
   const { data: facturas } = await db().from("workshop_invoices").select("id, period, kind, total, facturapi_id, status").eq("workshop_id", taller.id).order("period", { ascending: false }).limit(24).then((r) => r, () => ({ data: [] as { id: string; period: string; kind: string; total: number; facturapi_id: string | null; status: string }[] }));
@@ -15,6 +20,12 @@ export default async function CobrosPortal() {
   return (
     <ShellPortal taller={taller.nombre} esAdmin={u.esAdmin} activo="/portal/cobros" titulo="Cobros" sub="Pagos liberados, comisiones y descuentos"
       acciones={<a href="/portal/cobros/excel" className={btn2}>Exportar a Excel</a>}>
+      <Aviso error={q.e} ok={q.ok} />
+      <div className="mb-5 space-y-4">
+        <CuentaBancaria {...cuentas} puedeEditar={taller.rol === "dueno"} volver="/portal/cobros" />
+        <Panel titulo={`Transferencias a tu cuenta${porTransferir ? ` · ${pesos(porTransferir)} por transferir` : ""}`}><TablaPagos pagos={pagos} /></Panel>
+        <ExplicacionSat tasas={tasas} />
+      </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Neto liberado" valor={pesos(neto)} tono="ok" />
         <Kpi label="Comisiones Tallerix" valor={pesos(comision)} />
